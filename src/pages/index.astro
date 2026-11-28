@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Cross from '../components/Cross.astro';
 import Today from '../components/Today.astro';
+import Hero from '../components/Hero.astro';
 import { TRADITIONS } from '../lib/traditions';
 import books from '../data/books.json';
 import councils from '../data/councils.json';
@@ -61,42 +62,62 @@ const hourData = Object.fromEntries(
 const bookSlug = { EASTERN_ORTHODOX: 'horologion', ORIENTAL_ORTHODOX: 'agpeya', CATHOLIC: 'getijdengebed' };
 ---
 <Layout title="AGAPE">
-  <!-- Hero -->
-  <section class="relative isolate overflow-hidden bg-night text-cream">
-    <img src="/backgrounds/photo_gaspare_fossati_louis_haghe_vue_g_n_rale.jpg" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover opacity-50" />
-    <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_30%_20%,rgba(214,176,98,0.25),transparent_55%),linear-gradient(to_bottom,rgba(17,10,11,0.55),rgba(17,10,11,0.85)_60%,#110A0B)]"></div>
-    <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-16 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-28 lg:pt-24">
-      <div class="reveal text-center lg:text-left">
-        <div class="flex items-center justify-center gap-4 text-gold lg:justify-start">
-          <Cross kind="byzantine" class="h-7 w-7" title="Byzantijns kruis" />
-          <Cross kind="coptic" class="h-7 w-7" title="Koptisch kruis" />
-          <Cross kind="latin" class="h-7 w-7" title="Latijns kruis" />
-        </div>
-        <h1 class="mt-6 font-caps text-5xl font-semibold tracking-[0.35em] sm:text-7xl">AGAPE</h1>
-        <p class="mt-2 font-caps text-xs tracking-[0.4em] text-gold">God is liefde</p>
-        <p class="display mt-8 text-3xl leading-tight sm:text-[2.6rem]">Schrift en gebed in de traditie van de Kerk.</p>
-        <p class="mx-auto mt-5 max-w-xl font-serif text-xl leading-relaxed text-cream/80 lg:mx-0">
-          AGAPE brengt de Heilige Schrift, de gebeden van je Kerk en de wijsheid van de Vaders samen, afgestemd op de traditie waartoe je behoort.
-        </p>
-        <ul class="mx-auto mt-7 max-w-xl space-y-2.5 text-left text-[0.98rem] text-cream/85 lg:mx-0">
+  <Hero />
+
+  <!-- Who we are -->
+  <section id="wie-wij-zijn" class="mx-auto max-w-6xl px-4 pt-24 sm:px-6" data-reveal>
+    <div class="rule"><span class="diamond"></span></div>
+    <div class="mx-auto mt-8 max-w-3xl text-center">
+      <p class="kicker">Wie wij zijn</p>
+      <h2 class="display mt-3 text-4xl sm:text-5xl">Een bijbel- en gebedsapp voor drie Kerken, elk apart gehouden.</h2>
+      <p class="mt-5 font-serif text-xl leading-relaxed text-muted">
+        AGAPE brengt de Heilige Schrift, de gebeden van je Kerk en de wijsheid van de Kerkvaders samen op één plek. Wat je ziet volgt jouw traditie: de Oosters-Orthodoxe, de Oriëntaals-Orthodoxe of de Katholieke Kerk. Ze worden niet door elkaar gehaald.
+      </p>
+    </div>
+    <div class="mt-14 grid gap-10 md:grid-cols-3">
+      <div class="pillar">
+        <h3 class="font-serif text-2xl font-semibold">Wat we doen</h3>
+        <p class="mt-2 leading-relaxed text-muted">Je leest de Bijbel van je Kerk, met uitleg en de Kerkvaders erbij. Je bidt de getijden van je Kerk en volgt haar kalender, feesten en vastendagen.</p>
+      </div>
+      <div class="pillar">
+        <h3 class="font-serif text-2xl font-semibold">Hoe we werken</h3>
+        <p class="mt-2 leading-relaxed text-muted">Bij elke bron staat de licentie, op de pagina <a class="link" href="/bronnen/">Bronnen en licenties</a>. Wat nog voorlopig is, noemen we zo. Waar we geen betrouwbare bron vinden, verzinnen we niets.</p>
+      </div>
+      <div class="pillar">
+        <h3 class="font-serif text-2xl font-semibold">Voor wie en door wie</h3>
+        <p class="mt-2 leading-relaxed text-muted">AGAPE is gratis, zonder advertenties en zonder tracking. Het wordt gemaakt door Gabriel, ook voor zijn eigen kerk. De uitleg ondersteunt persoonlijke studie en vervangt je priester of pastoor niet.</p>
+      </div>
+    </div>
+    <p class="mt-10 text-center"><a href="/over/" class="btn-ghost">Lees meer over ons →</a></p>
+  </section>
+
+  <!-- Today -->
+  <section class="relative isolate mt-24 overflow-hidden bg-night text-cream">
+    <img src="/backgrounds/photo_gaspare_fossati_louis_haghe_vue_g_n_rale.jpg" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover opacity-45" loading="lazy" />
+    <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_30%_20%,rgba(214,176,98,0.22),transparent_55%),linear-gradient(to_bottom,rgba(17,10,11,0.6),rgba(17,10,11,0.88))]"></div>
+    <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-24" data-reveal>
+      <div>
+        <p class="kicker !text-gold">Vandaag</p>
+        <h2 class="display mt-3 text-4xl sm:text-5xl">Je dag in één oogopslag.</h2>
+        <p class="mt-5 max-w-lg font-serif text-xl leading-relaxed text-cream/80">Zo begint de app elke dag: de datum in de kalenders van je Kerk, het feest of het vasten, het vers van de dag en de heilige van de dag. Kies hier je Kerk en zie hoe het eruitziet.</p>
+        <ul class="mt-6 space-y-2.5 text-[0.98rem] text-cream/85">
           <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 flex-none rotate-45 bg-gold"></span>Lees de Bijbel van je Kerk, met uitleg en kruisverwijzingen</li>
           <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 flex-none rotate-45 bg-gold"></span>Bid de getijden: Horologion, Agpeya of Getijdengebed</li>
           <li class="flex gap-3"><span class="mt-2 h-1.5 w-1.5 flex-none rotate-45 bg-gold"></span>Groei stap voor stap met leesplannen, quizzen en de Concilies</li>
         </ul>
-        <div class="mt-9 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
-          <a href="#download" class="btn bg-gold text-night hover:bg-[#e2c07a]">Download AGAPE</a>
-          <a href="/app/" class="btn border border-cream/25 text-cream hover:border-gold">Bekijk alles wat erin zit</a>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a href="/app/" class="btn bg-gold text-night hover:bg-[#e2c07a]">Bekijk alles wat erin zit</a>
         </div>
         <p class="mt-5 text-sm text-cream/55">Gratis en zonder advertenties · werkt offline · account niet nodig</p>
       </div>
-      <div class="reveal [animation-delay:150ms]">
+      <div>
         <Today />
       </div>
     </div>
   </section>
 
   <!-- Five tabs -->
-  <section class="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
+  <section data-reveal class="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
     <div class="max-w-2xl">
       <p class="kicker">In de app</p>
       <h2 class="display mt-3 text-4xl sm:text-5xl">Vijf plekken, één dag met God.</h2>
@@ -117,7 +138,7 @@ const bookSlug = { EASTERN_ORTHODOX: 'horologion', ORIENTAL_ORTHODOX: 'agpeya', 
   </section>
 
   <!-- Three Churches -->
-  <section id="kerken" class="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
+  <section data-reveal id="kerken" class="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
     <div class="text-center">
       <p class="kicker">Kies je Kerk</p>
       <h2 class="display mt-3 text-4xl sm:text-5xl">Drie families, één Schrift.</h2>
@@ -144,7 +165,7 @@ const bookSlug = { EASTERN_ORTHODOX: 'horologion', ORIENTAL_ORTHODOX: 'agpeya', 
   </section>
 
   <!-- Prayer now -->
-  <section class="mx-auto mt-28 max-w-6xl px-4 sm:px-6">
+  <section data-reveal class="mx-auto mt-28 max-w-6xl px-4 sm:px-6">
     <div class="relative isolate overflow-hidden rounded-[2rem] bg-night text-cream">
       <img src="/backgrounds/art_candles.jpg" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-40" loading="lazy" />
       <div class="absolute inset-0 -z-10 bg-gradient-to-r from-night via-night/80 to-night/30"></div>
@@ -169,7 +190,7 @@ const bookSlug = { EASTERN_ORTHODOX: 'horologion', ORIENTAL_ORTHODOX: 'agpeya', 
   </section>
 
   <!-- Numbers -->
-  <section class="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
+  <section data-reveal class="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
     <div class="rule"><Cross kind="byzantine" class="h-5 w-5" /></div>
     <h2 class="display mt-8 text-center text-4xl sm:text-5xl">Gebouwd op wat de Kerk bewaard heeft.</h2>
     <dl class="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3">
@@ -214,7 +235,7 @@ const bookSlug = { EASTERN_ORTHODOX: 'horologion', ORIENTAL_ORTHODOX: 'agpeya', 
   </section>
 
   <!-- Plans -->
-  <section class="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
+  <section data-reveal class="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <p class="kicker">Leesplannen</p>
@@ -236,7 +257,7 @@ const bookSlug = { EASTERN_ORTHODOX: 'horologion', ORIENTAL_ORTHODOX: 'agpeya', 
   </section>
 
   <!-- Promises -->
-  <section class="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
+  <section data-reveal class="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
     <div class="card grid gap-8 p-8 sm:p-12 md:grid-cols-4">
       {[
         ['Gratis', 'AGAPE is gratis en zonder advertenties.'],
