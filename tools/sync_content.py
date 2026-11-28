@@ -58,6 +58,17 @@ def dutch(obj):
     return obj
 
 
+def ordinal_eeuw(obj):
+    """Dutch centuries: "7th century" in the app's church.json (a plain string, no nl) becomes "7e eeuw"."""
+    if isinstance(obj, str):
+        return re.sub(r"\b(\d+)(?:st|nd|rd|th) century\b", r"\1e eeuw", obj)
+    if isinstance(obj, dict):
+        return {k: ordinal_eeuw(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [ordinal_eeuw(v) for v in obj]
+    return obj
+
+
 def write(path: Path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -144,7 +155,7 @@ def main(app: Path):
     write(DATA / "books.json", books)
 
     # The Church section: history, tradition and guide articles, Fathers and leaders.
-    write(DATA / "church.json", dutch(load("church.json")))
+    write(DATA / "church.json", ordinal_eeuw(dutch(load("church.json"))))
 
     # Councils, with their texts and canons where the app has them.
     texts = load("council_texts.json")

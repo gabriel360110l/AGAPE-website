@@ -11,6 +11,7 @@ enige bron (de iOS-app kopieert dezelfde inhoud); de website schrijft niets opni
 | Pad | Inhoud | Bron in de app |
 |---|---|---|
 | `/` | Welkom, **Vandaag in de Kerk** (datum in drie kalenders, feest of vasten, vers van de dag, heilige van de dag met icoon), het uur van nu, de drie Kerken, download | `verse_of_day.json`, `saints_unified.json`, `Fasting.kt`, `LiturgicalCalendar.kt`, `prayers_*.json` |
+| `/over/` | Wie wij zijn en wat we doen: waarom AGAPE, wat de app biedt, de drie Kerken apart, hoe we met bronnen werken, door wie | Teksten van de app en README; de aantallen komen uit `src/data` (`src/lib/facts.ts`) |
 | `/app/` | Alle functies per tabblad, de stappen bij het begin, de drie stijlen en de openingen per Kerk | README en strings van de apps |
 | `/kerk/` | De drie families, patriarchen en pausen, kerkgeschiedenis | `church.json` |
 | `/bijbel/` | De canon per Kerk en alle boeken met inleiding | `books.json` |
@@ -24,6 +25,11 @@ enige bron (de iOS-app kopieert dezelfde inhoud); de website schrijft niets opni
 | `/privacy/`, `/voorwaarden/`, `/bronnen/` | Juridische teksten en licenties | `assets/legal`, README van de app |
 
 De keuze van de Kerk (in de kop van elke pagina) wordt alleen in de browser bewaard en geldt voor alle pagina's.
+
+Het startscherm (`src/components/Hero.astro`) volgt het openingsscherm van de app: gouden stralen achter het kruis van de gekozen
+Kerk, A G A P E letter voor letter, dan "GOD IS LIEFDE". Alleen `opacity` en `transform` bewegen; met *reduce motion* staat het stil,
+en binnen één bezoek speelt de opening maar één keer. De lettertypen (Cinzel, EB Garamond, Source Sans 3) komen uit
+`@fontsource` en worden met de site meegeleverd: er gaan geen verzoeken naar Google.
 
 ## Ontwikkelen
 

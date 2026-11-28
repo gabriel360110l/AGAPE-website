@@ -1,0 +1,107 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Cross from '../components/Cross.astro';
+import { TRADITIONS } from '../lib/traditions';
+import { facts } from '../lib/facts';
+import books from '../data/books.json';
+import councils from '../data/councils.json';
+
+const offers = [
+  ['Lezen', `De Bijbel van je Kerk, ${facts.books} boeken met de deuterocanonieke, in de Statenvertaling en de World English Bible. Bij elk hoofdstuk staat uitleg, bij het vers de Kerkvaders en de kruisverwijzingen, en na elk hoofdstuk een quiz.`, '/bijbel/'],
+  ['Bidden', 'De getijden van je Kerk: Horologion, Agpeya of Getijdengebed, op het uur van nu, met gebedssnoer en rozenkrans en herinneringen die je zelf instelt.', '/gebed/'],
+  ['Het jaar leven', 'De dag in de Gregoriaanse, Juliaanse en Koptische kalender, met feest of vasten, de lezingen, en de heilige van de dag met icoon.', '/kalender/'],
+  ['De Kerk leren kennen', `${facts.councils} concilies met hun canons, ${facts.fathers} Kerkvaders, ${facts.saints} heiligen, ${facts.articles} artikelen en ${facts.plans} leesplannen.`, '/kerk/'],
+];
+
+const principles = [
+  ['Elke Kerk apart', 'De canon, het gebedenboek, de concilies, de heiligen en de vastenregels zijn per Kerk gescheiden. Wat bij de ene Kerk hoort, staat niet zomaar bij de andere.'],
+  ['Bronnen bij alles', 'Bijbelteksten, concilieteksten en citaten komen uit publiek domein of een open licentie. Uitleg, quizzen, vertalingen en artikelen zijn eigen werk van AGAPE. Bij elke bron staat de licentie, ook waar die nog gecontroleerd moet worden.'],
+  ['Niets verzinnen', 'Waar we voor een plek geen betrouwbare bron vinden, blijft die leeg. Wat nog voorlopig is, noemen we ook zo.'],
+  ['Rustig en eerbiedig', 'Geen advertenties, geen tracking en geen verkoop van gegevens. De tekst staat voorop; de rest gaat open als je erom vraagt.'],
+];
+---
+<Layout title="Over ons" section="over" description="Wie wij zijn en wat we doen: AGAPE is een gratis bijbel- en gebedsapp voor Oosters-Orthodoxe, Oriëntaals-Orthodoxe en Katholieke christenen, elk apart gehouden.">
+  <PageHeader kicker="Over ons" title="Wie wij zijn en wat we doen." lead="AGAPE is een bijbel- en gebedsapp voor Oosters-Orthodoxe, Oriëntaals-Orthodoxe en Katholieke christenen. Het is gemaakt om de Schrift te lezen en te bidden zoals je eigen Kerk dat doet." image="/backgrounds/art_sanctuary.jpg" />
+
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <!-- Mission -->
+    <section class="grid gap-10 py-20 lg:grid-cols-[1fr_1.5fr]" data-reveal>
+      <div>
+        <p class="kicker">Waarom AGAPE</p>
+        <h2 class="display mt-3 text-4xl sm:text-5xl">Eén app, die jouw Kerk volgt.</h2>
+      </div>
+      <div class="space-y-5 font-serif text-xl leading-relaxed text-muted">
+        <p>Veel bijbel-apps gaan uit van één traditie. Christenen uit de Oosters-Orthodoxe, de Oriëntaals-Orthodoxe en de Katholieke Kerk lezen niet precies dezelfde boeken, bidden niet dezelfde uren en vieren niet op dezelfde dagen. AGAPE houdt daar rekening mee.</p>
+        <p>Je kiest bij het begin je Kerk, en de Bijbel, de gebeden, de heiligen, de concilies en de plannen volgen die keuze. De naam is Grieks: <em>agapè</em>, liefde. Het motto is “God is liefde” (1 Johannes 4:8).</p>
+      </div>
+    </section>
+
+    <!-- What we do -->
+    <section class="border-t border-line py-20" data-reveal>
+      <p class="kicker">Wat we doen</p>
+      <h2 class="display mt-3 max-w-2xl text-4xl sm:text-5xl">Lezen, bidden, het jaar leven.</h2>
+      <div class="mt-12 grid gap-4 sm:grid-cols-2">
+        {offers.map(([h, b, href]) => (
+          <a href={href} class="card group flex flex-col p-7 hover:border-accent hover:shadow-soft">
+            <h3 class="font-serif text-2xl font-semibold group-hover:text-primary">{h}</h3>
+            <p class="mt-2 leading-relaxed text-muted">{b}</p>
+            <span class="mt-auto pt-4 text-sm font-semibold text-primary">Meer →</span>
+          </a>
+        ))}
+      </div>
+      <p class="mt-6 text-sm text-muted">Voor Android en iPhone, in het Nederlands en het Engels. Alles werkt offline en een account is niet nodig; met een account blijft je voortgang gelijk tussen toestellen.</p>
+    </section>
+
+    <!-- Three Churches -->
+    <section class="border-t border-line py-20" data-reveal>
+      <p class="kicker">Drie Kerken</p>
+      <h2 class="display mt-3 max-w-2xl text-4xl sm:text-5xl">Elk met haar eigen Bijbel, gebeden en kalender.</h2>
+      <div class="mt-12 grid gap-5 lg:grid-cols-3">
+        {TRADITIONS.map((t) => (
+          <article class="card flex flex-col p-7">
+            <Cross kind={t.cross} class="h-10 w-8 text-accent" />
+            <h3 class="mt-4 font-serif text-3xl font-semibold">{t.name}</h3>
+            <p class="mt-3 text-[0.95rem] leading-relaxed text-muted">{t.desc}</p>
+            <dl class="mt-5 grid grid-cols-3 gap-3 border-t border-line pt-4 text-center">
+              <div><dt class="text-[0.65rem] font-semibold uppercase tracking-widest text-faint">Gebed</dt><dd class="mt-1 font-serif">{t.prayerBook}</dd></div>
+              <div><dt class="text-[0.65rem] font-semibold uppercase tracking-widest text-faint">Boeken</dt><dd class="mt-1 font-serif">{books.filter((b) => b.traditions.includes(t.id)).length}</dd></div>
+              <div><dt class="text-[0.65rem] font-semibold uppercase tracking-widest text-faint">Concilies</dt><dd class="mt-1 font-serif">{councils.filter((c: any) => c.number > 0 && c.recognizedBy.includes(t.id)).length}</dd></div>
+            </dl>
+            <a href={`/kerk/#${t.short}`} class="mt-auto pt-5 text-sm font-semibold text-primary">Over de {t.adjective} Kerk →</a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- How we work -->
+    <section class="border-t border-line py-20" data-reveal>
+      <p class="kicker">Hoe we werken</p>
+      <h2 class="display mt-3 max-w-2xl text-4xl sm:text-5xl">Zorgvuldig met bronnen.</h2>
+      <div class="mt-12 grid gap-x-10 gap-y-10 md:grid-cols-2">
+        {principles.map(([h, b]) => (
+          <div class="pillar">
+            <h3 class="font-serif text-2xl font-semibold">{h}</h3>
+            <p class="mt-2 leading-relaxed text-muted">{b}</p>
+          </div>
+        ))}
+      </div>
+      <p class="mt-10"><a href="/bronnen/" class="btn-ghost">Alle bronnen en licenties →</a></p>
+    </section>
+
+    <!-- Who -->
+    <section class="border-t border-line py-20" data-reveal>
+      <div class="grid gap-10 lg:grid-cols-[1fr_1.5fr]">
+        <div>
+          <p class="kicker">Door wie</p>
+          <h2 class="display mt-3 text-4xl sm:text-5xl">Gemaakt door Gabriel, ook voor zijn kerk.</h2>
+        </div>
+        <div class="space-y-5 font-serif text-xl leading-relaxed text-muted">
+          <p>AGAPE wordt ontwikkeld door Gabriel, mede voor zijn eigen kerk. De apps zijn gratis, zonder advertenties en zonder tracking.</p>
+          <p>De uitleg is bedoeld voor persoonlijk gebed en studie. Ze spreekt niet namens een Kerk en vervangt niet de leer van de Kerk, de sacramenten of de begeleiding van je priester, pastoor of geestelijk vader.</p>
+          <p>De apps staan nog niet in de Play Store en App Store; de broncode en bouwinstructies vind je via de <a class="link" href="/#download">downloadknoppen</a>. Vragen of een fout gezien? Schrijf naar <a class="link" href="mailto:gabriel360110l@gmail.com">gabriel360110l@gmail.com</a>.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</Layout>
