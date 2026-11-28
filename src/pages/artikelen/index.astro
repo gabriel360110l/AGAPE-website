@@ -1,0 +1,38 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import FilterChips from '../../components/FilterChips.astro';
+import TraditionTags from '../../components/TraditionTags.astro';
+import church from '../../data/church.json';
+
+const sections = [
+  { key: 'GUIDE', title: 'Bid, vast en leef het jaar', lead: 'Korte artikelen uit de kalender van de app: hoe je bidt, wat vasten is, de feesten, de kalenders, iconen, naar de kerk gaan, biecht en Communie.' },
+  { key: 'TRADITION', title: 'Jouw traditie', lead: 'Het leven van elke Kerk: haar mysteriën, liturgie, vasten, feesten, iconen en gebed.' },
+  { key: 'HISTORY', title: 'Kerkgeschiedenis', lead: 'Van de apostolische tijd tot vandaag.' },
+];
+---
+<Layout title="Artikelen" section="kerk" description="Artikelen uit AGAPE over gebed, vasten, het kerkelijk jaar, de traditie van elke Kerk en de kerkgeschiedenis.">
+  <PageHeader kicker="Artikelen" title="Over gebed, vasten en de Kerk." lead="Dezelfde artikelen die in de app staan, onder Kerk en in de Kalender. Kies je Kerk om te zien wat bij jouw traditie hoort." />
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <FilterChips />
+    {sections.map((s) => (
+      <section class="mt-14">
+        <h2 class="display text-3xl sm:text-4xl">{s.title}</h2>
+        <p class="mt-2 max-w-2xl text-muted">{s.lead}</p>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {church.articles.filter((a: any) => a.section === s.key).map((a: any) => (
+            <a href={`/artikelen/${a.id}/`} data-traditions={a.traditions.join(' ')} class="card flex flex-col p-6 transition hover:border-accent hover:shadow-soft">
+              <h3 class="font-serif text-2xl font-semibold leading-tight">{a.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{a.summary}</p>
+              <TraditionTags ids={a.traditions} class="mt-auto pt-5" />
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+  <script>
+    import { wireFilter } from '../../lib/church';
+    wireFilter();
+  </script>
+</Layout>

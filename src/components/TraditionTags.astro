@@ -1,0 +1,16 @@
+---
+import { byId } from '../lib/traditions';
+import Cross from './Cross.astro';
+interface Props { ids: string[]; class?: string }
+const { ids, class: cls = '' } = Astro.props;
+---
+<ul class:list={['flex flex-wrap gap-1.5', cls]} aria-label="Aanvaard door">
+  {ids.map((id) => {
+    const t = byId(id);
+    return (
+      <li class="inline-flex items-center gap-1 rounded-full bg-sunken px-2.5 py-0.5 text-[0.72rem] font-semibold text-muted">
+        <Cross kind={t.cross} class="h-3 w-3 text-accent" />{t.name}
+      </li>
+    );
+  })}
+</ul>

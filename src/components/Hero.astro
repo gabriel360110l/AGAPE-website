@@ -1,0 +1,67 @@
+---
+/**
+ * The start screen of the site. It echoes the app's opening (ui/intro/Intro.kt): golden rays behind the cross of the
+ * Church, A G A P E spelled letter by letter, then "<KERK> · GOD IS LIEFDE". The cross follows the visitor's Church.
+ * Only opacity and transform are animated; with prefers-reduced-motion it is shown still.
+ */
+import Cross from './Cross.astro';
+import { TRADITIONS } from '../lib/traditions';
+const letters = ['A', 'G', 'A', 'P', 'E'];
+const motes = [8, 19, 31, 44, 57, 68, 79, 90];
+---
+<section class="hero" data-hero aria-labelledby="hero-title">
+  <img src="/backgrounds/art_dome.jpg" alt="" class="hero-photo" fetchpriority="high" />
+  <div class="hero-rays" aria-hidden="true"></div>
+  <div class="hero-halo" aria-hidden="true"></div>
+  <div class="hero-motes" aria-hidden="true">
+    {motes.map((x, i) => <span style={`left:${x}%;animation-delay:${i * 1.7}s;animation-duration:${12 + (i % 3) * 3}s;--dx:${i % 2 ? 24 : -24}px`}></span>)}
+  </div>
+
+  <div class="mx-auto flex max-w-3xl flex-col items-center px-5 py-14 text-center">
+    <div class="hero-cross" aria-hidden="true">
+      {TRADITIONS.map((t) => <span data-hero-cross={t.id}><Cross kind={t.cross} class="" /></span>)}
+    </div>
+    <h1 id="hero-title" class="hero-title" aria-label="AGAPE">
+      {letters.map((l, i) => <span aria-hidden="true" style={`--i:${i}`}>{l}</span>)}
+    </h1>
+    <p class="hero-god"><span data-hero-church class="block sm:inline">Oosters-Orthodox</span><span class="hidden sm:inline"> · </span><span class="mt-1 block sm:mt-0 sm:inline">GOD IS LIEFDE</span></p>
+
+    <p class="hero-claim mt-9 max-w-xl font-serif text-[1.45rem] leading-snug sm:text-3xl">
+      Schrift en gebed in de traditie van <em>jouw</em> Kerk.
+    </p>
+    <p class="hero-claim mt-3 max-w-lg font-serif text-lg leading-relaxed opacity-75">
+      Een bijbel- en gebedsapp voor Oosters-Orthodoxe, Oriëntaals-Orthodoxe en Katholieke christenen, elk apart gehouden. Gratis en zonder advertenties.
+    </p>
+
+    <div class="hero-actions mt-8 flex flex-col items-center gap-5">
+      <div class="flex flex-wrap justify-center gap-2" role="group" aria-label="Kies je Kerk">
+        {TRADITIONS.map((t) => <button type="button" class="hero-chip" data-hero-church-btn={t.id} aria-pressed="false">{t.name}</button>)}
+      </div>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <a href="#wie-wij-zijn" class="btn-primary">Wie wij zijn</a>
+        <a href="/#download" class="btn-ghost">Download AGAPE</a>
+      </div>
+    </div>
+
+    <a href="#wie-wij-zijn" class="hero-scroll mt-10 text-[rgb(var(--hero-gold))]" aria-label="Verder naar beneden">
+      <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+    </a>
+  </div>
+</section>
+
+<script>
+  import { onChurch, setChurch } from '../lib/church';
+  import { TRADITIONS } from '../lib/traditions';
+  const root = document.querySelector<HTMLElement>('[data-hero]')!;
+  const name = root.querySelector<HTMLElement>('[data-hero-church]')!;
+  root.querySelectorAll<HTMLButtonElement>('[data-hero-church-btn]').forEach((b) =>
+    b.addEventListener('click', () => setChurch(b.dataset.heroChurchBtn as any)),
+  );
+  onChurch((t) => {
+    root.querySelectorAll<HTMLElement>('[data-hero-cross]').forEach((c) => c.toggleAttribute('data-on', c.dataset.heroCross === t));
+    root.querySelectorAll<HTMLElement>('[data-hero-church-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.heroChurchBtn === t)));
+    name.textContent = TRADITIONS.find((x) => x.id === t)!.name;
+  });
+  // The opening plays once per visit; later pages show it at rest.
+  try { setTimeout(() => sessionStorage.setItem('agape-hero', '1'), 4500); } catch (e) {}
+</script>

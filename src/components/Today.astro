@@ -1,0 +1,136 @@
+---
+/**
+ * "Vandaag": what the app's Home shows for today, for the visitor's Church: the date in three calendars, the feast or
+ * fast of the day, the verse of the day and the saint of the day with its icon. Computed in the browser, like the app,
+ * from the same data (verse_of_day.json, saints_unified.json, Fasting.kt).
+ */
+import { TRADITIONS } from '../lib/traditions';
+import verses from '../data/verse_of_day.json';
+import notes from '../data/verse_notes.json';
+import Cross from './Cross.astro';
+---
+<div class="relative overflow-hidden rounded-[1.75rem] border border-gold/30 bg-[#1C1214]/85 p-5 text-cream shadow-2xl backdrop-blur-md sm:p-7" data-today>
+  <div class="flex items-center justify-between gap-3">
+    <p class="kicker !text-gold">Vandaag in de Kerk</p>
+    <span class="text-gold" data-today-cross>
+      {TRADITIONS.map((t) => <span data-cross-for={t.id} hidden><Cross kind={t.cross} class="h-6 w-6" /></span>)}
+    </span>
+  </div>
+  <div class="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Kies je Kerk">
+    {TRADITIONS.map((t) => (
+      <button type="button" data-today-church={t.id} class="rounded-full border border-cream/20 px-3 py-1 text-xs font-semibold text-cream/80 transition aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:text-night" aria-pressed="false">{t.name}</button>
+    ))}
+  </div>
+
+  <p class="mt-5 font-serif text-2xl leading-tight" data-today-date>&nbsp;</p>
+  <p class="mt-1 text-xs text-cream/60" data-today-calendars>&nbsp;</p>
+
+  <div class="mt-4 flex flex-wrap items-center gap-2">
+    <span class="rounded-full bg-gold/15 px-3 py-1 text-xs font-semibold text-gold" data-today-feast hidden></span>
+    <span class="rounded-full bg-cream/10 px-3 py-1 text-xs font-semibold text-cream/85" data-today-fast></span>
+  </div>
+
+  <figure class="mt-6 border-l-2 border-gold/60 pl-4">
+    <p class="kicker !text-[0.62rem] !text-gold/80">Vers van de dag</p>
+    <blockquote class="mt-2 font-serif text-[1.3rem] leading-snug text-cream" data-today-verse>&nbsp;</blockquote>
+    <figcaption class="mt-2 text-sm font-semibold text-gold" data-today-ref></figcaption>
+    <details class="mt-2 text-sm text-cream/70" data-today-note-wrap hidden>
+      <summary class="cursor-pointer text-cream/80 hover:text-gold">Uitleg bij dit vers</summary>
+      <p class="mt-2 leading-relaxed" data-today-note></p>
+    </details>
+  </figure>
+
+  <div class="mt-6 flex gap-4 rounded-2xl bg-black/25 p-3" data-today-saint-wrap>
+    <img src="/icons/all_saints.jpg" alt="" class="h-24 w-[4.5rem] flex-none rounded-lg object-cover ring-1 ring-gold/40" data-today-icon loading="lazy" />
+    <div class="min-w-0">
+      <p class="kicker !text-[0.62rem] !text-gold/80" data-today-saint-kicker>Heilige van de dag</p>
+      <p class="mt-1 font-serif text-lg leading-snug" data-today-saint>&nbsp;</p>
+      <p class="mt-1 line-clamp-3 text-sm leading-relaxed text-cream/70" data-today-life></p>
+      <p class="mt-1 text-xs text-cream/50" data-today-others></p>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="vod-data" set:html={JSON.stringify(verses)} />
+<script type="application/json" id="vod-notes" set:html={JSON.stringify(notes)} />
+
+<script>
+  import { onChurch, setChurch } from '../lib/church';
+  import { asset } from '../lib/url';
+  import { todayLocal, status, feasts, coptic, formatDay, formatJulian, formatCoptic } from '../lib/calendar';
+  import type { Tradition } from '../lib/traditions';
+
+  const root = document.querySelector<HTMLElement>('[data-today]')!;
+  const $ = (s: string) => root.querySelector<HTMLElement>(`[data-today-${s}]`)!;
+  const verses = JSON.parse(document.getElementById('vod-data')!.textContent!);
+  const notes = JSON.parse(document.getElementById('vod-notes')!.textContent!);
+  const SHORT: Record<Tradition, string> = { EASTERN_ORTHODOX: 'eo', ORIENTAL_ORTHODOX: 'oo', CATHOLIC: 'ca' };
+  const cache: Record<string, any> = {};
+  const load = (name: string) => (cache[name] ??= fetch(asset(`data/${name}.json`)).then((r) => r.json()));
+
+  root.querySelectorAll<HTMLButtonElement>('[data-today-church]').forEach((b) =>
+    b.addEventListener('click', () => setChurch(b.dataset.todayChurch as Tradition)),
+  );
+
+  async function render(t: Tradition) {
+    const day = todayLocal();
+    root.querySelectorAll<HTMLElement>('[data-today-church]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.todayChurch === t)));
+    root.querySelectorAll<HTMLElement>('[data-cross-for]').forEach((c) => (c.hidden = c.dataset.crossFor !== t));
+
+    $('date').textContent = formatDay(day);
+    $('calendars').textContent = t === 'ORIENTAL_ORTHODOX' ? `Koptisch: ${formatCoptic(day)}` : t === 'EASTERN_ORTHODOX' ? `Juliaans: ${formatJulian(day)}` : `Koptisch: ${formatCoptic(day)} · Juliaans: ${formatJulian(day)}`;
+
+    const st = status(t, day);
+    $('fast').textContent = st.label;
+    const feast = feasts(t, day).find((f) => f.rank !== 'SEASON') ?? feasts(t, day)[0];
+    $('feast').hidden = !feast;
+    if (feast) $('feast').textContent = feast.nl;
+
+    // Verse of the day: the shared verses and the Church's own, by the day number, as ContentRepository.verseOfDay.
+    const pool = [...verses.common, ...verses[t]];
+    const v = pool[((day % pool.length) + pool.length) % pool.length];
+    $('verse').textContent = `“${v.text}”`;
+    $('ref').textContent = `${v.label} · Statenvertaling`;
+    const n = notes[v.ref];
+    const note = n ? [n.all, n[t]].filter(Boolean).join(' ') : '';
+    $('note-wrap').hidden = !note;
+    $('note').textContent = note;
+
+    // Saint of the day (SaintsRepository.forDate): a great feast takes the saint's place.
+    const [days, icons] = await Promise.all([load(`day-${SHORT[t]}`), load('icons')]);
+    const { m, d } = (() => { const dt = new Date(day * 86400000); return { m: dt.getUTCMonth() + 1, d: dt.getUTCDate() }; })();
+    const c = coptic(day);
+    const list: any[] = days[t === 'ORIENTAL_ORTHODOX' ? `${c.month}-${c.day}` : `${m}-${d}`] ?? [];
+    const great = feasts(t, day).find((f) => f.rank === 'GREAT');
+    const iconFor = (name: string) => {
+      for (const fb of [false, true]) {
+        const hit = icons.find((i: any) => !!i.fb === fb && i.m.some((p: string) => { try { return new RegExp(p, 'i').test(name); } catch { return false; } }));
+        if (hit) return hit.f;
+      }
+      return null;
+    };
+    const dayIcon = list.find((x) => x.o)?.i || list.find((x) => x.i)?.i || 'all_saints.jpg';
+    let name = list[0]?.n ?? '';
+    let life = list[0]?.l ?? '';
+    let others = list.slice(1).map((x) => x.n);
+    let icon = dayIcon;
+    let kicker = 'Heilige van de dag';
+    if (great) {
+      kicker = 'Feest van de dag';
+      others = list.map((x) => x.n);
+      name = great.nl;
+      icon = iconFor(great.en) ?? 'all_saints.jpg';
+      if (t !== 'EASTERN_ORTHODOX') life = '';
+    } else if (list[0]?.k === 'feast') {
+      kicker = 'Feest van de dag';
+    }
+    $('saint-kicker').textContent = kicker;
+    $('saint').textContent = name || 'Alle heiligen';
+    $('life').textContent = life;
+    $('others').textContent = others.length ? `Ook: ${others.slice(0, 3).join(' · ')}${others.length > 3 ? ' …' : ''}` : '';
+    (root.querySelector('[data-today-icon]') as HTMLImageElement).src = asset(`icons/${icon}`);
+    (root.querySelector('[data-today-icon]') as HTMLImageElement).alt = `Icoon: ${name}`;
+  }
+
+  onChurch((t) => render(t));
+</script>

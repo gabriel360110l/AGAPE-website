@@ -1,0 +1,56 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import plans from '../data/plans.json';
+import books from '../data/books.json';
+import councils from '../data/councils.json';
+import { TRADITIONS } from '../lib/traditions';
+
+const CATS: Record<string, string> = { BEGINNER: 'Voor beginners', OT_NT: 'Oude en Nieuwe Testament samen', FULL: 'De hele Bijbel', COUNCILS: 'Concilies' };
+const COVERS = ['/backgrounds/sunrise_galilee.jpg', '/backgrounds/photo_byzantine_mosaics_years_817_824_santa_pr.jpg', '/backgrounds/sunrise_mountains_babia.jpg', '/backgrounds/photo_chora_church_constantinople_6.jpg', '/backgrounds/cloister_toledo.jpg', '/backgrounds/art_dome.jpg', '/backgrounds/photo_st_marys_cathedral_nave_edinburgh.jpg', '/backgrounds/photo_gaspare_fossati_louis_haghe_vue_g_n_rale.jpg'];
+const name = (id: string) => books.find((b) => b.id === id)?.name ?? id;
+const length = (p: any) => {
+  const g = p.generator;
+  if (g.days) return `${g.days} dagen`;
+  if (g.fixedDays) return `${g.fixedDays.length} dagen`;
+  return TRADITIONS.map((t) => `${councils.filter((c: any) => c.number > 0 && c.recognizedBy.includes(t.id)).length}`).join(' / ') + ' dagen';
+};
+---
+<Layout title="Leesplannen" section="leesplannen" description="De acht leesplannen van AGAPE: van Jezus leren kennen in Marcus tot de hele Bijbel in een jaar en de Schrift en de Concilies.">
+  <PageHeader kicker="Leesplannen" title="Stap voor stap door de Schrift." lead="Plannen voor beginners, de hele Bijbel en de Concilies. Elke dag gaat open na een korte quiz, en bij elke dag is ruimte voor je eigen overdenking." />
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    {Object.entries(CATS).map(([cat, title]) => (
+      <section class="mt-12">
+        <h2 class="kicker">{title}</h2>
+        <div class="mt-4 grid gap-5 md:grid-cols-2">
+          {plans.filter((p: any) => p.category === cat).map((p: any) => (
+            <article id={p.id} class="card scroll-mt-24 overflow-hidden">
+              <div class="relative isolate flex h-44 items-end bg-night p-6 text-cream">
+                <img src={COVERS[plans.indexOf(p) % COVERS.length]} alt="" loading="lazy" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-60" />
+                <div class="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/40 to-transparent"></div>
+                <div><p class="kicker !text-gold">{length(p)}{p.locked && ' · met quizzen'}</p><h3 class="mt-1 font-serif text-3xl leading-tight">{p.title}</h3></div>
+              </div>
+              <div class="p-6">
+                <p class="leading-relaxed text-muted">{p.description}</p>
+                {p.generator.books && p.generator.type !== 'ORDERED' && <p class="mt-4 text-sm"><span class="font-semibold">Boeken:</span> <span class="text-muted">{p.generator.books.map(name).join(', ')}</span></p>}
+                {p.generator.type === 'ORDERED' && (
+                  <details class="mt-4 text-sm"><summary class="cursor-pointer font-semibold text-primary">De volgorde van de boeken</summary><p class="mt-2 leading-relaxed text-muted">{p.generator.books.map(name).join(' · ')}</p></details>
+                )}
+                {p.generator.fixedDays && (
+                  <details class="mt-4"><summary class="cursor-pointer text-sm font-semibold text-primary">Alle {p.generator.fixedDays.length} dagen</summary>
+                    <ol class="mt-3 space-y-2 text-sm">
+                      {p.generator.fixedDays.map((d: any, i: number) => (
+                        <li class="flex gap-3 border-b border-line pb-2"><span class="w-6 flex-none font-caps text-accent-ink">{i + 1}</span><span><span class="font-semibold">{d.title}</span><span class="block text-muted">{d.labels.join(' · ')}</span></span></li>
+                      ))}
+                    </ol>
+                  </details>
+                )}
+                {p.generator.type === 'CANON' && <p class="mt-4 text-sm text-muted">Volgt de canon van jouw Kerk: {TRADITIONS.map((t) => `${books.filter((b) => b.traditions.includes(t.id)).length} boeken (${t.name})`).join(', ')}.</p>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Layout>

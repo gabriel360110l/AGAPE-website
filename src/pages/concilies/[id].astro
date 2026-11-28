@@ -1,0 +1,123 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import TraditionTags from '../../components/TraditionTags.astro';
+import councils from '../../data/councils.json';
+import { byId } from '../../lib/traditions';
+import { asList } from '../../lib/labels';
+
+export function getStaticPaths() {
+  return councils.map((c: any) => ({ params: { id: c.id }, props: { c } }));
+}
+const { c } = Astro.props as any;
+const i = councils.findIndex((x: any) => x.id === c.id);
+const prev = councils[i - 1] as any;
+const next = councils[i + 1] as any;
+---
+<Layout title={c.name} section="kerk" description={c.summary}>
+  <header class="relative isolate overflow-hidden bg-night text-cream">
+    <img src="/backgrounds/photo_gaspare_fossati_louis_haghe_vue_g_n_rale.jpg" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-30" />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-b from-night/40 to-night"></div>
+    <div class="mx-auto max-w-4xl px-4 pb-14 pt-14 sm:px-6 sm:pt-20">
+      <a href="/concilies/" class="text-sm text-cream/60 hover:text-gold">← Alle concilies</a>
+      <p class="kicker mt-8 !text-gold">{c.number > 0 ? `Concilie ${c.number} · ${c.year}` : c.year}</p>
+      <h1 class="display mt-3 text-4xl leading-tight sm:text-6xl">{c.name}</h1>
+      <p class="mt-4 font-serif text-xl text-cream/80">{c.summary}</p>
+      <dl class="mt-8 grid gap-4 text-sm sm:grid-cols-3">
+        <div><dt class="text-cream/50">Plaats</dt><dd class="mt-1">{c.place}</dd></div>
+        <div><dt class="text-cream/50">Bijeengeroepen door</dt><dd class="mt-1">{c.convokedBy}</dd></div>
+        <div><dt class="text-cream/50">Deelnemers</dt><dd class="mt-1">{c.participants || 'onbekend'}</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <div class="mx-auto max-w-4xl px-4 sm:px-6">
+    <div class="relative z-10 -mt-5 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-raised p-3 shadow-soft">
+      <span class="px-2 text-xs font-semibold uppercase tracking-widest text-faint">Aanvaard door</span>
+      <TraditionTags ids={c.recognizedBy} />
+    </div>
+
+    {c.heresy && (
+      <section class="mt-12 rounded-card border-l-4 border-primary bg-sunken/60 p-6">
+        <p class="kicker">De dwaling</p>
+        <p class="mt-2 font-serif text-xl">{c.heresy}</p>
+      </section>
+    )}
+
+    <h2 class="kicker mt-14">Waarom het bijeenkwam</h2>
+    <div class="prose-agape mt-4">{asList(c.background).map((p) => <p>{p}</p>)}</div>
+
+    {asList(c.events).length > 0 && (
+      <>
+        <h2 class="kicker mt-14">Wat er gebeurde</h2>
+        <div class="prose-agape no-drop mt-4">{asList(c.events).map((p) => <p>{p}</p>)}</div>
+      </>
+    )}
+
+    <h2 class="kicker mt-14">Besluiten</h2>
+    <ul class="mt-4 space-y-3">
+      {asList(c.decisions).map((d) => <li class="card flex gap-4 p-5"><span class="mt-2 h-2 w-2 flex-none rotate-45 bg-accent"></span><span class="font-serif text-lg leading-relaxed">{d}</span></li>)}
+    </ul>
+
+    <h2 class="kicker mt-14">Uitkomst voor de Kerk</h2>
+    <div class="prose-agape no-drop mt-4">{asList(c.outcome).map((p) => <p>{p}</p>)}</div>
+
+    {c.traditionNotes && (
+      <section class="mt-14 space-y-4">
+        <h2 class="kicker">Per Kerk</h2>
+        {Object.entries(c.traditionNotes).map(([t, note]) => (
+          <div class="card p-6"><p class="font-semibold text-primary">{byId(t).name}</p><p class="mt-2 leading-relaxed text-muted">{note as string}</p></div>
+        ))}
+      </section>
+    )}
+
+    <section class="mt-14 grid gap-6 md:grid-cols-2">
+      <div class="card p-6">
+        <h2 class="kicker">Schrift</h2>
+        <p class="mt-2 text-sm text-muted">De Schriften die de Vaders verdedigden.</p>
+        <ul class="mt-4 space-y-1.5 font-serif text-lg">{c.passageLabels.map((p: string) => <li>{p}</li>)}</ul>
+      </div>
+      {c.keyFigures?.length > 0 && (
+        <div class="card p-6">
+          <h2 class="kicker">Hoofdfiguren</h2>
+          <ul class="mt-4 space-y-1.5 font-serif text-lg">{c.keyFigures.map((p: string) => <li>{p}</li>)}</ul>
+        </div>
+      )}
+    </section>
+
+    {asList(c.canons).length > 0 && (
+      <>
+        <h2 class="kicker mt-14">De belangrijkste canons</h2>
+        <ol class="mt-4 space-y-3">{asList(c.canons).map((k) => <li class="border-b border-line pb-3 font-serif text-lg leading-relaxed">{k}</li>)}</ol>
+      </>
+    )}
+
+    {(c.documents?.length > 0 || c.canonTexts?.length > 0) && (
+      <section class="mt-14">
+        <h2 class="display text-3xl">De teksten</h2>
+        {c.provisional && <p class="mt-2 rounded-xl bg-sunken px-4 py-2 text-sm text-muted">Voorlopige weergave uit het Latijn, zoals in de app aangegeven; nog te controleren met de originelen.</p>}
+        {c.documents?.map((d: any) => (
+          <details class="card mt-4 p-5">
+            <summary class="cursor-pointer font-serif text-xl font-semibold">{d.title}</summary>
+            <div class="prose-agape no-drop mt-4 !text-[1.05rem]">{asList(d.paragraphs).map((p) => <p>{p}</p>)}</div>
+          </details>
+        ))}
+        {c.canonTexts?.length > 0 && (
+          <details class="card mt-4 p-5">
+            <summary class="cursor-pointer font-serif text-xl font-semibold">Alle {c.canonTexts.length} canons</summary>
+            <ol class="mt-4 space-y-4">
+              {c.canonTexts.map((k: any) => <li class="leading-relaxed"><span class="font-caps text-accent-ink">Canon {k.number}.</span> {k.text}</li>)}
+            </ol>
+          </details>
+        )}
+        {c.textSource && <p class="mt-3 text-xs text-faint">Bron: {c.textSource}</p>}
+      </section>
+    )}
+
+    <p class="mt-10 text-sm text-muted">In de app hoort bij dit concilie een quiz{c.quizCount ? ` van ${c.quizCount} vragen` : ''}, en het leesplan “De Schrift en de Concilies” leest één concilie per dag.</p>
+
+    <nav class="mt-12 grid gap-4 sm:grid-cols-2">
+      {prev ? <a href={`/concilies/${prev.id}/`} class="card p-5 hover:border-accent"><span class="kicker">← Vorige</span><span class="mt-1 block font-serif text-xl">{prev.name}</span></a> : <span></span>}
+      {next && <a href={`/concilies/${next.id}/`} class="card p-5 text-right hover:border-accent"><span class="kicker">Volgende →</span><span class="mt-1 block font-serif text-xl">{next.name}</span></a>}
+    </nav>
+  </div>
+</Layout>
