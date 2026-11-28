@@ -15,6 +15,7 @@ import re
 import sys
 
 ATTR = re.compile(r'(href|src)="/([^"/][^"]*|)"')
+CSS_URL = re.compile(r"""url\((["']?)/(?!/)""")
 
 
 def rewrite(site: str):
@@ -24,6 +25,14 @@ def rewrite(site: str):
         depth = 0 if rel == "." else rel.count(os.sep) + 1
         prefix = "../" * depth or "./"
         for name in files:
+            if name.endswith(".css"):
+                # Stylesheets (the self-hosted fonts) point at /_astro/…: make that relative to the stylesheet.
+                path = os.path.join(folder, name)
+                with open(path, encoding="utf-8") as f:
+                    css = f.read()
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(CSS_URL.sub(lambda m: f"url({m.group(1)}{prefix}", css))
+                continue
             if not name.endswith(".html"):
                 continue
             path = os.path.join(folder, name)
@@ -37,6 +46,7 @@ def rewrite(site: str):
                 return f'{m.group(1)}="{prefix}{target}' + (f"#{fragment}" if fragment else "") + '"'
 
             html = ATTR.sub(fix, html)
+            html = CSS_URL.sub(lambda m: f"url({m.group(1)}{prefix}", html)
             html = html.replace(
                 "<head>", f'<head><meta name="agape-root" content="{prefix}"><meta name="agape-files" content="1">', 1
             )
