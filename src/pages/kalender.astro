@@ -1,0 +1,192 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { TRADITIONS } from '../lib/traditions';
+import church from '../data/church.json';
+
+const guides = church.articles.filter((a: any) => a.calendar).sort((a: any, b: any) => a.calendar - b.calendar);
+---
+<Layout title="Kalender" section="kalender" description="De kerkelijke kalender van AGAPE: feesten en vastendagen per Kerk, de dag in drie kalenders, de heiligen van elke dag en artikelen over het kerkelijk jaar.">
+  <PageHeader kicker="Kalender" title="Bid, vast en leef het jaar." lead="Feesten in goud, een streep onder vastendagen. Kies een dag voor de heiligen, het vasten en de datum in de Gregoriaanse, Juliaanse en Koptische kalender." />
+
+  <div class="mx-auto max-w-6xl px-4 sm:px-6" data-cal>
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Kies je Kerk">
+      {TRADITIONS.map((t) => <button type="button" class="chip" data-cal-church={t.id} aria-pressed="false">{t.name}</button>)}
+    </div>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-[1.15fr_1fr]">
+      <div class="card p-4 sm:p-6">
+        <div class="flex items-center justify-between">
+          <button type="button" class="flex h-10 w-10 items-center justify-center rounded-full border border-line hover:border-accent" data-cal-prev aria-label="Vorige maand">‹</button>
+          <h2 class="font-serif text-2xl font-semibold capitalize" data-cal-title>&nbsp;</h2>
+          <button type="button" class="flex h-10 w-10 items-center justify-center rounded-full border border-line hover:border-accent" data-cal-next aria-label="Volgende maand">›</button>
+        </div>
+        <div class="mt-4 grid grid-cols-7 text-center text-[0.7rem] font-semibold uppercase tracking-widest text-faint">
+          {['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'].map((d) => <span class="py-2">{d}</span>)}
+        </div>
+        <div class="grid grid-cols-7 gap-1" data-cal-grid></div>
+        <div class="mt-4 flex flex-wrap items-center gap-4 border-t border-line pt-4 text-xs text-muted">
+          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-accent"></span>Feest</span>
+          <span class="flex items-center gap-1.5"><span class="h-1 w-4 rounded bg-primary"></span>Vastendag</span>
+          <span class="flex items-center gap-1.5"><span class="h-1 w-4 rounded bg-primary/40"></span>Geen vlees</span>
+          <button type="button" class="ml-auto font-semibold text-primary" data-cal-today>Naar vandaag</button>
+        </div>
+      </div>
+
+      <div class="card overflow-hidden" data-cal-day>
+        <div class="flex gap-5 bg-night p-6 text-cream">
+          <img src="/icons/all_saints.jpg" alt="" class="h-32 w-24 flex-none rounded-lg object-cover ring-1 ring-gold/40" data-day-icon />
+          <div class="min-w-0">
+            <p class="kicker !text-gold" data-day-kicker>&nbsp;</p>
+            <p class="mt-2 font-serif text-2xl leading-tight" data-day-date>&nbsp;</p>
+            <p class="mt-2 text-xs text-cream/60" data-day-cals></p>
+            <p class="mt-3 inline-flex rounded-full bg-gold/15 px-3 py-1 text-xs font-semibold text-gold" data-day-feast hidden></p>
+          </div>
+        </div>
+        <div class="p-6">
+          <p class="text-sm font-semibold" data-day-fast></p>
+          <ul class="mt-5 space-y-4" data-day-list></ul>
+        </div>
+      </div>
+    </div>
+
+    <section class="mt-16">
+      <h2 class="display text-3xl sm:text-4xl">De komende twee weken</h2>
+      <ol class="mt-6 grid gap-2 sm:grid-cols-2" data-cal-next14></ol>
+    </section>
+
+    <section class="mt-20">
+      <p class="kicker">Artikelen bij de kalender</p>
+      <h2 class="display mt-3 text-3xl sm:text-4xl">Vijftien korte artikelen over het kerkelijk jaar.</h2>
+      <p class="mt-3 max-w-2xl text-muted">Onder elke dag in de kalender van de app staan deze artikelen, afgestemd op jouw Kerk.</p>
+      <ol class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {guides.map((a: any) => (
+          <li data-traditions={a.traditions.join(' ')}>
+            <a href={`/artikelen/${a.id}/`} class="card group flex h-full gap-4 p-5 hover:border-accent">
+              <span class="font-caps text-2xl text-accent">{a.calendar}</span>
+              <span><span class="block font-serif text-lg font-semibold group-hover:text-primary">{a.title}</span><span class="mt-1 block text-sm text-muted line-clamp-2">{a.summary}</span></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <p class="mt-10 text-sm text-faint">Het vasten is een algemene richtlijn, geen regel van een parochie. De vaste Byzantijnse vasten volgen de nieuwe kalender, zoals de feesten; de Koptische regels volgen de Koptische seizoenen; de katholieke regels volgen de canons 1250–1253. Vraag je priester of pastoor wat voor jou geldt.</p>
+  </div>
+
+  <script>
+    import { onChurch, setChurch } from '../lib/church';
+    import { todayLocal, status, feasts, coptic, fromEpochDay, epochDay, formatDay, formatShort, formatJulian, formatCoptic } from '../lib/calendar';
+    import type { Tradition } from '../lib/traditions';
+
+    const root = document.querySelector<HTMLElement>('[data-cal]')!;
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const SHORT: Record<string, string> = { EASTERN_ORTHODOX: 'eo', ORIENTAL_ORTHODOX: 'oo', CATHOLIC: 'ca' };
+    const MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+    const cache: Record<string, Promise<any>> = {};
+    const load = (n: string) => (cache[n] ??= fetch(`/data/${n}.json`).then((r) => r.json()));
+
+    const today = todayLocal();
+    let church: Tradition = 'EASTERN_ORTHODOX';
+    let selected = today;
+    let { y: viewY, m: viewM } = fromEpochDay(today);
+
+    root.querySelectorAll<HTMLButtonElement>('[data-cal-church]').forEach((b) => b.addEventListener('click', () => setChurch(b.dataset.calChurch as Tradition)));
+    q('[data-cal-prev]').addEventListener('click', () => { viewM--; if (viewM < 1) { viewM = 12; viewY--; } grid(); });
+    q('[data-cal-next]').addEventListener('click', () => { viewM++; if (viewM > 12) { viewM = 1; viewY++; } grid(); });
+    q('[data-cal-today]').addEventListener('click', () => { selected = today; ({ y: viewY, m: viewM } = fromEpochDay(today)); grid(); day(); });
+
+    function grid() {
+      q('[data-cal-title]').textContent = `${MONTHS[viewM - 1]} ${viewY}`;
+      const g = q('[data-cal-grid]');
+      g.innerHTML = '';
+      const first = epochDay(viewY, viewM, 1);
+      const lead = (fromEpochDay(first).dow + 6) % 7;
+      for (let i = 0; i < lead; i++) g.appendChild(document.createElement('span'));
+      const len = new Date(Date.UTC(viewY, viewM, 0)).getUTCDate();
+      for (let d = 0; d < len; d++) {
+        const n = first + d;
+        const st = status(church, n);
+        const isFeast = feasts(church, n).some((f) => f.rank !== 'SEASON');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'relative flex aspect-square flex-col items-center justify-center rounded-xl text-sm transition hover:bg-sunken aria-pressed:bg-primary aria-pressed:text-on-primary';
+        if (n === today) b.className += ' ring-1 ring-accent';
+        b.setAttribute('aria-pressed', String(n === selected));
+        b.setAttribute('aria-label', `${formatDay(n)}${isFeast ? ', feest' : ''}, ${st.label}`);
+        b.innerHTML = `<span class="${isFeast ? 'font-bold text-accent-ink' : ''}">${d + 1}</span>`;
+        if (isFeast) b.innerHTML += '<span class="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-accent"></span>';
+        if (st.level === 'FAST' || st.level === 'STRICT') b.innerHTML += `<span class="absolute bottom-1.5 h-1 w-4 rounded bg-primary ${st.level === 'STRICT' ? 'w-6' : ''}"></span>`;
+        if (st.level === 'NO_MEAT') b.innerHTML += '<span class="absolute bottom-1.5 h-1 w-4 rounded bg-primary/40"></span>';
+        b.addEventListener('click', () => { selected = n; grid(); day(); });
+        g.appendChild(b);
+      }
+    }
+
+    async function day() {
+      const n = selected;
+      const st = status(church, n);
+      q('[data-day-date]').textContent = formatDay(n);
+      q('[data-day-cals]').textContent = `${formatJulian(n)} · ${formatCoptic(n)}`;
+      const fs = feasts(church, n);
+      const feast = fs.find((f) => f.rank !== 'SEASON') ?? fs[0];
+      q('[data-day-feast]').hidden = !feast;
+      if (feast) q('[data-day-feast]').textContent = feast.nl;
+      q('[data-day-fast]').textContent = st.label;
+      q('[data-day-kicker]').textContent = n === today ? 'Vandaag' : 'Gekozen dag';
+      const [days, icons] = await Promise.all([load(`day-${SHORT[church]}`), load('icons')]);
+      if (n !== selected) return;
+      const { m, d } = fromEpochDay(n);
+      const c = coptic(n);
+      const list: any[] = days[church === 'ORIENTAL_ORTHODOX' ? `${c.month}-${c.day}` : `${m}-${d}`] ?? [];
+      const great = fs.find((f) => f.rank === 'GREAT');
+      let icon = list.find((x) => x.o)?.i || list.find((x) => x.i)?.i || 'all_saints.jpg';
+      if (great) {
+        for (const fb of [false, true]) {
+          const hit = icons.find((i: any) => !!i.fb === fb && i.m.some((p: string) => { try { return new RegExp(p, 'i').test(great.en); } catch { return false; } }));
+          if (hit) { icon = hit.f; break; }
+        }
+      }
+      (q('[data-day-icon]') as HTMLImageElement).src = `/icons/${icon}`;
+      const ul = q('[data-day-list]');
+      ul.innerHTML = '';
+      if (!list.length) ul.innerHTML = '<li class="text-sm text-muted">Geen gedachtenis in de kalender van de app voor deze dag.</li>';
+      list.forEach((x, i) => {
+        const li = document.createElement('li');
+        li.className = i ? 'border-t border-line pt-4' : '';
+        const h = document.createElement('p');
+        h.className = i ? 'font-serif text-lg font-semibold' : 'font-serif text-2xl font-semibold';
+        h.textContent = x.n;
+        li.appendChild(h);
+        if (x.l) { const p = document.createElement('p'); p.className = 'mt-1 text-sm leading-relaxed text-muted'; p.textContent = x.l; li.appendChild(p); }
+        ul.appendChild(li);
+      });
+    }
+
+    function next14() {
+      const ol = q('[data-cal-next14]');
+      ol.innerHTML = '';
+      for (let i = 0; i < 14; i++) {
+        const n = today + i;
+        const st = status(church, n);
+        const f = feasts(church, n).find((x) => x.rank !== 'SEASON');
+        const li = document.createElement('li');
+        li.className = 'flex items-center gap-4 rounded-xl border border-line bg-surface px-4 py-3';
+        const tone = st.level === 'STRICT' ? 'bg-primary text-on-primary' : st.level === 'FAST' ? 'bg-primary/70 text-primary' : st.level === 'NO_MEAT' ? 'bg-primary/10 text-primary' : st.level === 'FREE' ? 'bg-accent/15 text-accent-ink' : 'bg-sunken text-muted';
+        li.innerHTML = `<span class="w-20 flex-none text-sm font-semibold"></span><span class="min-w-0 flex-1"><span class="block truncate text-sm"></span><span class="block truncate text-xs text-accent-ink"></span></span><span class="h-2.5 w-2.5 flex-none rounded-full ${tone}"></span>`;
+        const spans = li.querySelectorAll('span');
+        spans[0].textContent = i === 0 ? 'Vandaag' : formatShort(n);
+        spans[2].textContent = st.label;
+        spans[3].textContent = f ? f.nl : '';
+        ol.appendChild(li);
+      }
+    }
+
+    onChurch((t) => {
+      church = t;
+      root.querySelectorAll('[data-cal-church]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.calChurch === t)));
+      root.querySelectorAll<HTMLElement>('[data-traditions]').forEach((el) => (el.hidden = !el.dataset.traditions!.split(' ').includes(t)));
+      grid(); day(); next14();
+    });
+  </script>
+</Layout>

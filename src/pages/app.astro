@@ -1,0 +1,179 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Cross from '../components/Cross.astro';
+import { TRADITIONS } from '../lib/traditions';
+
+/** Everything the app does, from the feature list of AGAPE-Android3 and AGAPE-iOS (README, status table). */
+const groups = [
+  {
+    id: 'home',
+    kicker: 'Home',
+    title: 'Je dag in één oogopslag',
+    lead: 'Begin elke dag hier: de dag met zijn feest of heilige en het vasten, en dan verder lezen, het uur bidden of het gebedssnoer of de rozenkrans nemen.',
+    items: [
+      ['Vers van de dag', 'Over het beeld van de dag, met Lezen en Delen. Elke Kerk heeft eigen achtergronden: kerken, mozaïeken, kaarsen en zonsopgangen.'],
+      ['Vasten of feest', 'Elke dag zegt of het een vastendag is, strenge vasten, zonder vlees, vastenvrij of een gewone dag, en waarom.'],
+      ['Waar je gebleven was', 'Verder lezen waar je stopte, met je reeks, gelezen hoofdstukken van de canon en gebeden uren.'],
+      ['Lezingen van de dag', 'Wet en Profeten, Psalm, Evangelie en Apostel, offline meegeleverd.'],
+      ['Heilige van de dag', 'Met een icoon op elke dag; een tik opent de kalender met het hele leven.'],
+      ['Paasgroet', 'In de Paastijd: “Christus is opgestaan!” of “Christus is verrezen, alleluia!”.'],
+    ],
+  },
+  {
+    id: 'bijbel',
+    kicker: 'Bijbel',
+    title: 'Lees met de Kerk',
+    lead: 'De boeken van de Bijbel van je Kerk. Tik op een vers voor uitleg, kruisverwijzingen en de Vaders.',
+    items: [
+      ['Info bij elk hoofdstuk', 'Een korte samenvatting, een langere achter Lees meer, patronen en verbanden, hoe de Vaders het lazen, citaten en kruisverwijzingen.'],
+      ['Uitleg per vers', 'Bij de bekendste verzen van elk boek, per traditie waar die verschilt.'],
+      ['31.000 citaten van de Vaders', 'Uit de eerste elf eeuwen, bij het vers waar ze over gaan.'],
+      ['Quizzen', 'Elk hoofdstuk van alle 82 boeken heeft zes tot tien handgeschreven vragen; aan het eind van een boek volgt een boekquiz van 20 vragen.'],
+      ['Markeren en bewaren', 'Kies meerdere verzen, markeer in goud, blauw, groen of roze, maak bladwijzers en notities, kopieer en deel.'],
+      ['Versafbeelding en voorlezen', 'Deel een vers als kaart in drie stijlen, of laat het hoofdstuk voorlezen.'],
+    ],
+  },
+  {
+    id: 'gebed',
+    kicker: 'Gebed',
+    title: 'De uren van de dag',
+    lead: 'De Kerk bidt op vaste uren om de hele dag te heiligen. AGAPE toont het uur waarin je nu bent, op de hemel van dat uur.',
+    items: [
+      ['Alle uren van je Kerk', 'Horologion, Agpeya of Getijdengebed, als kaarten om doorheen te vegen, en de andere diensten en gebeden.'],
+      ['Gebedssnoer', 'De tsjotki met 33, 50 of 100 knopen en het Jezusgebed in het Nederlands, Engels en Grieks, met een zachte tik bij elke knoop.'],
+      ['Rozenkrans', 'Kraal voor kraal, 59 kralen met medaille en kruisbeeld, met de geheimen van de dag en de passage om te lezen.'],
+      ['Mijn dag van gebed', 'Een eigen tijd per uur, of uren die de zon volgen; eigen gebedsmomenten en een kerkklok.'],
+      ['Herinneringen', 'Per uur op een eigen tijd, eigen dagelijkse herinneringen, en een uitnodiging na drie dagen weg.'],
+      ['Gedachtenis', 'Namen van levenden en ontslapenen en dankzeggingen, gelezen aan het eind van elk uur.'],
+    ],
+  },
+  {
+    id: 'kalender',
+    kicker: 'Kalender',
+    title: 'Bid, vast en leef het jaar',
+    lead: 'De maand met feesten in goud, een streep onder vastendagen en een ring om de dagen waarop je las of bad.',
+    items: [
+      ['Drie kalenders', 'De dag in de Gregoriaanse, de Juliaanse (oude stijl) en de Koptische kalender.'],
+      ['Heiligen met iconen', 'De gedachtenis van de dag met zijn hele leven, en iedereen die verder herdacht wordt.'],
+      ['Lezingen', 'Het Romeinse lectionarium 2025–2027 meegeleverd, de Byzantijnse lezingen wanneer je online bent.'],
+      ['Vastenpagina', 'De regel van vandaag, wat je mag eten, de komende twee weken, de seizoenen met aftelling, waarom we vasten, en barmhartigheid en uitzonderingen.'],
+      ['15 artikelen', 'Hoe je bidt, wat vasten is, de feesten, de kalenders en de datum van Pasen, iconen en kaarsen, naar de kerk gaan, biecht en Communie.'],
+    ],
+  },
+  {
+    id: 'zoeken',
+    kicker: 'Zoeken',
+    title: 'Alles vinden, offline',
+    lead: 'Zoeken kijkt door alles heen, zonder internet en zonder op hoofdletters of accenten te letten.',
+    items: [
+      ['Verwijzingen', '“Johannes 3:16” of “joh 3” brengt je direct naar de tekst.'],
+      ['Alles doorzoeken', 'Boeken, verzen, uren en gebeden, concilies, Vaders, artikelen, citaten van de Vaders, heiligen en plannen.'],
+      ['Filters', 'Oude of Nieuwe Testament, de Evangeliën of de Psalmen, hele woorden, met de gevonden woorden gemarkeerd.'],
+    ],
+  },
+  {
+    id: 'kerk',
+    kicker: 'Kerk',
+    title: 'Geschiedenis, concilies en Vaders',
+    lead: 'Het onderdeel Kerk legt uit waar je traditie vandaan komt.',
+    items: [
+      ['Concilies als tijdlijn', 'Verhaal, besluiten, canons, volledige teksten en een quiz, met de concilies die jouw Kerk aanvaardt.'],
+      ['Kerkvaders', 'Hun leven, leer, werken en een citaat, met hun uitleg bij de Schrift.'],
+      ['Patriarchen en pausen', 'De huidige en historische leiders van elke Kerk.'],
+      ['Artikelen', 'Over de geschiedenis van de Kerk en over het leven in jouw traditie.'],
+    ],
+  },
+  {
+    id: 'ik',
+    kicker: 'Ik',
+    title: 'Jouw weg',
+    lead: 'Je reeks, medailles, activiteit en opgeslagen verzen, plus instellingen voor taal, stijl, Kerk en meldingen.',
+    items: [
+      ['Reeks en medailles', 'Huidige en langste reeks, hoofdstukken, uren en quizzen, en activiteit per dag.'],
+      ['Leesplannen', 'Acht plannen met een eigen omslag; dagen gaan open na een korte quiz, met ruimte voor je eigen overdenking.'],
+      ['Account niet nodig', 'Alles werkt zonder account. Met een account (e-mail, Google of Apple) blijft je voortgang gelijk tussen toestellen.'],
+      ['Widgets', 'Het vers van de dag en vandaag in de Kerk op je beginscherm en vergrendelscherm.'],
+    ],
+  },
+];
+
+const styles = [
+  ['Marine en crème', 'Eigentijds en elegant: zacht crème, diep marineblauw, een vleugje goud.', ['#FAF6EE', '#14244A', '#A4803A']],
+  ['Klassiek sacraal', 'Traditioneel en eerbiedig: perkament, bordeaux en Byzantijns goud.', ['#F5EDDC', '#6E1A26', '#9E7B2F']],
+  ['Warm terracotta', 'Rustig en uitnodigend: warm beige, terracotta en zacht goud.', ['#FAF1E7', '#9F4F33', '#A27C38']],
+];
+---
+<Layout title="De app" section="app" description="Alles wat in AGAPE zit: Home, Bijbel, Gebed, Kalender, Zoeken, de Kerk en je eigen weg.">
+  <PageHeader kicker="De app" title="Alles wat in AGAPE zit." lead="Een bijbel- en gebedsapp voor Oosters-Orthodoxe, Oriëntaals-Orthodoxe en Katholieke christenen. Voor Android en iPhone, in het Nederlands en het Engels." image="/backgrounds/photo_russian_orthodox_iconostasis_deventer.jpg" />
+
+  <nav class="sticky top-[61px] z-30 border-b border-line bg-bg/90 backdrop-blur" aria-label="Onderdelen">
+    <div class="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 py-2 sm:px-6">
+      {groups.map((g) => <a href={`#${g.id}`} class="whitespace-nowrap rounded-full px-3 py-1.5 text-sm text-muted hover:bg-sunken hover:text-ink">{g.kicker}</a>)}
+      <a href="#begin" class="whitespace-nowrap rounded-full px-3 py-1.5 text-sm text-muted hover:bg-sunken hover:text-ink">Begin</a>
+    </div>
+  </nav>
+
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    {groups.map((g, i) => (
+      <section id={g.id} class="scroll-mt-32 border-b border-line py-16 last:border-0 md:grid md:grid-cols-[1fr_2fr] md:gap-12">
+        <div>
+          <p class="kicker">{String(i + 1).padStart(2, '0')} · {g.kicker}</p>
+          <h2 class="display mt-3 text-4xl">{g.title}</h2>
+          <p class="mt-4 font-serif text-lg leading-relaxed text-muted">{g.lead}</p>
+        </div>
+        <ul class="mt-8 grid gap-3 sm:grid-cols-2 md:mt-0">
+          {g.items.map(([h, b]) => (
+            <li class="card p-5">
+              <h3 class="font-serif text-xl font-semibold">{h}</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-muted">{b}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <section id="begin" class="scroll-mt-32 py-16">
+      <p class="kicker">Zo begin je</p>
+      <h2 class="display mt-3 text-4xl">Welkom, voorwaarden, Kerk, stijl.</h2>
+      <ol class="mt-10 grid gap-4 md:grid-cols-5">
+        {[
+          ['Welkom', 'Schrift en gebed in de traditie van de Kerk.'],
+          ['Voorwaarden', 'Lees en accepteer de gebruiksvoorwaarden en het privacybeleid.'],
+          ['Kies je Kerk', 'De Bijbel, gebeden, heiligen, concilies en plannen volgen jouw traditie.'],
+          ['Kies een stijl', 'Elke stijl heeft een lichte en een donkere versie.'],
+          ['Inloggen of niet', 'Maak een account, of ga door zonder; je kunt later nog inloggen.'],
+        ].map(([h, b], i) => (
+          <li class="card p-5">
+            <span class="font-caps text-3xl text-accent">{i + 1}</span>
+            <h3 class="mt-2 font-serif text-xl font-semibold">{h}</h3>
+            <p class="mt-1 text-sm text-muted">{b}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="mt-16 grid gap-5 lg:grid-cols-3">
+        {styles.map(([name, desc, colors]) => (
+          <div class="card overflow-hidden">
+            <div class="flex h-24">{(colors as string[]).map((c) => <span class="flex-1" style={`background:${c}`}></span>)}</div>
+            <div class="p-5">
+              <h3 class="font-serif text-xl font-semibold">{name}</h3>
+              <p class="mt-1 text-sm text-muted">{desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-16 grid gap-5 lg:grid-cols-3">
+        {TRADITIONS.map((t) => (
+          <div class="card p-6">
+            <div class="flex items-center gap-3 text-accent"><Cross kind={t.cross} class="h-8 w-6" /><p class="kicker">Opening · {t.name}</p></div>
+            <h3 class="mt-3 font-serif text-2xl font-semibold">{t.transition.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">{t.transition.text}</p>
+          </div>
+        ))}
+      </div>
+      <p class="mt-6 max-w-3xl text-sm text-muted">Bij elke start verschijnen gouden stralen achter het kruis van je Kerk, A G A P E wordt letter voor letter gespeld en “GOD IS LIEFDE” volgt. Wie van Kerk wisselt, ziet de eigen overgang van die Kerk.</p>
+    </section>
+  </div>
+</Layout>

@@ -1,0 +1,43 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import TraditionTags from '../../components/TraditionTags.astro';
+import church from '../../data/church.json';
+import { FATHER_GROUPS, asList } from '../../lib/labels';
+
+export function getStaticPaths() {
+  return church.fathers.map((f: any) => ({ params: { id: f.id }, props: { f } }));
+}
+const { f } = Astro.props as any;
+const i = church.fathers.findIndex((x: any) => x.id === f.id);
+const next = church.fathers[(i + 1) % church.fathers.length] as any;
+---
+<Layout title={f.name} section="kerk" description={f.summary}>
+  <article class="mx-auto max-w-3xl px-4 pt-14 sm:px-6 sm:pt-20">
+    <a href="/kerkvaders/" class="text-sm text-muted hover:text-primary">← Alle Kerkvaders</a>
+    <p class="kicker mt-8">{FATHER_GROUPS[f.group] ?? f.group}</p>
+    <h1 class="display mt-3 text-4xl leading-tight sm:text-6xl">{f.name}</h1>
+    <p class="mt-3 text-muted">{f.era} · {f.place}{f.feast && <> · Feest: {f.feast}</>}</p>
+    <TraditionTags ids={f.traditions} class="mt-5" />
+    {f.quote && (
+      <figure class="my-12 rounded-card bg-night p-8 text-cream sm:p-10">
+        <blockquote class="font-serif text-2xl italic leading-snug sm:text-3xl">“{f.quote}”</blockquote>
+        {f.quoteSource && <figcaption class="mt-4 text-sm text-gold">{f.quoteSource}</figcaption>}
+      </figure>
+    )}
+    <p class="font-serif text-xl italic text-muted">{f.summary}</p>
+    <h2 class="kicker mt-12">Leven</h2>
+    <div class="prose-agape mt-4">{asList(f.life).map((p) => <p>{p}</p>)}</div>
+    <h2 class="kicker mt-12">Leer</h2>
+    <div class="prose-agape no-drop mt-4">{asList(f.teaching).map((p) => <p>{p}</p>)}</div>
+    {f.works?.length > 0 && (
+      <>
+        <h2 class="kicker mt-12">Werken</h2>
+        <ul class="mt-4 space-y-2">{f.works.map((w: string) => <li class="card px-5 py-3 font-serif text-lg">{w}</li>)}</ul>
+      </>
+    )}
+    <a href={`/kerkvaders/${next.id}/`} class="card mt-16 flex items-center justify-between p-6 hover:border-accent">
+      <span><span class="kicker">Volgende Vader</span><span class="mt-1 block font-serif text-2xl">{next.name}</span></span>
+      <span class="text-2xl text-accent">→</span>
+    </a>
+  </article>
+</Layout>

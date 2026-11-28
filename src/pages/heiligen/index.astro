@@ -1,0 +1,65 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import FilterChips from '../../components/FilterChips.astro';
+import saints from '../../data/saints.json';
+import { SAINT_GROUPS } from '../../lib/labels';
+import { byId } from '../../lib/traditions';
+---
+<Layout title="Heiligen" section="heiligen" description={`${saints.length} heiligen uit AGAPE met hun leven, feestdagen en patronaat, voor de Oosters-Orthodoxe, Oriëntaals-Orthodoxe en Katholieke Kerk.`}>
+  <PageHeader kicker="Heiligen" title="Een wolk van getuigen." lead={`Elke dag gedenkt de Kerk haar heiligen. In AGAPE staan ${saints.length} levens, van de Moeder Gods en de apostelen tot de martelaren, monniken en verlichters van de volken. De heilige van vandaag zie je op de beginpagina.`} image="/backgrounds/photo_russian_orthodox_iconostasis_deventer.jpg" />
+  <div class="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+    <div class="card flex flex-col gap-4 p-4 sm:p-5">
+      <label class="relative block">
+        <span class="sr-only">Zoek een heilige</span>
+        <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-faint" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+        <input data-search type="search" placeholder="Zoek op naam, plaats of patronaat…" class="h-12 w-full rounded-full border border-line bg-raised pl-12 pr-4 text-base outline-none focus:border-accent" />
+      </label>
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Soort">
+        <span class="mr-1 text-xs font-semibold uppercase tracking-widest text-faint">Soort</span>
+        <button type="button" class="chip" data-group="ALL" aria-pressed="true">Alle</button>
+        {Object.entries(SAINT_GROUPS).map(([k, v]) => <button type="button" class="chip" data-group={k} aria-pressed="false">{v}</button>)}
+      </div>
+      <FilterChips />
+    </div>
+    <p class="mt-6 text-sm text-muted"><span data-count>{saints.length}</span> heiligen</p>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-list>
+      {saints.map((s: any) => (
+        <a href={`/heiligen/${s.id}/`} data-traditions={s.traditions.join(' ')} data-g={s.group} data-text={`${s.name} ${s.title ?? ''} ${s.patronage ?? ''} ${s.lived ?? ''}`.toLowerCase()} class="card group flex gap-4 p-5 transition hover:border-accent">
+          {s.icon ? <img src={`/icons/${s.icon}`} alt="" loading="lazy" class="h-20 w-[3.75rem] flex-none rounded-md object-cover ring-1 ring-line" /> : <span class="flex h-20 w-[3.75rem] flex-none items-center justify-center rounded-md bg-sunken font-caps text-2xl text-accent">{s.name.replace(/^(De |Het |H\. )/, '').charAt(0)}</span>}
+          <div class="min-w-0">
+            <p class="text-[0.7rem] font-semibold uppercase tracking-widest text-accent-ink">{s.title}</p>
+            <h2 class="font-serif text-xl font-semibold leading-tight group-hover:text-primary">{s.name}</h2>
+            <p class="mt-0.5 text-xs text-faint">{s.lived}{s.feasts?.[0] && ` · ${s.feasts[0].date}`}</p>
+            <p class="mt-2 line-clamp-2 text-sm text-muted">{s.bio}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+  <script>
+    import { onChurch, setChurch } from '../../lib/church';
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-list] > a'));
+    const search = document.querySelector<HTMLInputElement>('[data-search]')!;
+    const groups = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-group]'));
+    const churches = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-chip]'));
+    let group = 'ALL', church = 'ALL';
+    const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const texts = items.map((el) => fold(el.dataset.text ?? ''));
+    const apply = () => {
+      const q = fold(search.value.trim());
+      let n = 0;
+      items.forEach((el, i) => {
+        const ok = (group === 'ALL' || el.dataset.g === group) && (church === 'ALL' || el.dataset.traditions!.split(' ').includes(church)) && (!q || texts[i].includes(q));
+        el.hidden = !ok; if (ok) n++;
+      });
+      document.querySelector('[data-count]')!.textContent = String(n);
+      groups.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.group === group)));
+      churches.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filterChip === church)));
+    };
+    search.addEventListener('input', apply);
+    groups.forEach((b) => b.addEventListener('click', () => { group = b.dataset.group!; apply(); }));
+    churches.forEach((b) => b.addEventListener('click', () => { church = b.dataset.filterChip!; if (church !== 'ALL') setChurch(church as any); apply(); }));
+    onChurch((t) => { church = t; apply(); });
+  </script>
+</Layout>

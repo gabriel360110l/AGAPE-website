@@ -1,25 +1,192 @@
 ---
+import '../styles/global.css';
+import Cross from '../components/Cross.astro';
+import { TRADITIONS } from '../lib/traditions';
+import app from '../data/app.json';
+
 interface Props {
   title: string;
   description?: string;
+  /** Section of the menu to mark as current. */
+  section?: string;
 }
-const { title, description = 'AGAPE is een rustige bijbelapp voor orthodoxe en katholieke gelovigen: Schrift, gebed en heiligen in één lezer.' } = Astro.props;
+const {
+  title,
+  description = 'AGAPE brengt de Heilige Schrift, de gebeden van je Kerk en de wijsheid van de Vaders samen, afgestemd op de traditie waartoe je behoort. Gratis en zonder advertenties.',
+  section,
+} = Astro.props;
+const fullTitle = title === 'AGAPE' ? 'AGAPE · Schrift en gebed in de traditie van de Kerk' : `${title} · AGAPE`;
+
+const nav = [
+  { href: '/app/', label: 'De app', key: 'app' },
+  { href: '/bijbel/', label: 'Bijbel', key: 'bijbel' },
+  { href: '/gebed/', label: 'Gebed', key: 'gebed' },
+  { href: '/kalender/', label: 'Kalender', key: 'kalender' },
+  { href: '/kerk/', label: 'Kerk', key: 'kerk' },
+  { href: '/heiligen/', label: 'Heiligen', key: 'heiligen' },
+  { href: '/leesplannen/', label: 'Leesplannen', key: 'leesplannen' },
+];
+const year = new Date().getFullYear();
 ---
 <!doctype html>
 <html lang="nl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#8C2F2F" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#6E1A26" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#110A0B" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('agape-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
   </head>
-  <body class="bg-parchment text-ink font-sans antialiased">
-    <slot />
+  <body class="min-h-dvh font-sans antialiased">
+    <a href="#inhoud" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 btn-primary">Naar de inhoud</a>
+
+    <header class="sticky top-0 z-40 border-b border-line/70 bg-bg/85 backdrop-blur-md">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <a href="/" class="group flex items-center gap-2.5" aria-label="AGAPE, naar de beginpagina">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-on-primary shadow-soft">
+            <Cross kind="byzantine" class="h-5 w-5" />
+          </span>
+          <span class="font-caps text-lg font-semibold tracking-[0.3em]">AGAPE</span>
+        </a>
+
+        <nav class="hidden items-center gap-1 text-[0.95rem] lg:flex" aria-label="Hoofdmenu">
+          {nav.map((n) => (
+            <a
+              href={n.href}
+              aria-current={section === n.key ? 'page' : undefined}
+              class:list={[
+                'rounded-full px-3 py-2 transition',
+                section === n.key ? 'bg-sunken font-semibold text-ink' : 'text-muted hover:text-ink',
+              ]}
+            >{n.label}</a>
+          ))}
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <label class="hidden items-center sm:flex">
+            <span class="sr-only">Jouw Kerk</span>
+            <select data-church-select class="h-10 rounded-full border border-line bg-raised px-3 pr-8 text-sm font-semibold text-ink">
+              {TRADITIONS.map((t) => <option value={t.id}>{t.name}</option>)}
+            </select>
+          </label>
+          <a href="/#download" class="btn-primary hidden md:inline-flex">Download</a>
+          <details class="relative lg:hidden" data-menu>
+            <summary class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full border border-line bg-raised" aria-label="Menu">
+              <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            </summary>
+            <div class="absolute right-0 mt-2 w-72 rounded-card border border-line bg-raised p-3 shadow-soft">
+              <nav class="flex flex-col" aria-label="Menu">
+                {nav.map((n) => (
+                  <a href={n.href} class:list={['rounded-xl px-3 py-2.5 text-base', section === n.key ? 'bg-sunken font-semibold' : '']}>{n.label}</a>
+                ))}
+                <a href="/#download" class="rounded-xl px-3 py-2.5 text-base">Download</a>
+              </nav>
+              <label class="mt-3 block border-t border-line pt-3 text-xs font-semibold uppercase tracking-widest text-muted">
+                Jouw Kerk
+                <select data-church-select class="mt-2 h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm font-semibold normal-case tracking-normal text-ink">
+                  {TRADITIONS.map((t) => <option value={t.id}>{t.name}</option>)}
+                </select>
+              </label>
+            </div>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main id="inhoud">
+      <slot />
+    </main>
+
+    <footer class="mt-24 border-t border-line bg-sunken/60">
+      <div class="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div>
+          <div class="flex items-center gap-3 text-accent">
+            <Cross kind="byzantine" class="h-6 w-6" title="Byzantijns kruis" />
+            <Cross kind="coptic" class="h-6 w-6" title="Koptisch kruis" />
+            <Cross kind="latin" class="h-6 w-6" title="Latijns kruis" />
+          </div>
+          <p class="mt-4 font-caps text-lg tracking-[0.3em]">AGAPE</p>
+          <p class="mt-1 font-serif text-lg italic text-muted">God is liefde · 1 Johannes 4:8</p>
+          <p class="mt-4 max-w-xs text-sm text-muted">Een bijbel- en gebedsapp voor Oosters-Orthodoxe, Oriëntaals-Orthodoxe en Katholieke christenen. Gratis en zonder advertenties.</p>
+        </div>
+        <div>
+          <p class="kicker">De app</p>
+          <ul class="mt-4 space-y-2 text-sm">
+            <li><a class="hover:text-primary" href="/app/">Alle functies</a></li>
+            <li><a class="hover:text-primary" href="/bijbel/">De Bijbel per Kerk</a></li>
+            <li><a class="hover:text-primary" href="/gebed/">De getijden</a></li>
+            <li><a class="hover:text-primary" href="/leesplannen/">Leesplannen</a></li>
+            <li><a class="hover:text-primary" href="/#download">Download</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="kicker">De Kerk</p>
+          <ul class="mt-4 space-y-2 text-sm">
+            <li><a class="hover:text-primary" href="/kerk/">Drie families</a></li>
+            <li><a class="hover:text-primary" href="/concilies/">Concilies</a></li>
+            <li><a class="hover:text-primary" href="/kerkvaders/">Kerkvaders</a></li>
+            <li><a class="hover:text-primary" href="/heiligen/">Heiligen</a></li>
+            <li><a class="hover:text-primary" href="/artikelen/">Artikelen</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="kicker">Over</p>
+          <ul class="mt-4 space-y-2 text-sm">
+            <li><a class="hover:text-primary" href="/bronnen/">Bronnen en licenties</a></li>
+            <li><a class="hover:text-primary" href="/privacy/">Privacybeleid</a></li>
+            <li><a class="hover:text-primary" href="/voorwaarden/">Gebruiksvoorwaarden</a></li>
+            <li><a class="hover:text-primary" href="mailto:gabriel360110l@gmail.com">Contact opnemen</a></li>
+            <li>
+              <button type="button" data-theme-toggle class="hover:text-primary">Licht of donker</button>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-line/70">
+        <p class="mx-auto max-w-6xl px-4 py-5 text-xs text-faint sm:px-6">
+          © {year} AGAPE{app.version && ` · app ${app.version}`} · De uitleg ondersteunt persoonlijke studie; ze vervangt je priester of pastoor niet.
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      import { getChurch, setChurch } from '../lib/church';
+      const selects = document.querySelectorAll<HTMLSelectElement>('[data-church-select]');
+      const sync = () => selects.forEach((s) => (s.value = getChurch()));
+      sync();
+      selects.forEach((s) => s.addEventListener('change', () => setChurch(s.value as any)));
+      window.addEventListener('agape:church', sync);
+
+      document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        root.dataset.theme = dark ? 'light' : 'dark';
+        try { localStorage.setItem('agape-theme', root.dataset.theme); } catch (e) {}
+      });
+
+      // Close the mobile menu when clicking outside it.
+      const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
+      document.addEventListener('click', (e) => {
+        if (menu?.open && !menu.contains(e.target as Node)) menu.open = false;
+      });
+    </script>
   </body>
 </html>

@@ -1,0 +1,62 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Cross from '../../../components/Cross.astro';
+import { PRAYER_BOOKS } from '../../../lib/prayerbooks';
+
+export function getStaticPaths() {
+  return PRAYER_BOOKS.flatMap((b) => {
+    const all = [...b.data.hours, ...b.data.extras];
+    return all.map((h: any, i: number) => ({ params: { book: b.slug, hour: h.id }, props: { b, h, prev: all[i - 1], next: all[i + 1] } }));
+  });
+}
+const { b, h, prev, next } = Astro.props as any;
+const lines = (v: any): string[] => (Array.isArray(v) ? v : v ? [v] : []);
+---
+<Layout title={`${h.name} · ${b.data.book}`} section="gebed" description={h.theme || `${h.name} uit het ${b.data.book}.`}>
+  <header class="relative isolate overflow-hidden bg-night text-cream">
+    <img src={b.image} alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-35" />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-b from-night/30 to-night"></div>
+    <div class="mx-auto max-w-3xl px-4 pb-14 pt-14 text-center sm:px-6 sm:pt-20">
+      <a href={`/gebed/#${b.slug}`} class="text-sm text-cream/60 hover:text-gold">← {b.data.book}</a>
+      <Cross kind={b.info.cross} class="mx-auto mt-8 h-10 w-8 text-gold" />
+      {h.time && <p class="kicker mt-5 !text-gold">{h.time}</p>}
+      <h1 class="display mt-3 text-5xl sm:text-6xl">{h.name}</h1>
+      {h.subtitle && <p class="mt-2 font-serif text-2xl italic text-gold">{h.subtitle}</p>}
+      {h.theme && <p class="mx-auto mt-5 max-w-xl font-serif text-lg text-cream/75">{h.theme}</p>}
+    </div>
+  </header>
+
+  <article class="mx-auto max-w-2xl px-4 pt-12 sm:px-6">
+    {h.sections.map((s: any) => {
+      if (s.kind === 'heading') return <h2 class="mt-14 text-center font-caps text-lg tracking-[0.2em] text-primary">{s.title}</h2>;
+      if (s.kind === 'rubric') return <div class="my-5 text-center text-sm italic text-primary/90">{lines(s.body).map((l) => <p>{l}</p>)}</div>;
+      if (s.kind === 'counter') return (
+        <div class="my-8 rounded-card border border-accent/40 bg-sunken/50 p-6 text-center">
+          <p class="kicker">{s.title}</p>
+          {lines(s.body).map((l) => <p class="mt-2 font-serif text-2xl">{l}</p>)}
+          {s.count && <p class="mt-1 text-xs text-muted">{s.count} maal{s.body?.[0]?.includes('Κύριε') ? ' · Heer, ontferm U' : ''}</p>}
+        </div>
+      );
+      if (s.kind === 'scripture') return (
+        <section class="my-10">
+          <h3 class="font-serif text-xl font-semibold">{s.title}{s.label && s.label !== s.title && <span class="ml-2 text-sm font-normal text-faint">({s.label})</span>}</h3>
+          <div class="mt-3 font-serif text-[1.15rem] leading-[1.8]">
+            {s.verses?.length ? s.verses.map((v: any) => <span><span class="verse-num">{v.v}</span>{v.t} </span>) : <p class="text-muted">{s.label}</p>}
+          </div>
+        </section>
+      );
+      return (
+        <section class="my-8">
+          {s.title && <h3 class="font-serif text-xl font-semibold">{s.title}</h3>}
+          <div class="mt-2 space-y-3 font-serif text-[1.15rem] leading-[1.8]">{lines(s.body).map((l) => <p>{l}</p>)}</div>
+        </section>
+      );
+    })}
+    <p class="mt-14 text-center font-caps text-xl tracking-[0.3em] text-accent">Amen</p>
+    <nav class="mt-14 grid gap-4 sm:grid-cols-2">
+      {prev ? <a href={`/gebed/${b.slug}/${prev.id}/`} class="card p-5 hover:border-accent"><span class="kicker">← Vorige</span><span class="mt-1 block font-serif text-xl">{prev.name}</span></a> : <span></span>}
+      {next && <a href={`/gebed/${b.slug}/${next.id}/`} class="card p-5 text-right hover:border-accent"><span class="kicker">Volgende →</span><span class="mt-1 block font-serif text-xl">{next.name}</span></a>}
+    </nav>
+    <p class="mt-8 text-center text-sm text-muted">In de app kun je dit uur laten voorlezen, een herinnering instellen en met Amen het uur afronden.</p>
+  </article>
+</Layout>

@@ -1,0 +1,10 @@
+---
+import { TRADITIONS } from '../lib/traditions';
+interface Props { label?: string; all?: boolean }
+const { label = 'Toon voor', all = true } = Astro.props;
+---
+<div class="flex flex-wrap items-center gap-2" role="group" aria-label={label}>
+  <span class="mr-1 text-xs font-semibold uppercase tracking-widest text-faint">{label}</span>
+  {TRADITIONS.map((t) => <button type="button" class="chip" data-filter-chip={t.id} aria-pressed="false">{t.name}</button>)}
+  {all && <button type="button" class="chip" data-filter-chip="ALL" aria-pressed="false">Alle</button>}
+</div>

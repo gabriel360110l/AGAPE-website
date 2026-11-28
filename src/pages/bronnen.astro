@@ -1,0 +1,55 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import credits from '../data/icon_credits.json';
+import backgrounds from '../data/backgrounds.json';
+
+const sources = [
+  ['Engelse Bijbel', 'World English Bible Classic (met deuterocanonieke boeken), ebible.org', 'Publiek domein'],
+  ['Nederlandse Bijbel', 'Statenvertaling 1637 met apocriefen', 'Publiek domein'],
+  ['Kruisverwijzingen', 'OpenBible.info (10 stemmen of meer)', 'CC BY'],
+  ['Agpeya (Engels)', 'api.coptic.io', 'Voorwaarden te controleren'],
+  ['Horologion', 'Orthodox Daily Prayers (St Tikhon’s, 1982), via Project Gutenberg', 'Publiek domein'],
+  ['Getijdengebed', 'Psalter van week I, lezingen en tweede lezingen van de Vaders (Lightfoot, ANF, NPNF, Pusey)', 'Publiek domein; eigen antifonen, voorbeden en Nederlands'],
+  ['Teksten van de concilies', 'NPNF II/14 (Percival, 1900) via newadvent.org; Nederlandse vertaling eigen werk', 'Publiek domein'],
+  ['Citaten van de Vaders per vers', 'HistoricalChristianFaith/Commentaries-Database (31.000 citaten, vóór 1100)', 'Grotendeels publiek domein'],
+  ['Uitleg per hoofdstuk en per vers', 'Eigen inhoud van AGAPE, Nederlands en Engels', 'AGAPE'],
+  ['Quizzen bij alle 82 boeken', 'Eigen inhoud van AGAPE', 'AGAPE'],
+  ['Koptisch Synaxarium', 'api.coptic.io; Nederlandse namen eigen werk', 'Voorwaarden te controleren'],
+  ['Algemene Romeinse Kalender', 'calapi.inadiutorium.cz; lezingen per datum via catholic-readings-api', 'Kalendergegevens; MIT'],
+  ['Menologion, levens van de heiligen, Vaders, concilies, plannen', 'Eigen inhoud van AGAPE (hymnen: Neale/Newman, publiek domein)', 'AGAPE'],
+  ['Iconen en achtergronden', 'Wikimedia Commons, en eigen schilderingen van AGAPE', 'Publiek domein / CC0'],
+];
+---
+<Layout title="Bronnen en licenties" description="De bronnen en licenties van de teksten, iconen en afbeeldingen in AGAPE.">
+  <PageHeader kicker="Over" title="Bronnen en licenties." lead="AGAPE bouwt op wat de Kerk bewaard heeft, op publiek domein en op eigen werk. Dezelfde bronnen staan in de app." />
+  <div class="mx-auto max-w-5xl px-4 sm:px-6">
+    <div class="card overflow-x-auto">
+      <table class="w-full min-w-[40rem] text-left text-sm">
+        <thead class="border-b border-line bg-sunken/60 text-xs uppercase tracking-widest text-faint"><tr><th class="px-5 py-3">Wat</th><th class="px-5 py-3">Bron</th><th class="px-5 py-3">Licentie</th></tr></thead>
+        <tbody class="divide-y divide-line">
+          {sources.map(([a, b, c]) => <tr><td class="px-5 py-3 font-semibold">{a}</td><td class="px-5 py-3 text-muted">{b}</td><td class="px-5 py-3 text-muted">{c}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="display mt-16 text-3xl">Iconen ({credits.length})</h2>
+    <p class="mt-2 text-muted">Alle iconen komen van Wikimedia Commons en zijn publiek domein of CC0.</p>
+    <details class="card mt-5 p-5">
+      <summary class="cursor-pointer font-semibold text-primary">Toon alle iconen met maker en bron</summary>
+      <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+        {credits.map((c: any) => (
+          <li class="flex gap-3 text-sm">
+            <img src={`/icons/${c.file}`} alt="" loading="lazy" class="h-14 w-10 flex-none rounded object-cover" />
+            <span class="min-w-0"><a href={c.page} class="link line-clamp-2" rel="noopener">{c.title}</a><span class="block text-xs text-faint">{c.artist} · {c.licence}</span></span>
+          </li>
+        ))}
+      </ul>
+    </details>
+
+    <h2 class="display mt-16 text-3xl">Achtergronden op deze site</h2>
+    <ul class="mt-5 space-y-2 text-sm">
+      {backgrounds.map((b: any) => <li class="text-muted">{b.source ? <a href={b.source} class="link" rel="noopener">{b.title}</a> : b.title} · {b.artist} · {b.licence}</li>)}
+    </ul>
+  </div>
+</Layout>

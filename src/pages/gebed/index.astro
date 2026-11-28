@@ -1,0 +1,90 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Cross from '../../components/Cross.astro';
+import TraditionTags from '../../components/TraditionTags.astro';
+import { PRAYER_BOOKS } from '../../lib/prayerbooks';
+import extra from '../../data/prayers_extra.json';
+---
+<Layout title="Gebed" section="gebed" description="De getijden van elke Kerk in AGAPE: Horologion, Agpeya en Getijdengebed, met alle uren, gebeden, het gebedssnoer en de rozenkrans.">
+  <PageHeader kicker="Gebed · de uren van de dag" title="Bid met de hele Kerk." lead="De Kerk bidt op vaste uren om de hele dag te heiligen. Hier staan alle uren uit de app, volledig uitgeschreven, met de psalmen uit de Statenvertaling. Kies je Kerk en begin." image="/backgrounds/art_candles.jpg">
+    <nav class="mt-8 flex flex-wrap gap-2">
+      {PRAYER_BOOKS.map((b) => <a href={`#${b.slug}`} class="btn border border-cream/25 text-cream hover:border-gold"><Cross kind={b.info.cross} class="h-4 w-3 text-gold" />{b.data.book}</a>)}
+      <a href="#gebeden" class="btn border border-cream/25 text-cream hover:border-gold">Gebeden</a>
+    </nav>
+  </PageHeader>
+
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    {PRAYER_BOOKS.map((b) => (
+      <section id={b.slug} class="scroll-mt-20 border-b border-line py-16" data-book={b.tradition}>
+        <div class="grid gap-10 lg:grid-cols-[1fr_2fr]">
+          <div>
+            <Cross kind={b.info.cross} class="h-12 w-9 text-accent" />
+            <p class="kicker mt-5">{b.info.name}</p>
+            <h2 class="display mt-2 text-5xl">{b.data.book}</h2>
+            <p class="mt-4 font-serif text-lg leading-relaxed text-muted">{b.data.intro}</p>
+          </div>
+          <div>
+            <ol class="grid gap-3 sm:grid-cols-2">
+              {b.data.hours.map((h: any) => (
+                <li>
+                  <a href={`/gebed/${b.slug}/${h.id}/`} class="card group flex h-full gap-4 p-5 transition hover:border-accent hover:shadow-soft">
+                    <span class="w-14 flex-none font-caps text-lg text-accent-ink">{h.time}</span>
+                    <span>
+                      <span class="block font-serif text-xl font-semibold group-hover:text-primary">{h.name}</span>
+                      <span class="block font-serif italic text-muted">{h.subtitle}</span>
+                      <span class="mt-2 block text-sm leading-relaxed text-faint">{h.theme}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+            {b.data.extras.length > 0 && (
+              <>
+                <h3 class="kicker mt-10">Andere diensten en gebeden</h3>
+                <ul class="mt-3 flex flex-wrap gap-2">
+                  {b.data.extras.map((h: any) => <li><a href={`/gebed/${b.slug}/${h.id}/`} class="btn-ghost">{h.name}</a></li>)}
+                </ul>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+    ))}
+
+    <section id="gebeden" class="scroll-mt-20 py-16">
+      <p class="kicker">Gebeden</p>
+      <h2 class="display mt-3 text-4xl sm:text-5xl">De gebeden die je hart leren.</h2>
+      <div class="mt-10 grid gap-4 md:grid-cols-2">
+        {extra.map((p: any) => (
+          <details class="card p-6 open:border-accent">
+            <summary class="cursor-pointer list-none">
+              <span class="block font-serif text-2xl font-semibold">{p.title}</span>
+              <span class="block text-sm text-muted">{p.subtitle}</span>
+              <TraditionTags ids={p.traditions} class="mt-3" />
+            </summary>
+            <div class="mt-5 space-y-3 border-t border-line pt-5 font-serif text-lg leading-relaxed">
+              {p.body.map((l: string) => <p>{l}</p>)}
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="grid gap-5 pb-4 md:grid-cols-2">
+      <div class="card p-8">
+        <p class="kicker">Gebedssnoer</p>
+        <h3 class="display mt-2 text-3xl">De tsjotki</h3>
+        <p class="mt-3 leading-relaxed text-muted">33, 50 of 100 knopen met het Jezusgebed, een kraal na elke tien. Eén knop Volgende gaat telkens één knoop verder, met een lichte tik, en bij elke tiende een stevigere.</p>
+        <p class="mt-5 font-serif text-xl italic">Heer Jezus Christus, Zoon van God, ontferm U over mij, zondaar.</p>
+        <p class="mt-2 font-serif text-lg text-accent-ink">Κύριε Ἰησοῦ Χριστέ, Υἱὲ τοῦ Θεοῦ, ἐλέησόν με τὸν ἁμαρτωλόν.</p>
+      </div>
+      <div class="card p-8">
+        <p class="kicker">Katholiek</p>
+        <h3 class="display mt-2 text-3xl">De rozenkrans</h3>
+        <p class="mt-3 leading-relaxed text-muted">Kraal voor kraal: 59 kralen, medaille en kruisbeeld. Elke kraal toont zijn gebed (Credo, Onze Vader, Weesgegroet, Eer aan de Vader, O mijn Jezus, Wees gegroet Koningin) en elk tientje zijn geheim met de passage om te lezen.</p>
+        <p class="mt-3 text-sm text-faint">De geheimen van de dag volgen Rosarium Virginis Mariae: blijde (maandag, zaterdag), droevige (dinsdag, vrijdag), glorievolle (woensdag, zondag) en lichtende (donderdag).</p>
+      </div>
+    </section>
+  </div>
+</Layout>
