@@ -76,6 +76,7 @@ const guides = church.articles.filter((a: any) => a.calendar).sort((a: any, b: a
 
   <script>
     import { onChurch, setChurch } from '../lib/church';
+    import { asset } from '../lib/url';
     import { todayLocal, status, feasts, coptic, fromEpochDay, epochDay, formatDay, formatShort, formatJulian, formatCoptic } from '../lib/calendar';
     import type { Tradition } from '../lib/traditions';
 
@@ -84,7 +85,7 @@ const guides = church.articles.filter((a: any) => a.calendar).sort((a: any, b: a
     const SHORT: Record<string, string> = { EASTERN_ORTHODOX: 'eo', ORIENTAL_ORTHODOX: 'oo', CATHOLIC: 'ca' };
     const MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
     const cache: Record<string, Promise<any>> = {};
-    const load = (n: string) => (cache[n] ??= fetch(`/data/${n}.json`).then((r) => r.json()));
+    const load = (n: string) => (cache[n] ??= fetch(asset(`data/${n}.json`)).then((r) => r.json()));
 
     const today = todayLocal();
     let church: Tradition = 'EASTERN_ORTHODOX';
@@ -147,7 +148,7 @@ const guides = church.articles.filter((a: any) => a.calendar).sort((a: any, b: a
           if (hit) { icon = hit.f; break; }
         }
       }
-      (q('[data-day-icon]') as HTMLImageElement).src = `/icons/${icon}`;
+      (q('[data-day-icon]') as HTMLImageElement).src = asset(`icons/${icon}`);
       const ul = q('[data-day-list]');
       ul.innerHTML = '';
       if (!list.length) ul.innerHTML = '<li class="text-sm text-muted">Geen gedachtenis in de kalender van de app voor deze dag.</li>';

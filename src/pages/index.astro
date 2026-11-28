@@ -281,6 +281,7 @@ const bookSlug = { EASTERN_ORTHODOX: 'horologion', ORIENTAL_ORTHODOX: 'agpeya', 
   <script type="application/json" id="hour-data" set:html={JSON.stringify({ hours: hourData, slugs: bookSlug, books: { EASTERN_ORTHODOX: 'Horologion', ORIENTAL_ORTHODOX: 'Agpeya', CATHOLIC: 'Getijdengebed' } })} />
   <script>
     import { onChurch } from '../lib/church';
+    import { page } from '../lib/url';
     const data = JSON.parse(document.getElementById('hour-data')!.textContent!);
     const box = document.querySelector<HTMLElement>('[data-hour-now]')!;
     const q = (s: string) => box.querySelector<HTMLElement>(`[data-hour-${s}]`)!;
@@ -291,7 +292,7 @@ const bookSlug = { EASTERN_ORTHODOX: 'horologion', ORIENTAL_ORTHODOX: 'agpeya', 
       q('name').textContent = h.name;
       q('subtitle').textContent = h.subtitle ?? '';
       q('theme').textContent = h.theme ?? '';
-      (q('link') as HTMLAnchorElement).href = `/gebed/${data.slugs[church]}/${h.id}/`;
+      (q('link') as HTMLAnchorElement).href = page(`/gebed/${data.slugs[church]}/${h.id}/`);
       q('chips').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === h.id)));
     };
     onChurch((t) => {

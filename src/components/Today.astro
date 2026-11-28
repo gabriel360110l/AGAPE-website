@@ -56,6 +56,7 @@ import Cross from './Cross.astro';
 
 <script>
   import { onChurch, setChurch } from '../lib/church';
+  import { asset } from '../lib/url';
   import { todayLocal, status, feasts, coptic, formatDay, formatJulian, formatCoptic } from '../lib/calendar';
   import type { Tradition } from '../lib/traditions';
 
@@ -65,7 +66,7 @@ import Cross from './Cross.astro';
   const notes = JSON.parse(document.getElementById('vod-notes')!.textContent!);
   const SHORT: Record<Tradition, string> = { EASTERN_ORTHODOX: 'eo', ORIENTAL_ORTHODOX: 'oo', CATHOLIC: 'ca' };
   const cache: Record<string, any> = {};
-  const load = (name: string) => (cache[name] ??= fetch(`/data/${name}.json`).then((r) => r.json()));
+  const load = (name: string) => (cache[name] ??= fetch(asset(`data/${name}.json`)).then((r) => r.json()));
 
   root.querySelectorAll<HTMLButtonElement>('[data-today-church]').forEach((b) =>
     b.addEventListener('click', () => setChurch(b.dataset.todayChurch as Tradition)),
@@ -127,7 +128,7 @@ import Cross from './Cross.astro';
     $('saint').textContent = name || 'Alle heiligen';
     $('life').textContent = life;
     $('others').textContent = others.length ? `Ook: ${others.slice(0, 3).join(' · ')}${others.length > 3 ? ' …' : ''}` : '';
-    (root.querySelector('[data-today-icon]') as HTMLImageElement).src = `/icons/${icon}`;
+    (root.querySelector('[data-today-icon]') as HTMLImageElement).src = asset(`icons/${icon}`);
     (root.querySelector('[data-today-icon]') as HTMLImageElement).alt = `Icoon: ${name}`;
   }
 
