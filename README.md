@@ -46,3 +46,11 @@ en een aantal achtergronden naar `public/`. Bewerk deze bestanden niet met de ha
 
 De kerkelijke kalender (`src/lib/calendar.ts`) is een directe vertaling van `ChurchCalendar.kt`,
 `LiturgicalCalendar.kt` en `Fasting.kt`; pas hem mee aan als die in de app veranderen.
+
+## Publiceren
+
+Elke push naar `main` bouwt de site en zet hem op GitHub Pages (`.github/workflows/deploy.yml`):
+https://gabriel360110l.github.io/AGAPE-website/
+
+Eenmalig instellen: *Settings → Pages → Build and deployment → Source: GitHub Actions*. Omdat de site onder
+`/AGAPE-website/` staat, maakt `tools/make_relative.py` na het bouwen alle links relatief.
