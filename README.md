@@ -15,6 +15,7 @@ enige bron (de iOS-app kopieert dezelfde inhoud); de website schrijft niets opni
 | `/app/` | Alle functies per tabblad, de stappen bij het begin, de drie stijlen en de openingen per Kerk | README en strings van de apps |
 | `/kerk/` | De drie families, patriarchen en pausen, kerkgeschiedenis | `church.json` |
 | `/bijbel/` | De canon per Kerk en alle boeken met inleiding | `books.json` |
+| `/bijbel/verwijzingen/` | Alle kruisverwijzingen als boogdiagram; per vers de verwijzingen met de tekst, doorklikbaar | `bible.db` (`cross_refs`, Statenvertaling), via `tools/sync_crossrefs.py` |
 | `/gebed/` + `/gebed/<boek>/<uur>/` | Horologion, Agpeya en Getijdengebed, elk uur volledig, psalmen uit de Statenvertaling; losse gebeden | `prayers_eo/oo/ca.json`, `prayers_extra.json`, `bible.db` |
 | `/kalender/` | Maand met feesten en vastendagen per Kerk, heiligen per dag, de komende twee weken, 15 artikelen | idem `/` en `church.json` |
 | `/concilies/` + detail | 28 concilies met verhaal, besluiten, canons en volledige teksten | `councils.json`, `council_texts.json` |
@@ -45,10 +46,12 @@ Na een wijziging in de app, met AGAPE-Android3 naast deze map:
 
 ```sh
 python3 -I tools/sync_content.py ../AGAPE-Android3
+python3 -I tools/sync_crossrefs.py ../AGAPE-Android3
 ```
 
 Dit schrijft de Nederlandse inhoud naar `src/data/`, de heiligen per dag naar `public/data/`, en kopieert de iconen
-en een aantal achtergronden naar `public/`. Bewerk deze bestanden niet met de hand.
+en een aantal achtergronden naar `public/`. De tweede schrijft de kruisverwijzingen en de Statenvertaling per hoofdstuk naar `public/data/xref/`, met de
+verzen omgezet naar de nummering van de Statenvertaling. Bewerk deze bestanden niet met de hand.
 
 De kerkelijke kalender (`src/lib/calendar.ts`) is een directe vertaling van `ChurchCalendar.kt`,
 `LiturgicalCalendar.kt` en `Fasting.kt`; pas hem mee aan als die in de app veranderen.
