@@ -7,7 +7,7 @@ import { PRAYER_BOOKS } from '../../lib/prayerbooks';
 import extra from '../../data/prayers_extra.json';
 ---
 <Layout title="Gebed" section="gebed" description="De getijden van elke Kerk in AGAPE: Horologion, Agpeya en Getijdengebed, met alle uren, gebeden, het gebedssnoer en de rozenkrans.">
-  <PageHeader kicker="Gebed · de uren van de dag" title="Bid met de hele Kerk." lead="De Kerk bidt op vaste uren om de hele dag te heiligen. Hier staan alle uren uit de app, volledig uitgeschreven, met de psalmen uit de Statenvertaling. Kies je Kerk en begin." image="/backgrounds/art_candles.jpg">
+  <PageHeader kicker="Gebed · de uren van de dag" title="Bid met de hele Kerk." lead="De Kerk bidt op vaste uren om de hele dag te heiligen. Hier staan alle uren volledig uitgeschreven, met de psalmen uit de Statenvertaling. Kies je Kerk en begin." image="/backgrounds/art_candles.jpg">
     <nav class="mt-8 flex flex-wrap gap-2">
       {PRAYER_BOOKS.map((b) => <a href={`#${b.slug}`} class="btn border border-cream/25 text-cream hover:border-gold"><Cross kind={b.info.cross} class="h-4 w-3 text-gold" />{b.data.book}</a>)}
       <a href="#gebeden" class="btn border border-cream/25 text-cream hover:border-gold">Gebeden</a>
@@ -75,14 +75,14 @@ import extra from '../../data/prayers_extra.json';
       <div class="card p-8">
         <p class="kicker">Gebedssnoer</p>
         <h3 class="display mt-2 text-3xl">De tsjotki</h3>
-        <p class="mt-3 leading-relaxed text-muted">33, 50 of 100 knopen met het Jezusgebed, een kraal na elke tien. Eén knop Volgende gaat telkens één knoop verder, met een lichte tik, en bij elke tiende een stevigere.</p>
+        <p class="mt-3 leading-relaxed text-muted">33, 50 of 100 knopen met het Jezusgebed, een kraal na elke tien. Bij elke knoop bid je één keer het Jezusgebed, rustig, op het ritme van je adem.</p>
         <p class="mt-5 font-serif text-xl italic">Heer Jezus Christus, Zoon van God, ontferm U over mij, zondaar.</p>
         <p class="mt-2 font-serif text-lg text-accent-ink">Κύριε Ἰησοῦ Χριστέ, Υἱὲ τοῦ Θεοῦ, ἐλέησόν με τὸν ἁμαρτωλόν.</p>
       </div>
       <div class="card p-8">
         <p class="kicker">Katholiek</p>
         <h3 class="display mt-2 text-3xl">De rozenkrans</h3>
-        <p class="mt-3 leading-relaxed text-muted">Kraal voor kraal: 59 kralen, medaille en kruisbeeld. Elke kraal toont zijn gebed (Credo, Onze Vader, Weesgegroet, Eer aan de Vader, O mijn Jezus, Wees gegroet Koningin) en elk tientje zijn geheim met de passage om te lezen.</p>
+        <p class="mt-3 leading-relaxed text-muted">Kraal voor kraal: 59 kralen, medaille en kruisbeeld. Je bidt het Credo, het Onze Vader, het Weesgegroet, Eer aan de Vader, O mijn Jezus en Wees gegroet Koningin, en bij elk tientje overweeg je een geheim uit het leven van Christus.</p>
         <p class="mt-3 text-sm text-faint">De geheimen van de dag volgen Rosarium Virginis Mariae: blijde (maandag, zaterdag), droevige (dinsdag, vrijdag), glorievolle (woensdag, zondag) en lichtende (donderdag).</p>
       </div>
     </section>

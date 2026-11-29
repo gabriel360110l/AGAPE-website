@@ -57,6 +57,5 @@ const lines = (v: any): string[] => (Array.isArray(v) ? v : v ? [v] : []);
       {prev ? <a href={`/gebed/${b.slug}/${prev.id}/`} class="card p-5 hover:border-accent"><span class="kicker">← Vorige</span><span class="mt-1 block font-serif text-xl">{prev.name}</span></a> : <span></span>}
       {next && <a href={`/gebed/${b.slug}/${next.id}/`} class="card p-5 text-right hover:border-accent"><span class="kicker">Volgende →</span><span class="mt-1 block font-serif text-xl">{next.name}</span></a>}
     </nav>
-    <p class="mt-8 text-center text-sm text-muted">In de app kun je dit uur laten voorlezen, een herinnering instellen en met Amen het uur afronden.</p>
   </article>
 </Layout>

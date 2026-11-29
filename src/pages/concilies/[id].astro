@@ -94,7 +94,7 @@ const next = councils[i + 1] as any;
     {(c.documents?.length > 0 || c.canonTexts?.length > 0) && (
       <section class="mt-14">
         <h2 class="display text-3xl">De teksten</h2>
-        {c.provisional && <p class="mt-2 rounded-xl bg-sunken px-4 py-2 text-sm text-muted">Voorlopige weergave uit het Latijn, zoals in de app aangegeven; nog te controleren met de originelen.</p>}
+        {c.provisional && <p class="mt-2 rounded-xl bg-sunken px-4 py-2 text-sm text-muted">Voorlopige weergave uit het Latijn; nog te controleren met de originelen.</p>}
         {c.documents?.map((d: any) => (
           <details class="card mt-4 p-5">
             <summary class="cursor-pointer font-serif text-xl font-semibold">{d.title}</summary>
@@ -112,8 +112,6 @@ const next = councils[i + 1] as any;
         {c.textSource && <p class="mt-3 text-xs text-faint">Bron: {c.textSource}</p>}
       </section>
     )}
-
-    <p class="mt-10 text-sm text-muted">In de app hoort bij dit concilie een quiz{c.quizCount ? ` van ${c.quizCount} vragen` : ''}, en het leesplan “De Schrift en de Concilies” leest één concilie per dag.</p>
 
     <nav class="mt-12 grid gap-4 sm:grid-cols-2">
       {prev ? <a href={`/concilies/${prev.id}/`} class="card p-5 hover:border-accent"><span class="kicker">← Vorige</span><span class="mt-1 block font-serif text-xl">{prev.name}</span></a> : <span></span>}

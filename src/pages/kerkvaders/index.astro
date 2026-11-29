@@ -10,7 +10,7 @@ const order = Object.keys(FATHER_GROUPS);
 const fathers = [...church.fathers].sort((a: any, b: any) => order.indexOf(a.group) - order.indexOf(b.group));
 ---
 <Layout title="Kerkvaders" section="kerk" description="De Kerkvaders in AGAPE: hun leven, leer, werken en een citaat, per Kerk.">
-  <PageHeader kicker="Kerkvaders" title="De Vaders lazen de Schrift met ons." lead={`${church.fathers.length} Vaders van Oost en West, van Ignatius van Antiochië tot Gregorius Palamas. In de app staan hun woorden ook bij de verzen waarover ze schreven.`} />
+  <PageHeader kicker="Kerkvaders" title="De Vaders lazen de Schrift met ons." lead={`${church.fathers.length} Vaders van Oost en West, van Ignatius van Antiochië tot Gregorius Palamas.`} />
   <div class="mx-auto max-w-6xl px-4 sm:px-6">
     <FilterChips />
     <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

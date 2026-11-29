@@ -9,7 +9,7 @@ import books from '../data/books.json';
 const sorted = [...books].sort((a, b) => a.order - b.order);
 const groups = [
   { title: 'Oude Testament', list: sorted.filter((b) => b.testament === 'OT' && !b.deutero) },
-  { title: 'Deuterocanonieke boeken', lead: 'De boeken uit de Septuagint die de Kerken in verschillende mate tot de Schrift rekenen. De app toont alleen de boeken van jouw canon.', list: sorted.filter((b) => b.deutero) },
+  { title: 'Deuterocanonieke boeken', lead: 'De boeken uit de Septuagint die de Kerken in verschillende mate tot de Schrift rekenen. Kies je Kerk om alleen de boeken van haar canon te zien.', list: sorted.filter((b) => b.deutero) },
   { title: 'Nieuwe Testament', list: sorted.filter((b) => b.testament === 'NT') },
 ];
 const chapters = (t: string) => books.filter((b) => b.traditions.includes(t)).reduce((n, b) => n + Number(b.chapters || 0), 0);
@@ -24,32 +24,14 @@ const chapters = (t: string) => books.filter((b) => b.traditions.includes(t)).re
           <div class="flex items-center gap-3"><Cross kind={t.cross} class="h-7 w-5 text-accent" /><h2 class="font-serif text-2xl font-semibold">{t.name}</h2></div>
           <p class="kicker mt-4">{t.canon}</p>
           <div class="mt-4 flex gap-8">
-            <div><p class="font-caps text-4xl text-primary">{books.filter((b) => b.traditions.includes(t.id)).length}</p><p class="text-xs text-muted">boeken in de app</p></div>
+            <div><p class="font-caps text-4xl text-primary">{books.filter((b) => b.traditions.includes(t.id)).length}</p><p class="text-xs text-muted">boeken</p></div>
             <div><p class="font-caps text-4xl text-primary">{chapters(t.id)}</p><p class="text-xs text-muted">hoofdstukken</p></div>
           </div>
         </div>
       ))}
     </section>
 
-    <section class="grid gap-10 border-y border-line py-14 lg:grid-cols-2">
-      <div>
-        <p class="kicker">In de lezer</p>
-        <h2 class="display mt-3 text-4xl">Achter de knop Info.</h2>
-        <p class="mt-4 font-serif text-lg leading-relaxed text-muted">De tekst blijft schoon. Wie meer wil, opent bij elk hoofdstuk de uitleg, en bij elk vers de Vaders en de kruisverwijzingen.</p>
-      </div>
-      <ul class="grid gap-3 sm:grid-cols-2">
-        {[
-          ['Korte en lange samenvatting', 'Bij elk hoofdstuk van alle boeken, in het Nederlands en Engels.'],
-          ['Patronen en verbanden', 'Typologie en echo’s: hoe het Oude naar het Nieuwe wijst.'],
-          ['Hoe de Vaders het lazen', 'Uitleg en ruim 31.000 citaten van vóór 1100, bij het vers.'],
-          ['Kruisverwijzingen', 'Van OpenBible.info, alleen de verbanden met veel stemmen. Ook hier op de site.'],
-          ['Een quiz na elk hoofdstuk', 'Zes tot tien handgeschreven vragen; een boekquiz van 20 aan het eind.'],
-          ['Twee vertalingen', 'Statenvertaling 1637 met apocriefen, en de World English Bible.'],
-        ].map(([h, b]) => <li class="card p-5"><h3 class="font-serif text-lg font-semibold">{h}</h3><p class="mt-1 text-sm text-muted">{b}</p></li>)}
-      </ul>
-    </section>
-
-    <section class="mt-14">
+    <section class="mt-2">
       <a href="/bijbel/verwijzingen/" class="group relative isolate flex flex-col gap-6 overflow-hidden rounded-card bg-night p-7 text-cream sm:flex-row sm:items-center sm:justify-between sm:p-10">
         <svg viewBox="0 0 400 120" class="pointer-events-none absolute -bottom-2 right-0 -z-10 h-40 w-auto text-gold opacity-40 transition group-hover:opacity-70" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
           <path d="M10 118a60 60 0 0 1 120 0M60 118a110 90 0 0 1 220 0M150 118a40 40 0 0 1 80 0M20 118a185 110 0 0 1 370 0M250 118a55 55 0 0 1 110 0M100 118a140 100 0 0 1 280 0" />

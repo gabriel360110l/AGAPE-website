@@ -58,7 +58,7 @@ const guides = church.articles.filter((a: any) => a.calendar).sort((a: any, b: a
     <section class="mt-20">
       <p class="kicker">Artikelen bij de kalender</p>
       <h2 class="display mt-3 text-3xl sm:text-4xl">Vijftien korte artikelen over het kerkelijk jaar.</h2>
-      <p class="mt-3 max-w-2xl text-muted">Onder elke dag in de kalender van de app staan deze artikelen, afgestemd op jouw Kerk.</p>
+      <p class="mt-3 max-w-2xl text-muted">Korte artikelen bij het kerkelijk jaar, afgestemd op jouw Kerk.</p>
       <ol class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {guides.map((a: any) => (
           <li data-traditions={a.traditions.join(' ')}>
@@ -151,7 +151,7 @@ const guides = church.articles.filter((a: any) => a.calendar).sort((a: any, b: a
       (q('[data-day-icon]') as HTMLImageElement).src = asset(`icons/${icon}`);
       const ul = q('[data-day-list]');
       ul.innerHTML = '';
-      if (!list.length) ul.innerHTML = '<li class="text-sm text-muted">Geen gedachtenis in de kalender van de app voor deze dag.</li>';
+      if (!list.length) ul.innerHTML = '<li class="text-sm text-muted">Geen gedachtenis voor deze dag.</li>';
       list.forEach((x, i) => {
         const li = document.createElement('li');
         li.className = i ? 'border-t border-line pt-4' : '';
