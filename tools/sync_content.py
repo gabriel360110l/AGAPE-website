@@ -4,7 +4,7 @@
 The Android repository is the single source of truth for AGAPE's content (the iOS app copies it the same way).
 This script reads its assets and writes the Dutch parts the website needs:
 
-    src/data/*.json          books, church, councils, plans, prayers, saints, verses of the day
+    src/data/*.json          books, church, councils, prayers, saints, verses of the day
     src/data/legal/*.md      privacy policy and terms
     public/data/day-*.json   the saints and feasts per day, read in the browser for "Vandaag"
     public/icons/            the saint and feast icons (public domain / CC0, Wikimedia Commons)
@@ -175,13 +175,6 @@ def main(app: Path):
         d["quizCount"] = len(c.get("quiz", []))
         councils.append(d)
     write(DATA / "councils.json", councils)
-
-    # Reading plans, with readable labels for the fixed days.
-    plans = dutch(load("plans.json"))
-    for p in plans:
-        for day in p["generator"].get("fixedDays", []) or []:
-            day["labels"] = [bible.label(r) for r in day["readings"]]
-    write(DATA / "plans.json", plans)
 
     # Prayers: the loose prayers, and the three prayer books with every hour, Scripture written out.
     extra = dutch(load("prayers_extra.json"))

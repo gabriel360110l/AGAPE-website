@@ -1,0 +1,119 @@
+---
+/** Search the whole Statenvertaling, or jump straight to a reference such as "Johannes 3:16". */
+import Layout from '../../layouts/Layout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import books from '../../data/books.json';
+
+const files = import.meta.glob('../../data/bible/*.json', { eager: true }) as Record<string, any>;
+const byId = Object.fromEntries(Object.values(files).map((f: any) => [f.id, f]));
+const list = [...books].sort((a, b) => a.order - b.order).filter((b) => byId[b.id])
+  .map((b) => ({ id: b.id, name: b.name, chapters: byId[b.id].chapters.map((c: any) => c.verses.length) }));
+const examples = ['genade', 'Goede Herder', 'Johannes 3:16', 'Psalm 23', 'vrede zij u', 'liefde'];
+---
+<Layout title="Zoeken in de Bijbel" section="bijbel" description="Zoek in de hele Statenvertaling met de apocriefen, of ga direct naar een vers zoals Johannes 3:16.">
+  <PageHeader kicker="Bijbel · zoeken" title="Zoek in de Schrift." lead="Zoek een woord of een zin in de hele Statenvertaling, met de deuterocanonieke boeken. Of typ een plaats, zoals Johannes 3:16, om er meteen naartoe te gaan." />
+
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <form data-search class="flex max-w-3xl gap-2" role="search" action="">
+      <label class="sr-only" for="q">Zoekwoorden of bijbelplaats</label>
+      <input id="q" name="q" type="search" autocomplete="off" placeholder="Bijv. genade, of Romeinen 8:28"
+        class="h-14 min-w-0 flex-1 rounded-full border border-line bg-raised px-6 font-serif text-xl text-ink shadow-soft placeholder:text-faint focus:border-accent focus:outline-none" />
+      <button class="btn-primary h-14 px-7" type="submit">Zoek</button>
+    </form>
+    <div class="mt-4 flex flex-wrap items-center gap-2">
+      <span class="mr-1 text-xs font-semibold uppercase tracking-widest text-faint">Probeer</span>
+      {examples.map((e) => <a href={`?q=${encodeURIComponent(e)}`} class="chip hover:border-accent hover:text-ink">{e}</a>)}
+    </div>
+
+    <p class="mt-10 text-sm text-muted" data-status role="status" aria-live="polite"></p>
+    <div class="mt-4 flex flex-wrap gap-1.5" data-books></div>
+    <ol class="mt-6 max-w-3xl divide-y divide-line" data-results></ol>
+    <button type="button" class="btn-ghost mt-8 hidden" data-more>Meer resultaten</button>
+    <p class="mt-14 text-xs text-faint">Statenvertaling 1637 met apocriefen, publiek domein.</p>
+  </div>
+
+  <script type="application/json" id="book-data" set:html={JSON.stringify(list)} />
+  <script>
+    import { asset, page } from '../../lib/url';
+    import { refParser } from '../../lib/ref';
+    type Hit = [string, number, number, string];
+    const books = JSON.parse(document.getElementById('book-data')!.textContent!) as { id: string; name: string; chapters: number[] }[];
+    const nameOf = Object.fromEntries(books.map((b) => [b.id, b.name]));
+    const parse = refParser(books);
+    const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+    const input = $<HTMLInputElement>('#q');
+    const status = $('[data-status]'), results = $('[data-results]'), more = $('[data-more]'), chips = $('[data-books]');
+    const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const url = (b: string, c: number, v = 0) => page(`/bijbel/${b.toLowerCase()}/${c}/`) + (v ? `#v${v}` : '');
+
+    let verses: Hit[] | null = null;
+    let folded: string[] = [];
+    const load = async () => {
+      if (verses) return;
+      status.textContent = 'De Bijbel wordt geladen…';
+      verses = await (await fetch(asset('/data/search-sv.json'))).json();
+      folded = verses!.map((v) => fold(v[3]));
+    };
+
+    let hits: Hit[] = [], words: string[] = [], shown = 0, onlyBook = '';
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const mark = (text: string) => {
+      // Mark every word of the query, ignoring accents: walk the folded text and copy the original letters.
+      const f = fold(text);
+      const marks = new Array(text.length).fill(false);
+      words.forEach((w) => { let i = f.indexOf(w); while (i >= 0) { for (let k = i; k < i + w.length; k++) marks[k] = true; i = f.indexOf(w, i + w.length); } });
+      let out = '', open = false;
+      [...text].forEach((ch, i) => {
+        if (marks[i] !== open) { out += marks[i] ? '<mark>' : '</mark>'; open = marks[i]; }
+        out += esc(ch);
+      });
+      return out + (open ? '</mark>' : '');
+    };
+    const render = (reset: boolean) => {
+      if (reset) { results.innerHTML = ''; shown = 0; }
+      const list = onlyBook ? hits.filter((h) => h[0] === onlyBook) : hits;
+      const next = list.slice(shown, shown + 100);
+      results.insertAdjacentHTML('beforeend', next.map(([b, c, v, t]) =>
+        `<li class="py-4"><a href="${url(b, c, v)}" class="group block"><span class="text-sm font-semibold text-accent-ink group-hover:text-primary">${esc(nameOf[b])} ${c}:${v}</span><span class="mt-1 block font-serif text-lg leading-relaxed">${mark(t)}</span></a></li>`).join(''));
+      shown += next.length;
+      more.classList.toggle('hidden', shown >= list.length);
+    };
+
+    async function search(q: string) {
+      q = q.trim();
+      if (!q) return;
+      const ref = parse(q);
+      // A reference ("Joh 3:16") jumps to the chapter, unless it is also a plain word that the Bible contains.
+      if (ref && /\d/.test(q)) { location.href = url(books[ref[0]].id, ref[1], ref[2]); return; }
+      await load();
+      words = fold(q).split(/\s+/).filter(Boolean);
+      const phrase = fold(q);
+      hits = [];
+      folded.forEach((f, i) => { if (words.every((w) => f.includes(w))) hits.push(verses![i]); });
+      // Exact phrases first, then the rest in Bible order.
+      hits.sort((a, b) => Number(fold(b[3]).includes(phrase)) - Number(fold(a[3]).includes(phrase)));
+      onlyBook = '';
+      const per = new Map<string, number>();
+      hits.forEach((h) => per.set(h[0], (per.get(h[0]) ?? 0) + 1));
+      status.textContent = hits.length ? `${hits.length.toLocaleString('nl-NL')} verzen met “${q}”.` : `Geen verzen gevonden met “${q}”. Probeer een ander woord of een oudere spelling (bijv. “Heere”).`;
+      chips.innerHTML = per.size > 1 ? [...per].map(([b, n]) => `<button type="button" class="chip" aria-pressed="false" data-book="${b}">${esc(nameOf[b])} <span class="ml-1 text-faint">${n}</span></button>`).join('') : '';
+      render(true);
+    }
+
+    chips.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-book]');
+      if (!btn) return;
+      onlyBook = onlyBook === btn.dataset.book ? '' : btn.dataset.book!;
+      chips.querySelectorAll('[data-book]').forEach((c) => c.setAttribute('aria-pressed', String((c as HTMLElement).dataset.book === onlyBook)));
+      render(true);
+    });
+    more.addEventListener('click', () => render(false));
+    $<HTMLFormElement>('[data-search]').addEventListener('submit', (e) => {
+      e.preventDefault();
+      history.replaceState(null, '', `?q=${encodeURIComponent(input.value)}`);
+      search(input.value);
+    });
+    const q = new URLSearchParams(location.search).get('q');
+    if (q) { input.value = q; search(q); }
+  </script>
+</Layout>

@@ -8,7 +8,6 @@ import books from '../data/books.json';
 import councils from '../data/councils.json';
 import church from '../data/church.json';
 import saints from '../data/saints.json';
-import plans from '../data/plans.json';
 import eo from '../data/prayers_eo.json';
 import oo from '../data/prayers_oo.json';
 import ca from '../data/prayers_ca.json';
@@ -19,17 +18,24 @@ const stats = [
   { n: councils.length, label: 'Concilies en synoden, met hun canons' },
   { n: church.fathers.length, label: 'Kerkvaders met leven en leer' },
   { n: saints.length, label: 'Heiligen met hun levensverhaal' },
-  { n: plans.length, label: 'Leesplannen, van Marcus tot de hele Bijbel' },
+  { n: 3, label: 'Kerken, elk met haar eigen canon en gebeden' },
 ];
 
 const explore = [
-  { title: 'De Bijbel', href: '/bijbel/', img: '/backgrounds/sunrise_galilee.jpg', body: 'De canon van je Kerk, met een inleiding bij elk boek en 45.000 kruisverwijzingen.' },
+  { title: 'De Bijbel', href: '/bijbel/', img: '/backgrounds/sunrise_galilee.jpg', body: 'Lees elk hoofdstuk in de Statenvertaling, met uitleg van de Kerk en kruisverwijzingen.' },
   { title: 'De getijden', href: '/gebed/', img: '/backgrounds/art_candles.jpg', body: 'Horologion, Agpeya en Getijdengebed, elk uur volledig uitgeschreven.' },
   { title: 'De kalender', href: '/kalender/', img: '/backgrounds/photo_russian_orthodox_iconostasis_deventer.jpg', body: 'Feesten en vastendagen, in de Gregoriaanse, Juliaanse en Koptische kalender.' },
   { title: 'De heiligen', href: '/heiligen/', img: '/backgrounds/photo_byzantine_mosaics_years_817_824_santa_pr.jpg', body: `${saints.length} levens, met hun icoon en hun gedachtenis.` },
   { title: 'De Kerkvaders', href: '/kerkvaders/', img: '/backgrounds/photo_chora_church_constantinople_6.jpg', body: `${church.fathers.length} Vaders van Oost en West, hun leven en hun leer.` },
   { title: 'De concilies', href: '/concilies/', img: '/backgrounds/cloister_toledo.jpg', body: `${councils.length} concilies en synoden, met hun besluiten en canons.` },
 ];
+
+const bible = import.meta.glob('../data/bible/{JHN,PSA,MAT,ROM}.json', { eager: true }) as Record<string, any>;
+const chapterOf = (id: string, n: number) => Object.values(bible).find((b: any) => b.id === id).chapters.find((c: any) => c.n === n);
+const starts = [['JHN', 1, 'Johannes', 14], ['PSA', 23, 'Psalm', 2], ['MAT', 5, 'Matteüs', 3], ['ROM', 8, 'Romeinen', 28]].map(([id, n, name, v]) => {
+  const c = chapterOf(id as string, n as number);
+  return { href: `/bijbel/${(id as string).toLowerCase()}/${n}/`, ref: `${name} ${n}`, title: c.title, text: c.shortSummary, verse: c.verses.find((x: any) => x[0] === v)[1] };
+});
 
 const hours = { EASTERN_ORTHODOX: eo.hours, ORIENTAL_ORTHODOX: oo.hours, CATHOLIC: ca.hours };
 const hourData = Object.fromEntries(
@@ -107,12 +113,35 @@ const bookSlug = { EASTERN_ORTHODOX: 'horologion', ORIENTAL_ORTHODOX: 'agpeya', 
     </div>
   </section>
 
+  <!-- Where to begin reading -->
+  <section data-reveal class="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="max-w-2xl">
+        <p class="kicker">Lees de Schrift</p>
+        <h2 class="display mt-3 text-4xl sm:text-5xl">Waar begin je?</h2>
+        <p class="mt-4 font-serif text-xl text-muted">Vier hoofdstukken die de Kerk door de eeuwen heen gelezen en gebeden heeft. Bij elk hoofdstuk staat uitleg en wat de Vaders erover zeiden.</p>
+      </div>
+      <a href="/bijbel/zoeken/" class="btn-ghost">Zoek in de Bijbel →</a>
+    </div>
+    <div class="mt-10 grid gap-4 md:grid-cols-2">
+      {starts.map((c) => (
+        <a href={c.href} class="card group flex flex-col p-7">
+          <p class="kicker">{c.ref}</p>
+          <h3 class="mt-2 font-serif text-3xl font-semibold leading-tight group-hover:text-primary">{c.title}</h3>
+          <p class="mt-4 border-l-2 border-accent/60 pl-4 font-serif text-lg italic leading-relaxed">“{c.verse}”</p>
+          <p class="mt-4 line-clamp-3 text-[0.95rem] leading-relaxed text-muted">{c.text}</p>
+          <span class="mt-auto pt-5 text-sm font-semibold text-primary">Lees het hoofdstuk <span class="inline-block transition group-hover:translate-x-1">→</span></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
   <!-- Three Churches -->
   <section data-reveal id="kerken" class="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
     <div class="text-center">
       <p class="kicker">Kies je Kerk</p>
       <h2 class="display mt-3 text-4xl sm:text-5xl">Drie families, één Schrift.</h2>
-      <p class="mx-auto mt-4 max-w-2xl font-serif text-xl text-muted">De Bijbel, de gebeden, de heiligen, de concilies en de plannen volgen jouw traditie. Elke Kerk met haar eigen kruis.</p>
+      <p class="mx-auto mt-4 max-w-2xl font-serif text-xl text-muted">De Bijbel, de gebeden, de heiligen en de concilies volgen jouw traditie. Elke Kerk met haar eigen kruis.</p>
     </div>
     <div class="mt-12 grid gap-5 lg:grid-cols-3">
       {TRADITIONS.map((t) => (
@@ -169,28 +198,6 @@ const bookSlug = { EASTERN_ORTHODOX: 'horologion', ORIENTAL_ORTHODOX: 'agpeya', 
         </div>
       ))}
     </dl>
-  </section>
-
-  <!-- Plans -->
-  <section data-reveal class="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p class="kicker">Leesplannen</p>
-        <h2 class="display mt-3 text-4xl sm:text-5xl">Groei stap voor stap.</h2>
-      </div>
-      <a href="/leesplannen/" class="btn-ghost">Alle {plans.length} plannen →</a>
-    </div>
-    <div class="mt-10 grid gap-4 md:grid-cols-3">
-      {plans.slice(0, 3).map((p: any, i: number) => (
-        <a href={`/leesplannen/#${p.id}`} class="group relative isolate flex min-h-[15rem] flex-col justify-end overflow-hidden rounded-card bg-night p-6 text-cream">
-          <img src={['/backgrounds/sunrise_mountains_babia.jpg', '/backgrounds/photo_st_marys_cathedral_nave_edinburgh.jpg', '/backgrounds/art_sanctuary.jpg'][i]} alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-60 transition duration-700 group-hover:scale-105" loading="lazy" />
-          <div class="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/50 to-transparent"></div>
-          <p class="kicker !text-gold">{p.generator.days ? `${p.generator.days} dagen` : p.generator.fixedDays ? `${p.generator.fixedDays.length} dagen` : 'Per Kerk'}</p>
-          <h3 class="mt-2 font-serif text-2xl leading-tight">{p.title}</h3>
-          <p class="mt-2 line-clamp-2 text-sm text-cream/75">{p.description}</p>
-        </a>
-      ))}
-    </div>
   </section>
 
   <script type="application/json" id="hour-data" set:html={JSON.stringify({ hours: hourData, slugs: bookSlug, books: { EASTERN_ORTHODOX: 'Horologion', ORIENTAL_ORTHODOX: 'Agpeya', CATHOLIC: 'Getijdengebed' } })} />

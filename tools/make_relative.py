@@ -14,7 +14,7 @@ import os
 import re
 import sys
 
-ATTR = re.compile(r'(href|src)="/([^"/][^"]*|)"')
+ATTR = re.compile(r'(href|src|action)="/([^"/][^"]*|)"')
 CSS_URL = re.compile(r"""url\((["']?)/(?!/)""")
 
 

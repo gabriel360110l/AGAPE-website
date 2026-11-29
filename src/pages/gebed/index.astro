@@ -5,14 +5,40 @@ import Cross from '../../components/Cross.astro';
 import TraditionTags from '../../components/TraditionTags.astro';
 import { PRAYER_BOOKS } from '../../lib/prayerbooks';
 import extra from '../../data/prayers_extra.json';
+import church from '../../data/church.json';
+
+const guideIds = ['guide-why-pray', 'guide-how-to-pray-eo', 'guide-how-to-pray-oo', 'guide-how-to-pray-ca', 'guide-prayer-body', 'guide-icons-candles', 'guide-bible-reading', 'tradition-eo-prayer', 'tradition-oo-agpeya', 'tradition-ca-prayer'];
+const guides = guideIds.map((id) => church.articles.find((a: any) => a.id === id)).filter(Boolean) as any[];
 ---
 <Layout title="Gebed" section="gebed" description="De getijden van elke Kerk in AGAPE: Horologion, Agpeya en Getijdengebed, met alle uren, gebeden, het gebedssnoer en de rozenkrans.">
   <PageHeader kicker="Gebed · de uren van de dag" title="Bid met de hele Kerk." lead="De Kerk bidt op vaste uren om de hele dag te heiligen. Hier staan alle uren volledig uitgeschreven, met de psalmen uit de Statenvertaling. Kies je Kerk en begin." image="/backgrounds/art_candles.jpg">
     <nav class="mt-8 flex flex-wrap gap-2">
       {PRAYER_BOOKS.map((b) => <a href={`#${b.slug}`} class="btn border border-cream/25 text-cream hover:border-gold"><Cross kind={b.info.cross} class="h-4 w-3 text-gold" />{b.data.book}</a>)}
       <a href="#gebeden" class="btn border border-cream/25 text-cream hover:border-gold">Gebeden</a>
+      <a href="#leren-bidden" class="btn border border-cream/25 text-cream hover:border-gold">Leren bidden</a>
     </nav>
   </PageHeader>
+
+  <section id="leren-bidden" class="mx-auto max-w-6xl scroll-mt-20 px-4 pt-16 sm:px-6">
+    <div class="grid gap-10 lg:grid-cols-[1fr_2fr]">
+      <div>
+        <p class="kicker">Leren bidden</p>
+        <h2 class="display mt-3 text-4xl sm:text-5xl">Heere, leer ons bidden.</h2>
+        <p class="mt-4 font-serif text-lg italic text-muted">Lukas 11:1</p>
+        <p class="mt-5 font-serif text-lg leading-relaxed text-muted">Nooit gebeden, of opnieuw beginnen? Deze korte gidsen helpen je op weg: waarom we bidden, hoe je begint in de traditie van je Kerk, en hoe je je hart en je huis erop inricht.</p>
+      </div>
+      <ul class="grid gap-3 sm:grid-cols-2" data-guides>
+        {guides.map((a) => (
+          <li data-traditions={a.traditions.join(' ')}>
+            <a href={`/artikelen/${a.id}/`} class="card group flex h-full flex-col p-5">
+              <span class="font-serif text-xl font-semibold group-hover:text-primary">{a.title}</span>
+              <span class="mt-1.5 text-sm leading-relaxed text-muted">{a.summary}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 
   <div class="mx-auto max-w-6xl px-4 sm:px-6">
     {PRAYER_BOOKS.map((b) => (
@@ -87,4 +113,9 @@ import extra from '../../data/prayers_extra.json';
       </div>
     </section>
   </div>
+  <script>
+    import { onChurch } from '../../lib/church';
+    // Only the guides for the visitor's Church (the shared ones stay).
+    onChurch((t) => document.querySelectorAll<HTMLElement>('[data-guides] [data-traditions]').forEach((li) => (li.hidden = !li.dataset.traditions!.split(' ').includes(t))));
+  </script>
 </Layout>

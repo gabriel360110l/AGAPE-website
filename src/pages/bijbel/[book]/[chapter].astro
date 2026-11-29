@@ -1,0 +1,200 @@
+---
+/**
+ * The Bible reader: one chapter in the Statenvertaling, optionally beside the World English Bible, with the app's
+ * explanation of the chapter and, per verse, its cross references. Text and notes come from tools/sync_bible.py.
+ */
+import fs from 'node:fs';
+import Layout from '../../../layouts/Layout.astro';
+import books from '../../../data/books.json';
+import { TRADITIONS } from '../../../lib/traditions';
+
+export function getStaticPaths() {
+  const files = import.meta.glob('../../../data/bible/*.json', { eager: true }) as Record<string, any>;
+  const byId = Object.fromEntries(Object.values(files).map((f: any) => [f.id, f.default ?? f]));
+  const list = [...books].sort((a, b) => a.order - b.order).filter((b) => byId[b.id]);
+  return list.flatMap((book, bi) => {
+    const chapters = byId[book.id].chapters;
+    return chapters.map((ch: any, ci: number) => {
+      const prevBook = list[bi - 1];
+      const nextBook = list[bi + 1];
+      const prev = ci > 0 ? { id: book.id, name: book.name, n: chapters[ci - 1].n } : prevBook && { id: prevBook.id, name: prevBook.name, n: byId[prevBook.id].chapters.at(-1).n };
+      const next = ci < chapters.length - 1 ? { id: book.id, name: book.name, n: chapters[ci + 1].n } : nextBook && { id: nextBook.id, name: nextBook.name, n: byId[nextBook.id].chapters[0].n };
+      return { params: { book: book.id.toLowerCase(), chapter: String(ch.n) }, props: { book, ch, all: chapters.map((c: any) => c.n), prev, next } };
+    });
+  });
+}
+
+const { book, ch, all, prev, next } = Astro.props;
+const href = (id: string, n: number) => `/bijbel/${id.toLowerCase()}/${n}/`;
+const hasWeb = ch.verses.some((v: any) => v[2]);
+
+// Cross references (written by tools/sync_crossrefs.py): verse -> [[book index, chapter, from, to, votes]].
+let refs: Record<string, [string, string][]> = {};
+const xrefFile = new URL(`../../../../public/data/xref/${book.id}.${ch.n}.json`, import.meta.url);
+if (fs.existsSync(xrefFile)) {
+  const index = JSON.parse(fs.readFileSync(new URL('../../../../public/data/xref/index.json', import.meta.url), 'utf-8'));
+  const r = JSON.parse(fs.readFileSync(xrefFile, 'utf-8')).r as Record<string, number[][]>;
+  refs = Object.fromEntries(Object.entries(r).map(([v, list]) => [v, list.slice(0, 12).map(([b, c, f, t]) => {
+    const to = index.books[b];
+    return [`${to.name} ${c}:${f}${t > f ? `-${t}` : ''}`, `${href(to.id, c)}#v${f}`] as [string, string];
+  })]));
+}
+
+const liturgy = ch.liturgy ? Object.entries(ch.liturgy as Record<string, string>).reduce((acc: { names: string[]; text: string }[], [k, text]) => {
+  const name = TRADITIONS.find((t) => t.short === k)?.name ?? k;
+  const same = acc.find((x) => x.text === text);
+  same ? same.names.push(name) : acc.push({ names: [name], text });
+  return acc;
+}, []) : [];
+const notes = [
+  ['Samenvatting', ch.longSummary ?? ch.summary],
+  ['Wat het betekent', ch.meaning],
+  ['Hoe de Vaders het lazen', ch.fathers],
+  ['Patronen en verbanden', ch.patterns],
+].filter(([, t]) => t) as [string, string][];
+const only = book.traditions.length < 3 ? book.traditions.map((t: string) => TRADITIONS.find((x) => x.id === t)!.name).join(', ') : '';
+---
+<Layout title={`${book.name} ${ch.n}`} section="bijbel" description={ch.shortSummary ?? `${book.name} ${ch.n} in de Statenvertaling, met uitleg en kruisverwijzingen.`}>
+  <div class="reader mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 sm:pt-12">
+    <nav class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted" aria-label="Kruimelpad">
+      <a href="/bijbel/" class="hover:text-primary">Bijbel</a><span aria-hidden="true">›</span>
+      <a href={href(book.id, all[0])} class="hover:text-primary">{book.name}</a><span aria-hidden="true">›</span>
+      <span class="text-ink">Hoofdstuk {ch.n}</span>
+    </nav>
+
+    <header class="mt-6 flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
+      <div>
+        <p class="kicker">{ch.title ?? 'Statenvertaling'}</p>
+        <h1 class="display mt-3 text-5xl sm:text-6xl">{book.name} {ch.n}</h1>
+        {only && <p class="mt-3 text-sm font-semibold text-accent-ink">In de canon van: {only}</p>}
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <details class="relative" data-picker>
+          <summary class="btn-ghost cursor-pointer list-none">Hoofdstuk {ch.n} <span aria-hidden="true">▾</span></summary>
+          <div class="absolute right-0 z-30 mt-2 grid max-h-80 w-72 grid-cols-6 gap-1 overflow-auto rounded-card border border-line bg-raised p-3 shadow-soft">
+            {all.map((n: number) => <a href={href(book.id, n)} class:list={['rounded-lg py-1.5 text-center text-sm', n === ch.n ? 'bg-primary text-on-primary' : 'hover:bg-sunken']}>{n}</a>)}
+          </div>
+        </details>
+        {hasWeb && (
+          <label class="btn-ghost cursor-pointer select-none">
+            <input type="checkbox" class="accent-[rgb(var(--primary))]" data-parallel /> Naast het Engels
+          </label>
+        )}
+      </div>
+    </header>
+
+    <div class="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <article class="bible-text" data-text lang="nl">
+        {ch.verses.map(([v, sv, web]: [number, string, string]) => (
+          <span class="v" id={`v${v}`}>
+            {refs[v] ? (
+              <button type="button" class="vn has-refs" data-verse={v} aria-label={`Vers ${v}: kruisverwijzingen`}>{v}</button>
+            ) : <span class="vn">{v}</span>}
+            <span class="sv">{sv || web}</span>
+            {hasWeb && <span class="web" lang="en">{web}</span>}
+          </span>
+        ))}
+      </article>
+
+      <aside class="space-y-6 lg:sticky lg:top-24 lg:self-start">
+        {ch.shortSummary && (
+          <div class="card p-6">
+            <p class="kicker">In het kort</p>
+            <p class="mt-3 font-serif text-lg leading-relaxed">{ch.shortSummary}</p>
+            {ch.themes?.length > 0 && <ul class="mt-4 flex flex-wrap gap-1.5">{ch.themes.map((t: string) => <li class="chip">{t}</li>)}</ul>}
+          </div>
+        )}
+        {Object.keys(refs).length > 0 && (
+          <div class="rounded-card border border-accent/30 bg-sunken/50 p-5 text-sm leading-relaxed text-muted">
+            <p><span class="font-semibold text-accent-ink">Gouden versnummers</span> hebben kruisverwijzingen. Klik erop om te zien waar de Schrift naar hetzelfde wijst.</p>
+            <a href={`/bijbel/verwijzingen/#${book.id}.${ch.n}`} class="link mt-2 inline-block">Bekijk in het boogdiagram</a>
+          </div>
+        )}
+        <nav class="grid grid-cols-2 gap-2" aria-label="Hoofdstukken">
+          {prev ? <a href={href(prev.id, prev.n)} class="card p-4 text-sm hover:border-accent"><span class="block text-faint">← Vorige</span><span class="font-serif text-base">{prev.name} {prev.n}</span></a> : <span></span>}
+          {next && <a href={href(next.id, next.n)} class="card p-4 text-right text-sm hover:border-accent"><span class="block text-faint">Volgende →</span><span class="font-serif text-base">{next.name} {next.n}</span></a>}
+        </nav>
+      </aside>
+    </div>
+
+    {(notes.length > 0 || liturgy.length > 0) && (
+      <section class="mt-20 border-t border-line pt-14" aria-labelledby="uitleg">
+        <p class="kicker">Lees met de Kerk</p>
+        <h2 id="uitleg" class="display mt-3 text-4xl">Uitleg bij {book.name} {ch.n}</h2>
+        <div class="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2">
+          {notes.map(([h, t]) => (
+            <div class="pillar">
+              <h3 class="font-serif text-2xl font-semibold">{h}</h3>
+              <p class="mt-3 font-serif text-lg leading-relaxed text-muted">{t}</p>
+            </div>
+          ))}
+          {liturgy.length > 0 && (
+            <div class="pillar">
+              <h3 class="font-serif text-2xl font-semibold">In de liturgie</h3>
+              {liturgy.map((l) => <p class="mt-3 font-serif text-lg leading-relaxed text-muted"><span class="font-sans text-xs font-semibold uppercase tracking-widest text-accent-ink">{l.names.join(' · ')}</span><br />{l.text}</p>)}
+            </div>
+          )}
+        </div>
+        <p class="mt-12 text-xs text-faint">De uitleg ondersteunt persoonlijke studie en vervangt de leer van je Kerk of je priester niet.</p>
+      </section>
+    )}
+
+    <nav class="mt-16 grid gap-4 sm:grid-cols-2" aria-label="Verder lezen">
+      {prev ? <a href={href(prev.id, prev.n)} class="card p-5 hover:border-accent"><span class="kicker">← Vorige</span><span class="mt-1 block font-serif text-xl">{prev.name} {prev.n}</span></a> : <span></span>}
+      {next && <a href={href(next.id, next.n)} class="card p-5 text-right hover:border-accent"><span class="kicker">Volgende →</span><span class="mt-1 block font-serif text-xl">{next.name} {next.n}</span></a>}
+    </nav>
+    <p class="mt-10 text-xs text-faint">Statenvertaling 1637 met apocriefen en World English Bible: publiek domein. Kruisverwijzingen: OpenBible.info (CC BY).</p>
+  </div>
+
+  <dialog class="xref-dialog" data-xref-dialog aria-labelledby="xref-title">
+    <form method="dialog" class="flex items-start justify-between gap-4">
+      <div>
+        <p class="kicker">Kruisverwijzingen</p>
+        <p id="xref-title" class="mt-1 font-serif text-2xl" data-xref-title></p>
+      </div>
+      <button class="flex h-9 w-9 flex-none items-center justify-center rounded-full border border-line hover:border-accent" aria-label="Sluiten">✕</button>
+    </form>
+    <p class="mt-3 font-serif text-lg italic leading-relaxed text-muted" data-xref-verse></p>
+    <ul class="mt-5 grid gap-1.5 sm:grid-cols-2" data-xref-list></ul>
+  </dialog>
+
+  <script type="application/json" id="xref-data" set:html={JSON.stringify({ book: book.name, ch: ch.n, refs })} />
+  <script>
+    import { page } from '../../../lib/url';
+    const data = JSON.parse(document.getElementById('xref-data')!.textContent!);
+    const dialog = document.querySelector<HTMLDialogElement>('[data-xref-dialog]')!;
+    const text = document.querySelector<HTMLElement>('[data-text]')!;
+    text.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-verse]');
+      if (!btn) return;
+      const v = btn.dataset.verse!;
+      dialog.querySelector('[data-xref-title]')!.textContent = `${data.book} ${data.ch}:${v}`;
+      dialog.querySelector('[data-xref-verse]')!.textContent = btn.parentElement!.querySelector('.sv')!.textContent;
+      const list = dialog.querySelector('[data-xref-list]')!;
+      list.replaceChildren(...data.refs[v].map(([label, url]: [string, string]) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        const [path, hash] = url.split('#');
+        a.href = page(path) + '#' + hash; a.textContent = label;
+        a.className = 'block rounded-xl border border-line bg-surface px-3 py-2 font-serif text-lg hover:border-accent hover:text-primary';
+        li.append(a);
+        return li;
+      }));
+      dialog.showModal();
+    });
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+
+    // Side by side with the World English Bible, remembered in this browser.
+    const parallel = document.querySelector<HTMLInputElement>('[data-parallel]');
+    if (parallel) {
+      const set = (on: boolean) => { text.classList.toggle('is-parallel', on); parallel.checked = on; };
+      try { set(localStorage.getItem('agape-parallel') === '1'); } catch (e) {}
+      parallel.addEventListener('change', () => {
+        set(parallel.checked);
+        try { localStorage.setItem('agape-parallel', parallel.checked ? '1' : '0'); } catch (e) {}
+      });
+    }
+    const picker = document.querySelector<HTMLDetailsElement>('[data-picker]');
+    document.addEventListener('click', (e) => { if (picker?.open && !picker.contains(e.target as Node)) picker.open = false; });
+  </script>
+</Layout>
