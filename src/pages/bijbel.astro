@@ -42,11 +42,25 @@ const chapters = (t: string) => books.filter((b) => b.traditions.includes(t)).re
           ['Korte en lange samenvatting', 'Bij elk hoofdstuk van alle boeken, in het Nederlands en Engels.'],
           ['Patronen en verbanden', 'Typologie en echo’s: hoe het Oude naar het Nieuwe wijst.'],
           ['Hoe de Vaders het lazen', 'Uitleg en ruim 31.000 citaten van vóór 1100, bij het vers.'],
-          ['Kruisverwijzingen', 'Van OpenBible.info, alleen de verbanden met veel stemmen.'],
+          ['Kruisverwijzingen', 'Van OpenBible.info, alleen de verbanden met veel stemmen. Ook hier op de site.'],
           ['Een quiz na elk hoofdstuk', 'Zes tot tien handgeschreven vragen; een boekquiz van 20 aan het eind.'],
           ['Twee vertalingen', 'Statenvertaling 1637 met apocriefen, en de World English Bible.'],
         ].map(([h, b]) => <li class="card p-5"><h3 class="font-serif text-lg font-semibold">{h}</h3><p class="mt-1 text-sm text-muted">{b}</p></li>)}
       </ul>
+    </section>
+
+    <section class="mt-14">
+      <a href="/bijbel/verwijzingen/" class="group relative isolate flex flex-col gap-6 overflow-hidden rounded-card bg-night p-7 text-cream sm:flex-row sm:items-center sm:justify-between sm:p-10">
+        <svg viewBox="0 0 400 120" class="pointer-events-none absolute -bottom-2 right-0 -z-10 h-40 w-auto text-gold opacity-40 transition group-hover:opacity-70" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+          <path d="M10 118a60 60 0 0 1 120 0M60 118a110 90 0 0 1 220 0M150 118a40 40 0 0 1 80 0M20 118a185 110 0 0 1 370 0M250 118a55 55 0 0 1 110 0M100 118a140 100 0 0 1 280 0" />
+        </svg>
+        <div>
+          <p class="kicker !text-gold">Nieuw · Kruisverwijzingen</p>
+          <p class="display mt-3 text-3xl sm:text-4xl">De Schrift legt de Schrift uit.</p>
+          <p class="mt-2 max-w-xl text-cream/75">45.000 verbanden tussen de verzen in één beeld. Kies een vers en volg de draden, van Genesis tot Openbaring.</p>
+        </div>
+        <span class="btn shrink-0 self-start bg-gold text-night group-hover:opacity-90 sm:self-auto">Bekijk de verbanden</span>
+      </a>
     </section>
 
     <section class="pt-14">

@@ -1,0 +1,685 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Layout from '../../layouts/Layout.astro';
+
+// Written by tools/sync_crossrefs.py from the app's Bible database. Read at build time for the numbers and the
+// most linked verses; the browser loads the same file for the diagram.
+const index = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data/xref/index.json'), 'utf-8'));
+const books: { id: string; name: string; chapters: number[] }[] = index.books;
+const chapters = books.reduce((n, b) => n + b.chapters.length, 0);
+const nf = new Intl.NumberFormat('nl-NL');
+const top = (index.top as [number, number, number, number][]).map(([b, c, v, n]) => ({
+  hash: `${books[b].id}.${c}.${v}`,
+  label: `${books[b].name} ${c}:${v}`,
+  n,
+}));
+---
+<Layout
+  title="Kruisverwijzingen"
+  section="bijbel"
+  description="Alle kruisverwijzingen van de Bijbel in één beeld: 45.000 verbanden tussen de verzen, van Genesis tot Openbaring. Kies een vers en volg de draden, in de Statenvertaling."
+>
+  <!-- The overview: every link between two chapters as an arc, on the dark ground of an icon. -->
+  <section class="xref-hero relative isolate overflow-hidden bg-night text-cream">
+    <div class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_120%,rgb(214_176_98/0.16),transparent_60%)]"></div>
+    <div class="reveal mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-24">
+      <p class="kicker !text-gold">Bijbel · Kruisverwijzingen</p>
+      <h1 class="display mt-4 max-w-3xl text-4xl leading-[1.05] sm:text-6xl">De Schrift legt de Schrift uit.</h1>
+      <p class="mt-5 max-w-2xl font-serif text-xl leading-relaxed text-cream/80">
+        Elke boog verbindt twee hoofdstukken die naar elkaar verwijzen. Samen tonen ze één verhaal, van de schepping tot het
+        nieuwe Jeruzalem. Wijs een hoofdstuk aan om zijn draden te zien, klik om het te lezen.
+      </p>
+      <dl class="mt-8 flex flex-wrap gap-x-10 gap-y-4">
+        <div><dt class="text-xs uppercase tracking-widest text-cream/60">verwijzingen</dt><dd class="font-caps text-3xl text-gold">{nf.format(index.total)}</dd></div>
+        <div><dt class="text-xs uppercase tracking-widest text-cream/60">hoofdstukken</dt><dd class="font-caps text-3xl text-gold">{nf.format(chapters)}</dd></div>
+        <div><dt class="text-xs uppercase tracking-widest text-cream/60">bogen</dt><dd class="font-caps text-3xl text-gold">{nf.format(index.arcs.length / 3)}</dd></div>
+      </dl>
+    </div>
+
+    <div class="mx-auto max-w-6xl px-2 pb-10 pt-6 sm:px-6 sm:pb-14">
+      <div class="relative" data-xref-chart>
+        <canvas data-xref-base class="block w-full transition-opacity duration-300" role="img" aria-label="Boogdiagram van alle kruisverwijzingen tussen de hoofdstukken van de Bijbel"></canvas>
+        <canvas data-xref-over class="pointer-events-none absolute inset-0 block h-full w-full"></canvas>
+        <div data-xref-tip class="pointer-events-none absolute z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-xl border border-gold/30 bg-night/95 px-3 py-2 text-sm shadow-soft">
+          <p class="font-serif text-base font-semibold text-gold" data-tip-title></p>
+          <p class="text-xs text-cream/70" data-tip-body></p>
+        </div>
+        <noscript><p class="py-10 text-center text-cream/70">Het diagram heeft JavaScript nodig.</p></noscript>
+      </div>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3 px-2 text-xs text-cream/60 sm:px-0">
+        <span class="flex items-center gap-2">
+          <span class="h-1.5 w-24 rounded-full bg-gradient-to-r from-[#E9CF8E] via-[#D6B062] to-[#C4505A]"></span>
+          dichtbij · ver weg
+        </span>
+        <span>Onder de lijn: hoeveel verwijzingen elk hoofdstuk heeft</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- The reader: a chapter in the Statenvertaling, every verse with links marked. -->
+  <section id="lezen" class="mx-auto max-w-6xl scroll-mt-20 px-4 pt-14 sm:px-6 sm:pt-20">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div>
+        <p class="kicker">Verken</p>
+        <h2 class="display mt-3 text-4xl sm:text-5xl">Volg de draden.</h2>
+        <p class="mt-3 max-w-xl text-muted">Verzen met een gouden cijfer hebben verwijzingen. Kies er een en zie waar de rest van de Schrift naar hetzelfde wijst.</p>
+      </div>
+      <form data-xref-search class="flex w-full max-w-md gap-2" role="search">
+        <label class="sr-only" for="xref-q">Zoek een vers</label>
+        <input id="xref-q" name="q" type="search" autocomplete="off" placeholder="Bijv. Jesaja 53 of Romeinen 8:28"
+          class="h-11 min-w-0 flex-1 rounded-full border border-line bg-raised px-4 text-ink placeholder:text-faint focus:border-accent focus:outline-none" />
+        <button class="btn-primary" type="submit">Ga</button>
+      </form>
+    </div>
+    <p data-xref-error class="mt-3 hidden text-sm font-semibold text-primary" role="alert"></p>
+
+    <div class="mt-6 flex flex-wrap items-center gap-2">
+      <span class="mr-1 text-xs font-semibold uppercase tracking-widest text-faint">Meest verbonden</span>
+      {top.map((t) => <a href={`#${t.hash}`} class="chip hover:border-accent hover:text-ink">{t.label} <span class="ml-1.5 text-faint">{t.n}</span></a>)}
+    </div>
+
+    <div class="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_25rem]">
+      <article class="card p-5 sm:p-8" aria-live="polite">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="sr-only" for="xref-book">Boek</label>
+            <select id="xref-book" data-xref-book class="h-10 rounded-full border border-line bg-raised px-3 pr-8 text-sm font-semibold text-ink">
+              {books.map((b, i) => <option value={i}>{b.name}</option>)}
+            </select>
+            <label class="sr-only" for="xref-chapter">Hoofdstuk</label>
+            <select id="xref-chapter" data-xref-chapter class="h-10 rounded-full border border-line bg-raised px-3 pr-8 text-sm font-semibold text-ink"></select>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" data-xref-prev class="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-raised hover:border-accent" aria-label="Vorig hoofdstuk">
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+            </button>
+            <button type="button" data-xref-next class="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-raised hover:border-accent" aria-label="Volgend hoofdstuk">
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+            </button>
+          </div>
+        </div>
+        <h3 class="mt-6 font-serif text-3xl font-semibold" data-xref-title>&nbsp;</h3>
+        <p class="mt-1 text-sm text-faint" data-xref-sub>&nbsp;</p>
+        <div data-xref-text class="xref-text mt-6 font-serif text-[1.18rem] leading-[1.85]"></div>
+      </article>
+
+      <aside data-xref-panel data-open="false" aria-label="Verwijzingen bij het gekozen vers"
+        class="xref-panel fixed inset-x-0 bottom-0 z-30 max-h-[72vh] overflow-y-auto rounded-t-card border border-line bg-surface p-5 shadow-soft sm:p-6
+               lg:sticky lg:top-24 lg:z-auto lg:max-h-[calc(100dvh-7rem)] lg:rounded-card lg:shadow-none">
+        <div data-panel-empty>
+          <p class="kicker">Verwijzingen</p>
+          <p class="mt-3 font-serif text-xl leading-relaxed text-muted">Kies een vers met een gouden cijfer om te zien waar de Schrift ernaar verwijst.</p>
+          <svg viewBox="0 0 240 90" class="mt-6 w-full text-accent" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+            <path d="M20 80a50 50 0 0 1 100 0" opacity=".9" /><path d="M20 80a85 60 0 0 1 170 0" opacity=".55" /><path d="M20 80a110 70 0 0 1 220 0" opacity=".3" />
+            <path d="M120 80a25 25 0 0 1 50 0" opacity=".7" /><path d="M10 80h220" stroke="rgb(var(--line))" />
+          </svg>
+        </div>
+        <div data-panel-body class="hidden">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="kicker">Vers</p>
+              <h3 class="mt-2 font-serif text-2xl font-semibold" data-panel-title></h3>
+            </div>
+            <button type="button" data-panel-close class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-raised lg:hidden" aria-label="Sluiten">
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
+          <blockquote class="mt-3 border-l-2 border-accent pl-4 font-serif text-lg italic leading-relaxed text-muted" data-panel-verse></blockquote>
+          <div class="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Toon verwijzingen uit">
+            <button type="button" class="chip" data-panel-filter="all" aria-pressed="true">Alle</button>
+            <button type="button" class="chip" data-panel-filter="OT" aria-pressed="false">Oude Testament</button>
+            <button type="button" class="chip" data-panel-filter="NT" aria-pressed="false">Nieuwe Testament</button>
+          </div>
+          <p class="mt-4 text-xs text-faint" data-panel-count></p>
+          <ol class="mt-3 space-y-3" data-panel-list></ol>
+          <button type="button" data-panel-more class="btn-ghost mt-4 hidden w-full"></button>
+        </div>
+      </aside>
+    </div>
+
+    <p class="mt-12 max-w-3xl text-xs leading-relaxed text-faint">
+      Kruisverwijzingen: <a class="link" href="https://www.openbible.info/labs/cross-references/" rel="noopener">OpenBible.info</a> (CC BY), alleen de verbanden met tien stemmen of meer, net als in de app.
+      Tekst: Statenvertaling 1637 (publiek domein). De verwijzingen volgen de Engelse versindeling; waar de Statenvertaling anders telt,
+      zoals bij de opschriften van de psalmen, zijn ze naar haar versnummers omgezet. De sterkte van een verband is het aantal stemmen dat het kreeg.
+    </p>
+  </section>
+
+  <style is:global>
+    .xref-text .v {
+      border-radius: 0.35rem;
+      transition: background-color 0.15s;
+    }
+    .xref-text .v[role='button'] {
+      cursor: pointer;
+    }
+    .xref-text .v[role='button']:hover {
+      background: rgb(var(--accent) / 0.1);
+    }
+    .xref-text .v[aria-pressed='true'] {
+      background: rgb(var(--accent) / 0.22);
+      box-shadow: 0 0 0 3px rgb(var(--accent) / 0.22);
+    }
+    .xref-text .v.flash {
+      animation: xref-flash 1.6s ease-out;
+    }
+    @keyframes xref-flash {
+      from { background: rgb(var(--accent) / 0.45); }
+    }
+    .xref-text .n {
+      margin-right: 0.25rem;
+      vertical-align: super;
+      font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.62em;
+      font-weight: 600;
+      color: rgb(var(--faint));
+    }
+    .xref-text .v[role='button'] .n {
+      color: rgb(var(--accent-ink));
+    }
+    .xref-text .c {
+      margin-left: -0.1rem;
+      margin-right: 0.35rem;
+      display: inline-flex;
+      min-width: 1.35rem;
+      height: 1.1rem;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: rgb(var(--accent) / 0.16);
+      padding: 0 0.3rem;
+      vertical-align: 0.2em;
+      font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.6em;
+      font-weight: 700;
+      color: rgb(var(--accent-ink));
+    }
+    @media (max-width: 1023px) {
+      .xref-panel {
+        transform: translateY(105%);
+        transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .xref-panel[data-open='true'] {
+        transform: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .xref-panel { transition: none; }
+      .xref-text .v.flash { animation: none; }
+    }
+  </style>
+
+  <script>
+    import { asset } from '../../lib/url';
+
+    type Book = { id: string; name: string; chapters: number[] };
+    type Ref = [number, number, number, number, number]; // book index, chapter, verse, last verse, votes
+    type Chapter = { v: string[]; r: Record<string, Ref[]> };
+    type Index = { books: Book[]; refs: number[]; arcs: number[]; top: number[][]; total: number };
+
+    const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+    const NT_FROM = 'MAT';
+    const nf = new Intl.NumberFormat('nl-NL');
+
+    const chapterCache = new Map<string, Promise<Chapter>>();
+    const loadChapter = (b: Book, c: number) => {
+      const key = `${b.id}.${c}`;
+      if (!chapterCache.has(key)) chapterCache.set(key, fetch(asset(`data/xref/${key}.json`)).then((r) => r.json()));
+      return chapterCache.get(key)!;
+    };
+
+  async function main() {
+    const index: Index = await fetch(asset('data/xref/index.json')).then((r) => r.json());
+    const books = index.books;
+    const ntIndex = books.findIndex((b) => b.id === NT_FROM);
+
+    // Global chapter numbers: chapter c of book b is chapterStart[b] + c - 1.
+    const chapterStart: number[] = [];
+    const chapterBook: number[] = [];
+    books.forEach((b, i) => {
+      chapterStart.push(chapterBook.length);
+      b.chapters.forEach(() => chapterBook.push(i));
+    });
+    const N = chapterBook.length;
+    const globalOf = (b: number, c: number) => chapterStart[b] + c - 1;
+    const label = (b: number, c: number, v?: number, e?: number) =>
+      `${books[b].name} ${c}` + (v ? `:${v}` + (e && e > v ? `-${e}` : '') : '');
+
+    // Links per chapter, for the highlight.
+    const links: [number, number][][] = Array.from({ length: N }, () => []);
+    let maxPair = 1;
+    for (let i = 0; i < index.arcs.length; i += 3) {
+      const [a, z, n] = [index.arcs[i], index.arcs[i + 1], index.arcs[i + 2]];
+      links[a].push([z, n]);
+      links[z].push([a, n]);
+      if (n > maxPair) maxPair = n;
+    }
+    const maxRefs = Math.max(...index.refs);
+
+    // ——— The diagram ———
+    const chart = $('[data-xref-chart]');
+    const base = $<HTMLCanvasElement>('[data-xref-base]');
+    const over = $<HTMLCanvasElement>('[data-xref-over]');
+    const tip = $('[data-xref-tip]');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const NEAR = [233, 207, 142];
+    const MID = [214, 176, 98];
+    const FAR = [196, 80, 90];
+    const mix = (t: number) => {
+      const [a, b, u] = t < 0.5 ? [NEAR, MID, t * 2] : [MID, FAR, (t - 0.5) * 2];
+      return a.map((x, i) => Math.round(x + (b[i] - x) * u));
+    };
+
+    let W = 0, H = 0, dpr = 1, pad = 0, baseY = 0, arcH = 0, barH = 0;
+    const xOf = (g: number) => pad + ((g + 0.5) / N) * (W - 2 * pad);
+    const gOf = (x: number) => Math.max(0, Math.min(N - 1, Math.floor(((x - pad) / (W - 2 * pad)) * N)));
+
+    // Short arcs rise relatively higher than long ones, so the links near a chapter stay visible.
+    const rise = (r: number) => Math.max(0.5, arcH * (r / ((W - 2 * pad) / 2)) ** 0.7);
+
+    function arc(ctx: CanvasRenderingContext2D, a: number, z: number) {
+      const x1 = xOf(a), x2 = xOf(z);
+      const r = (x2 - x1) / 2;
+      ctx.moveTo(x2, baseY);
+      ctx.ellipse(x1 + r, baseY, r, rise(r), 0, 0, Math.PI, true);
+    }
+
+    let picture: HTMLCanvasElement | null = null;
+    function render() {
+      W = chart.clientWidth;
+      H = Math.round(Math.min(560, Math.max(260, W * 0.5)));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      pad = 4;
+      barH = Math.round(H * 0.16);
+      baseY = H - barH - 22;
+      arcH = baseY - 8;
+      for (const c of [base, over]) {
+        c.width = Math.round(W * dpr);
+        c.height = Math.round(H * dpr);
+        c.style.height = `${H}px`;
+      }
+      const off = document.createElement('canvas');
+      off.width = base.width;
+      off.height = base.height;
+      const ctx = off.getContext('2d')!;
+      ctx.scale(dpr, dpr);
+      ctx.lineWidth = 0.7;
+
+      // Arcs in buckets of colour (distance) and strength, one path each.
+      const BUCKETS = 10;
+      const paths = new Map<string, Path2D>();
+      for (let i = 0; i < index.arcs.length; i += 3) {
+        const a = index.arcs[i], z = index.arcs[i + 1], n = index.arcs[i + 2];
+        const d = Math.min(BUCKETS - 1, Math.floor(((z - a) / N) * BUCKETS * 1.4));
+        const s = n >= 6 ? 2 : n >= 2 ? 1 : 0;
+        const key = `${d}.${s}`;
+        if (!paths.has(key)) paths.set(key, new Path2D());
+        const p = paths.get(key)!;
+        const x1 = xOf(a), x2 = xOf(z), r = (x2 - x1) / 2;
+        p.moveTo(x2, baseY);
+        p.ellipse(x1 + r, baseY, r, rise(r), 0, 0, Math.PI, true);
+      }
+      for (const [key, p] of paths) {
+        const [d, s] = key.split('.').map(Number);
+        const [r, g, b] = mix(d / (BUCKETS - 1));
+        ctx.strokeStyle = `rgba(${r},${g},${b},${[0.05, 0.12, 0.28][s]})`;
+        ctx.stroke(p);
+      }
+
+      // Baseline, books and the number of references per chapter.
+      ctx.fillStyle = 'rgba(251,246,234,0.25)';
+      ctx.fillRect(pad, baseY, W - 2 * pad, 1);
+      const bw = Math.max((W - 2 * pad) / N, 0.6);
+      for (let g = 0; g < N; g++) {
+        const h = Math.max(1, (index.refs[g] / maxRefs) ** 0.6 * barH);
+        ctx.fillStyle = chapterBook[g] % 2 ? 'rgba(214,176,98,0.85)' : 'rgba(214,176,98,0.45)';
+        ctx.fillRect(xOf(g) - bw / 2, baseY + 3, bw, h);
+      }
+      ctx.font = '600 10px "Source Sans 3", system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(251,246,234,0.55)';
+      ctx.textBaseline = 'bottom';
+      const ntX = xOf(chapterStart[ntIndex]) - bw / 2;
+      ctx.fillRect(ntX, baseY + 3, 1, barH + 16);
+      ctx.textAlign = 'left';
+      ctx.fillText('OUDE TESTAMENT', pad, H - 1);
+      ctx.fillText('NIEUWE TESTAMENT', ntX + 4, H - 1);
+      picture = off;
+      drawBase(1);
+      drawOver();
+    }
+
+    function drawBase(t: number) {
+      if (!picture) return;
+      const ctx = base.getContext('2d')!;
+      ctx.clearRect(0, 0, base.width, base.height);
+      const w = base.width * t;
+      ctx.drawImage(picture, 0, 0, w, base.height, 0, 0, w, base.height);
+    }
+
+    // What is lit: the hovered chapter, else the open verse, else the open chapter.
+    let hover = -1;
+    let current = { b: 0, c: 1, v: 0 };
+    let currentRefs: Ref[] = [];
+
+    function drawOver() {
+      const ctx = over.getContext('2d')!;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, over.width, over.height);
+      ctx.scale(dpr, dpr);
+      const from = hover >= 0 ? hover : globalOf(current.b, current.c);
+      const lines: [number, number][] =
+        hover < 0 && current.v && currentRefs.length
+          ? currentRefs.map((r) => [globalOf(r[0], r[1]), r[4]] as [number, number])
+          : links[from];
+      base.style.opacity = lines.length ? '0.45' : '1';
+      const strongest = Math.max(1, ...lines.map((l) => l[1]));
+      ctx.lineCap = 'round';
+      for (const [to, n] of lines) {
+        if (to === from) continue;
+        const a = Math.min(from, to), z = Math.max(from, to);
+        const [r, g, b] = mix(Math.min(1, ((z - a) / N) * 1.4));
+        ctx.strokeStyle = `rgba(${r},${g},${b},${0.35 + 0.65 * (n / strongest) ** 0.5})`;
+        ctx.lineWidth = 0.8 + 1.6 * (n / strongest) ** 0.5;
+        ctx.beginPath();
+        arc(ctx, a, z);
+        ctx.stroke();
+      }
+      // The chapter itself.
+      ctx.fillStyle = '#FBF6EA';
+      ctx.beginPath();
+      ctx.arc(xOf(from), baseY, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function showTip(g: number, x: number) {
+      const b = chapterBook[g], c = g - chapterStart[b] + 1;
+      $('[data-tip-title]').textContent = label(b, c);
+      $('[data-tip-body]').textContent = `${nf.format(index.refs[g])} verwijzingen · ${nf.format(links[g].length)} hoofdstukken · klik om te lezen`;
+      tip.classList.remove('hidden');
+      const half = tip.offsetWidth / 2;
+      tip.style.left = `${Math.max(half, Math.min(W - half, x))}px`;
+      tip.style.top = `${Math.max(0, baseY - 70)}px`;
+    }
+
+    chart.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const x = e.clientX - chart.getBoundingClientRect().left;
+      const g = gOf(x);
+      if (g !== hover) {
+        hover = g;
+        drawOver();
+      }
+      showTip(g, x);
+    });
+    chart.addEventListener('pointerleave', () => {
+      hover = -1;
+      tip.classList.add('hidden');
+      drawOver();
+    });
+    chart.addEventListener('click', (e) => {
+      const g = gOf(e.clientX - chart.getBoundingClientRect().left);
+      const b = chapterBook[g];
+      go(b, g - chapterStart[b] + 1, 0, true);
+      hover = -1;
+      tip.classList.add('hidden');
+      $('#lezen').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    });
+
+    let lastWidth = 0;
+    new ResizeObserver(() => {
+      if (chart.clientWidth !== lastWidth) {
+        lastWidth = chart.clientWidth;
+        render();
+      }
+    }).observe(chart);
+    await document.fonts?.ready;
+    render();
+    lastWidth = chart.clientWidth;
+    if (!reduce) {
+      const t0 = performance.now();
+      const step = (t: number) => {
+        const u = Math.min(1, (t - t0) / 1400);
+        drawBase(1 - (1 - u) ** 3);
+        if (u < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    // ——— The reader ———
+    const bookSel = $<HTMLSelectElement>('[data-xref-book]');
+    const chapSel = $<HTMLSelectElement>('[data-xref-chapter]');
+    const text = $('[data-xref-text]');
+    const panel = $('[data-xref-panel]');
+    const list = $('[data-panel-list]');
+    const more = $<HTMLButtonElement>('[data-panel-more]');
+    const wide = matchMedia('(min-width: 1024px)');
+    let chapter: Chapter | null = null;
+    let filter: 'all' | 'OT' | 'NT' = 'all';
+    let showAll = false;
+    let token = 0;
+
+    function fillChapters(b: number) {
+      chapSel.innerHTML = books[b].chapters.map((_, i) => `<option value="${i + 1}">Hoofdstuk ${i + 1}</option>`).join('');
+    }
+
+    async function go(b: number, c: number, v: number, push: boolean, scroll = push || v > 0) {
+      const t = ++token;
+      const sameChapter = chapter && current.b === b && current.c === c;
+      current = { b, c, v };
+      if (bookSel.value !== String(b)) {
+        bookSel.value = String(b);
+        fillChapters(b);
+      }
+      chapSel.value = String(c);
+      const hash = `#${books[b].id}.${c}${v ? `.${v}` : ''}`;
+      if (location.hash !== hash) history[push ? 'pushState' : 'replaceState'](null, '', hash);
+      if (!sameChapter) {
+        $('[data-xref-title]').textContent = label(b, c);
+        text.classList.add('opacity-50');
+        const ch = await loadChapter(books[b], c);
+        if (t !== token) return;
+        chapter = ch;
+        text.classList.remove('opacity-50');
+        renderChapter();
+      }
+      select(v, scroll);
+    }
+
+    function renderChapter() {
+      if (!chapter) return;
+      const withRefs = Object.keys(chapter.r).length;
+      const total = Object.values(chapter.r).reduce((n, l) => n + l.length, 0);
+      $('[data-xref-sub]').textContent = `${chapter.v.length} verzen · ${withRefs} met verwijzingen · ${nf.format(total)} verwijzingen`;
+      text.replaceChildren(
+        ...chapter.v.map((t, i) => {
+          const v = i + 1;
+          const n = chapter!.r[v]?.length ?? 0;
+          const span = document.createElement('span');
+          span.className = 'v';
+          span.dataset.v = String(v);
+          span.id = `v${v}`;
+          const num = document.createElement('sup');
+          num.className = 'n';
+          num.textContent = String(v);
+          span.append(num);
+          if (n) {
+            span.setAttribute('role', 'button');
+            span.tabIndex = 0;
+            span.setAttribute('aria-pressed', 'false');
+            span.setAttribute('aria-label', `Vers ${v}, ${n} verwijzingen`);
+            const badge = document.createElement('span');
+            badge.className = 'c';
+            badge.setAttribute('aria-hidden', 'true');
+            badge.textContent = String(n);
+            span.append(badge);
+          }
+          span.append(document.createTextNode(t + ' '));
+          return span;
+        }),
+      );
+    }
+
+    function select(v: number, scroll: boolean) {
+      current.v = v;
+      text.querySelectorAll('.v[aria-pressed="true"]').forEach((el) => el.setAttribute('aria-pressed', 'false'));
+      currentRefs = (v && chapter?.r[v]) || [];
+      const el = v ? text.querySelector<HTMLElement>(`#v${v}`) : null;
+      if (el) {
+        if (currentRefs.length) el.setAttribute('aria-pressed', 'true');
+        if (scroll) {
+          el.classList.remove('flash');
+          void el.offsetWidth;
+          el.classList.add('flash');
+          el.scrollIntoView({ block: wide.matches ? 'center' : 'start', behavior: reduce ? 'auto' : 'smooth' });
+        }
+      }
+      drawOver();
+      renderPanel();
+    }
+
+    function renderPanel() {
+      const has = current.v && currentRefs.length;
+      $('[data-panel-empty]').classList.toggle('hidden', !!has);
+      $('[data-panel-body]').classList.toggle('hidden', !has);
+      panel.dataset.open = String(!!has);
+      if (!has || !chapter) return;
+      $('[data-panel-title]').textContent = label(current.b, current.c, current.v);
+      $('[data-panel-verse]').textContent = chapter.v[current.v - 1];
+      document.querySelectorAll<HTMLButtonElement>('[data-panel-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.panelFilter === filter)));
+      const shown = currentRefs.filter((r) => filter === 'all' || (filter === 'NT') === r[0] >= ntIndex);
+      const limit = showAll ? shown.length : 12;
+      const strongest = Math.max(1, ...currentRefs.map((r) => r[4]));
+      $('[data-panel-count]').textContent =
+        `${shown.length} van ${currentRefs.length} verwijzingen, sterkste eerst`;
+      list.replaceChildren(
+        ...shown.slice(0, limit).map((r) => {
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <button type="button" class="group block w-full rounded-2xl border border-line bg-raised p-4 text-left transition hover:border-accent">
+              <span class="flex items-baseline justify-between gap-3">
+                <span class="font-serif text-lg font-semibold group-hover:text-primary"></span>
+                <span class="text-[0.7rem] text-faint" title="Stemmen op OpenBible.info"></span>
+              </span>
+              <span class="mt-2 block h-1 overflow-hidden rounded-full bg-sunken"><span class="block h-full rounded-full bg-accent"></span></span>
+              <span class="mt-3 block font-serif leading-relaxed text-muted" data-ref-text><span class="inline-block h-3 w-4/5 animate-pulse rounded bg-sunken"></span></span>
+            </button>`;
+          const [title, votes] = li.querySelectorAll<HTMLElement>('.font-serif.text-lg, .text-faint');
+          title.textContent = label(r[0], r[1], r[2], r[3]);
+          votes.textContent = `${nf.format(r[4])} stemmen`;
+          (li.querySelector('.bg-accent') as HTMLElement).style.width = `${Math.max(4, (r[4] / strongest) * 100)}%`;
+          li.querySelector('button')!.addEventListener('click', () => {
+            if (!wide.matches) panel.dataset.open = 'false';
+            go(r[0], r[1], r[2], true);
+          });
+          const target = li.querySelector<HTMLElement>('[data-ref-text]')!;
+          loadChapter(books[r[0]], r[1]).then((ch) => {
+            const verses = ch.v.slice(r[2] - 1, Math.min(r[3], r[2] + 2));
+            target.textContent = verses.join(' ') + (r[3] > r[2] + 2 ? ' …' : '');
+          }).catch(() => (target.textContent = ''));
+          return li;
+        }),
+      );
+      more.classList.toggle('hidden', shown.length <= limit);
+      more.textContent = `Toon alle ${shown.length}`;
+    }
+
+    text.addEventListener('click', (e) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>('.v[role="button"]');
+      if (!el) return;
+      const v = Number(el.dataset.v);
+      showAll = false;
+      if (v === current.v && wide.matches) return;
+      current.v = v;
+      history.replaceState(null, '', `#${books[current.b].id}.${current.c}.${v}`);
+      select(v, false);
+      if (!wide.matches) panel.scrollTop = 0;
+    });
+    text.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).matches('.v[role="button"]')) {
+        e.preventDefault();
+        (e.target as HTMLElement).click();
+      }
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-panel-filter]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        filter = btn.dataset.panelFilter as typeof filter;
+        showAll = false;
+        renderPanel();
+      }),
+    );
+    more.addEventListener('click', () => {
+      showAll = true;
+      renderPanel();
+    });
+    $('[data-panel-close]').addEventListener('click', () => (panel.dataset.open = 'false'));
+
+    bookSel.addEventListener('change', () => go(Number(bookSel.value), 1, 0, true));
+    chapSel.addEventListener('change', () => go(current.b, Number(chapSel.value), 0, true));
+    const step = (d: number) => {
+      const g = globalOf(current.b, current.c) + d;
+      if (g < 0 || g >= N) return;
+      const b = chapterBook[g];
+      go(b, g - chapterStart[b] + 1, 0, true);
+    };
+    $('[data-xref-prev]').addEventListener('click', () => step(-1));
+    $('[data-xref-next]').addEventListener('click', () => step(1));
+
+    // ——— Finding a verse: "Joh 3:16", "1 kor 13", "Psalm 23", or the code "JHN.3.16" ———
+    const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+    const ALIAS: Record<string, string> = { mt: 'MAT', mk: 'MRK', mc: 'MRK', lk: 'LUK', lc: 'LUK', jh: 'JHN', hd: 'ACT', op: 'REV', opb: 'REV', ps: 'PSA', jo: 'JHN', hgl: 'SNG' };
+    const normNames = books.map((b) => norm(b.name));
+
+    function findBook(q: string) {
+      const k = norm(q);
+      if (!k) return -1;
+      const byId = books.findIndex((b) => b.id === q.trim().toUpperCase());
+      if (byId >= 0) return byId;
+      if (ALIAS[k]) return books.findIndex((b) => b.id === ALIAS[k]);
+      const exact = normNames.indexOf(k);
+      if (exact >= 0) return exact;
+      return normNames.findIndex((n) => n.startsWith(k) || n.startsWith(k.replace(/h/g, '')) || n.replace(/h/g, '').startsWith(k.replace(/h/g, '')));
+    }
+
+    function parse(q: string): [number, number, number] | null {
+      const m = q.trim().match(/^([1-3]?\s*[a-zA-Zà-ÿ][a-zA-Zà-ÿ.\s]*?)\s*(\d+)?\s*(?:[:.,\s]\s*(\d+))?\s*$/);
+      if (!m) return null;
+      const b = findBook(m[1]);
+      if (b < 0) return null;
+      const c = Number(m[2] || 1), v = Number(m[3] || 0);
+      if (c > books[b].chapters.length || v > books[b].chapters[c - 1]) return null;
+      return [b, c, v];
+    }
+
+    const error = $('[data-xref-error]');
+    $<HTMLFormElement>('[data-xref-search]').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = $<HTMLInputElement>('#xref-q');
+      const hit = parse(input.value);
+      error.classList.toggle('hidden', !!hit);
+      if (!hit) {
+        error.textContent = `“${input.value}” vinden we niet. Probeer bijvoorbeeld Johannes 1:14, Psalm 23 of 1 Korintiërs 13.`;
+        return;
+      }
+      go(hit[0], hit[1], hit[2], true);
+    });
+
+    function fromHash(push = false) {
+      const [id, c, v] = decodeURIComponent(location.hash.slice(1)).split('.');
+      const b = books.findIndex((x) => x.id === id);
+      if (b >= 0 && Number(c) >= 1 && Number(c) <= books[b].chapters.length) {
+        go(b, Number(c), Number(v) || 0, push);
+        return true;
+      }
+      return false;
+    }
+    window.addEventListener('popstate', () => fromHash());
+    if (!fromHash()) {
+      const john = books.findIndex((b) => b.id === 'JHN');
+      fillChapters(john);
+      go(john, 3, wide.matches ? 16 : 0, false, false);
+    }
+  }
+  main();
+  </script>
+</Layout>
