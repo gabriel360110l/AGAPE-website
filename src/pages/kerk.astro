@@ -10,9 +10,9 @@ import councils from '../data/councils.json';
 const history = church.articles.filter((a: any) => a.section === 'HISTORY');
 ---
 <Layout title="De Kerk" section="kerk" description="De drie families van de Kerk in AGAPE: Oosters-Orthodox, Oriëntaals-Orthodox en Katholiek, met hun geschiedenis, leiders, concilies en Vaders.">
-  <PageHeader kicker="De Kerk" title="Drie families, dezelfde apostolische wortel." lead="AGAPE volgt de traditie waartoe je behoort. Hier lees je wie die families zijn, waar ze vandaan komen en wie ze vandaag leidt." image="/backgrounds/photo_byzantine_mosaics_years_817_824_santa_pr.jpg" />
+  <PageHeader icon="church" kicker="De Kerk" title="Drie families, dezelfde apostolische wortel." lead="AGAPE volgt de traditie waartoe je behoort. Hier lees je wie die families zijn, waar ze vandaan komen en wie ze vandaag leidt." image="/backgrounds/photo_byzantine_mosaics_years_817_824_santa_pr.jpg" />
 
-  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
     <section class="grid gap-4 py-14 md:grid-cols-3">
       <a href="/concilies/" class="card group p-6 hover:border-accent"><p class="kicker">Concilies</p><p class="mt-2 font-serif text-2xl">{councils.length} concilies en synoden</p><p class="mt-1 text-sm text-muted">Verhaal, besluiten, canons en teksten →</p></a>
       <a href="/kerkvaders/" class="card group p-6 hover:border-accent"><p class="kicker">Kerkvaders</p><p class="mt-2 font-serif text-2xl">{church.fathers.length} Vaders van de Kerk</p><p class="mt-1 text-sm text-muted">Leven, leer, werken en een citaat →</p></a>

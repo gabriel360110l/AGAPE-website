@@ -1,23 +1,16 @@
 ---
-interface Props { kicker: string; title: string; lead?: string; image?: string; align?: 'left' | 'center' }
-const { kicker, title, lead, image, align = 'left' } = Astro.props;
+import Icon, { type IconName } from './Icon.astro';
+interface Props { kicker: string; title: string; lead?: string; image?: string; icon?: IconName }
+const { kicker, title, lead, image, icon } = Astro.props;
 ---
-{image ? (
-  <section class="relative isolate overflow-hidden bg-night text-cream">
-    <img src={image} alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-45" loading="eager" />
-    <div class="absolute inset-0 -z-10 bg-gradient-to-b from-night/40 via-night/60 to-night"></div>
-    <div class:list={['reveal mx-auto max-w-6xl px-4 pb-16 pt-20 sm:px-6 sm:pb-20 sm:pt-28', align === 'center' && 'text-center']}>
-      <p class="kicker !text-gold">{kicker}</p>
-      <h1 class="display mt-4 text-4xl leading-[1.05] sm:text-6xl">{title}</h1>
-      {lead && <p class:list={['mt-5 max-w-2xl font-serif text-xl leading-relaxed text-cream/80', align === 'center' && 'mx-auto']}>{lead}</p>}
+<section class="page-head">
+  <div class:list={['reveal mx-auto grid max-w-7xl items-center gap-x-16 px-4 sm:px-6', image ? 'pb-14 pt-12 lg:grid-cols-[minmax(0,1fr)_17rem] lg:pb-16 lg:pt-14' : 'pb-10 pt-12 lg:pt-16']}>
+    <div>
+      <p class="flex items-center gap-3 font-serif text-lg italic text-accent-ink">{icon && <span class="medal"><Icon name={icon} /></span>}{kicker}</p>
+      <h1 class="display mt-5 text-[2.6rem] leading-[1.05] sm:text-6xl">{title}</h1>
+      {lead && <p class="mt-5 max-w-2xl font-serif text-xl leading-relaxed text-muted">{lead}</p>}
       <slot />
     </div>
-  </section>
-) : (
-  <section class:list={['reveal mx-auto max-w-6xl px-4 pb-8 pt-14 sm:px-6 sm:pt-20', align === 'center' && 'text-center']}>
-    <p class="kicker">{kicker}</p>
-    <h1 class="display mt-3 text-4xl leading-[1.05] sm:text-6xl">{title}</h1>
-    {lead && <p class:list={['mt-5 max-w-2xl font-serif text-xl leading-relaxed text-muted', align === 'center' && 'mx-auto']}>{lead}</p>}
-    <slot />
-  </section>
-)}
+    {image && <div class="hero-arch hidden lg:block" aria-hidden="true"><img src={image} alt="" loading="eager" /></div>}
+  </div>
+</section>

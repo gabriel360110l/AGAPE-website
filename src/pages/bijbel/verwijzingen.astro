@@ -23,7 +23,7 @@ const top = (index.top as [number, number, number, number][]).map(([b, c, v, n])
   <!-- The overview: every link between two chapters as an arc, on the dark ground of an icon. -->
   <section class="xref-hero relative isolate overflow-hidden bg-night text-cream">
     <div class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_120%,rgb(214_176_98/0.16),transparent_60%)]"></div>
-    <div class="reveal mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-24">
+    <div class="reveal mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24">
       <p class="kicker !text-gold">Bijbel · Kruisverwijzingen</p>
       <h1 class="display mt-4 max-w-3xl text-4xl leading-[1.05] sm:text-6xl">De Schrift legt de Schrift uit.</h1>
       <p class="mt-5 max-w-2xl font-serif text-xl leading-relaxed text-cream/80">
@@ -37,7 +37,7 @@ const top = (index.top as [number, number, number, number][]).map(([b, c, v, n])
       </dl>
     </div>
 
-    <div class="mx-auto max-w-6xl px-2 pb-10 pt-6 sm:px-6 sm:pb-14">
+    <div class="mx-auto max-w-7xl px-2 pb-10 pt-6 sm:px-6 sm:pb-14">
       <div class="relative" data-xref-chart>
         <canvas data-xref-base class="block w-full transition-opacity duration-300" role="img" aria-label="Boogdiagram van alle kruisverwijzingen tussen de hoofdstukken van de Bijbel"></canvas>
         <canvas data-xref-over class="pointer-events-none absolute inset-0 block h-full w-full"></canvas>
@@ -58,7 +58,7 @@ const top = (index.top as [number, number, number, number][]).map(([b, c, v, n])
   </section>
 
   <!-- The reader: a chapter in the Statenvertaling, every verse with links marked. -->
-  <section id="lezen" class="mx-auto max-w-6xl scroll-mt-20 px-4 pt-14 sm:px-6 sm:pt-20">
+  <section id="lezen" class="mx-auto max-w-7xl scroll-mt-20 px-4 pt-14 sm:px-6 sm:pt-20">
     <div class="flex flex-wrap items-end justify-between gap-6">
       <div>
         <p class="kicker">Verken</p>
@@ -174,6 +174,7 @@ const top = (index.top as [number, number, number, number][]).map(([b, c, v, n])
       font-weight: 600;
       color: rgb(var(--faint));
     }
+    .xref-text .v[aria-pressed='true'] :is(.n, .c) { color: rgb(var(--ink)) !important; }
     .xref-text .v[role='button'] .n {
       color: rgb(var(--accent-ink));
     }

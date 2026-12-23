@@ -1,0 +1,82 @@
+---
+/**
+ * The prayer clock: the hours of the visitor's Church on one ring of 24 hours, noon at the top and midnight at the
+ * bottom. The sun stands at the time of now; the hour that is being prayed lights up, here and in the list beside it.
+ */
+import Icon from './Icon.astro';
+import Cross from './Cross.astro';
+import { PRAYER_BOOKS } from '../lib/prayerbooks';
+
+const min = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const angle = (m: number) => ((m / 1440) * 360 + 180) % 360;
+const at = (m: number, r: number): [number, number] => { const a = ((angle(m) - 90) * Math.PI) / 180; return [250 + r * Math.cos(a), 250 + r * Math.sin(a)].map((n) => Math.round(n * 10) / 10) as [number, number]; };
+const ring = (from: number, to: number, r1: number, r2: number) => {
+  const p = [at(from, r2), at(to, r2), at(to, r1), at(from, r1)].map((x) => x.join(' '));
+  return `M${p[0]}A${r2} ${r2} 0 0 1 ${p[1]}L${p[2]}A${r1} ${r1} 0 0 0 ${p[3]}z`;
+};
+// Night to day: from deep red-black at midnight to gold at noon.
+const night = [44, 22, 32], day = [226, 186, 104];
+const shade = (h: number) => { const k = (1 - Math.cos(((h + 0.5) / 24) * 2 * Math.PI)) / 2; return `rgb(${night.map((n, i) => Math.round(n + (day[i] - n) * k ** 1.4)).join(' ')})`; };
+const books = PRAYER_BOOKS.map((b) => ({ ...b, hours: [...b.data.hours].filter((h: any) => h.time).sort((x: any, y: any) => min(x.time) - min(y.time)) }));
+---
+<div data-clock>
+  {books.map((b) => (
+    <div data-church-only={b.tradition} hidden class="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+      <div class="clock">
+        <svg viewBox="0 0 500 500" class="h-full w-full" aria-hidden="true">
+          {Array.from({ length: 24 }, (_, h) => <path d={ring(h * 60 + 3, h * 60 + 57, 214, 226)} fill={shade(h)} />)}
+          <circle cx="250" cy="250" r="236" class="clock-line" /><circle cx="250" cy="250" r="241" class="clock-line" />
+          <circle cx="250" cy="250" r="204" class="clock-line" /><circle cx="250" cy="250" r="140" class="clock-line" opacity=".5" />
+          {Array.from({ length: 48 }, (_, i) => { const [x1, y1] = at(i * 30, 204), [x2, y2] = at(i * 30, i % 2 ? 199 : 194); return <line x1={x1} y1={y1} x2={x2} y2={y2} class="clock-line" />; })}
+          {[0, 6, 12, 18].map((h) => { const [x, y] = at(h * 60, 181); return <text x={x} y={y + 5} text-anchor="middle" class="clock-num">{h}</text>; })}
+          {b.hours.map((h: any) => { const [x, y] = at(min(h.time), 159); return <circle cx={x} cy={y} r="5.5" class="clock-dot" data-dot={h.id} />; })}
+          <g data-sun style={`transform:rotate(${angle(720)}deg);transform-origin:250px 250px`}>
+            <line x1="250" y1="112" x2="250" y2="205" class="clock-hand" />
+            <circle cx="250" cy="30" r="17" fill="#1C1012" /><circle cx="250" cy="30" r="10" class="clock-sun" />
+            {Array.from({ length: 8 }, (_, i) => <line x1="250" y1="13.500" x2="250" y2="17.500" stroke="#F3D58A" stroke-width="2" stroke-linecap="round" transform={`rotate(${i * 45} 250 30)`} />)}
+          </g>
+        </svg>
+        <div class="clock-center">
+          <Cross kind={b.info.cross} class="h-9 w-7 text-gold" />
+          <p class="mt-3 font-serif text-xl leading-tight sm:text-3xl" data-now-name>{b.data.book}</p>
+          <p class="mt-1 text-sm text-cream/70" data-now-time></p>
+          <a href={`/gebed/${b.slug}/${b.hours[0].id}/`} class="btn-gold mt-4 !min-h-10 !px-4" data-now-link>Bid dit uur</a>
+        </div>
+      </div>
+      <div>
+        <p class="font-serif text-xl italic text-gold">Het {b.data.book}</p>
+        <ol class="mt-3 divide-y divide-gold/15 border-y border-gold/15">
+          {b.hours.map((h: any) => (
+            <li>
+              <a href={`/gebed/${b.slug}/${h.id}/`} class="clock-row group" data-hour={h.id} data-min={min(h.time)}>
+                <span class="w-14 font-caps text-gold">{h.time}</span>
+                <span class="min-w-0 flex-1"><span class="font-serif text-xl" data-name>{h.name}</span><span class="block text-sm text-cream/60 sm:ml-3 sm:inline">{h.subtitle}</span></span>
+                <Icon name="arrow" class="h-4 w-4 text-gold opacity-0 transition group-hover:opacity-100" />
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  ))}
+</div>
+
+<script>
+  // Runs again every minute, so a page that stays open keeps the time.
+  import { currentHour } from '../lib/hours';
+  const tick = () => {
+    const d = new Date(), now = d.getHours() * 60 + d.getMinutes();
+    document.querySelectorAll<HTMLElement>('[data-clock] > [data-church-only]').forEach((box) => {
+      const rows = Array.from(box.querySelectorAll<HTMLAnchorElement>('[data-hour]'));
+      const cur = currentHour(box, now);
+      rows.forEach((r) => (r === cur ? r.setAttribute('aria-current', 'time') : r.removeAttribute('aria-current')));
+      box.querySelectorAll<SVGElement>('[data-dot]').forEach((c) => c.toggleAttribute('data-on', c.dataset.dot === cur.dataset.hour));
+      box.querySelector<SVGElement>('[data-sun]')!.style.transform = `rotate(${(now / 1440) * 360 + 180}deg)`;
+      box.querySelector('[data-now-name]')!.textContent = cur.querySelector('[data-name]')!.textContent;
+      box.querySelector('[data-now-time]')!.textContent = `Het is nu ${d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}`;
+      box.querySelector<HTMLAnchorElement>('[data-now-link]')!.href = cur.href;
+    });
+  };
+  tick();
+  setInterval(tick, 60_000);
+</script>

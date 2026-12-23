@@ -52,7 +52,7 @@ const lines = (v: any): string[] => (Array.isArray(v) ? v : v ? [v] : []);
         </section>
       );
     })}
-    <p class="mt-14 text-center font-caps text-xl tracking-[0.3em] text-accent">Amen</p>
+    <p class="mt-14 text-center font-caps text-xl tracking-[0.3em] text-accent-ink">Amen</p>
     <nav class="mt-14 grid gap-4 sm:grid-cols-2">
       {prev ? <a href={`/gebed/${b.slug}/${prev.id}/`} class="card p-5 hover:border-accent"><span class="kicker">← Vorige</span><span class="mt-1 block font-serif text-xl">{prev.name}</span></a> : <span></span>}
       {next && <a href={`/gebed/${b.slug}/${next.id}/`} class="card p-5 text-right hover:border-accent"><span class="kicker">Volgende →</span><span class="mt-1 block font-serif text-xl">{next.name}</span></a>}

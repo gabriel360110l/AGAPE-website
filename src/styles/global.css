@@ -16,12 +16,9 @@
   --accent: 158 123 47;
   --accent-ink: 123 96 37;
   --line: 220 201 162;
-  --hero-ink: 42 22 18;
   --hero-cross: 110 26 38;
   --hero-gold: 158 123 47;
   --hero-ray: 0.22;
-  --hero-photo: 0.07;
-  --hero-chip-ink: 251 246 234;
   --hero-a: 255 250 239; --hero-b: 245 237 220; --hero-c: 237 226 202;
   color-scheme: light;
 }
@@ -40,12 +37,9 @@
     --accent: 203 164 85;
     --accent-ink: 203 164 85;
     --line: 58 39 37;
-    --hero-ink: 243 231 207;
     --hero-cross: 214 176 98;
     --hero-gold: 214 176 98;
     --hero-ray: 0.28;
-    --hero-photo: 0.42;
-    --hero-chip-ink: 17 10 11;
     --hero-a: 42 26 28; --hero-b: 17 10 11; --hero-c: 11 6 7;
     color-scheme: dark;
   }
@@ -64,18 +58,16 @@
   --accent: 203 164 85;
   --accent-ink: 203 164 85;
   --line: 58 39 37;
-  --hero-ink: 243 231 207;
   --hero-cross: 214 176 98;
   --hero-gold: 214 176 98;
   --hero-ray: 0.28;
-  --hero-photo: 0.42;
-  --hero-chip-ink: 17 10 11;
   --hero-a: 42 26 28; --hero-b: 17 10 11; --hero-c: 11 6 7;
   color-scheme: dark;
 }
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 4.5rem;
 }
@@ -97,10 +89,26 @@ p, li { text-wrap: pretty; }
   border-radius: 6px;
 }
 
-/* A thin gold line under the header, like the gilding of a manuscript page. */
-.site-header {
-  box-shadow: 0 1px 0 rgb(var(--accent) / 0.18);
-}
+/* A double gold line under the header, like the ruling of a manuscript page. */
+.site-header { border-bottom: 1px solid rgb(var(--accent) / .55); }
+.site-header::after { content: ''; position: absolute; inset: auto 0 -4px; height: 1px; background: rgb(var(--accent) / .28); }
+
+/* The visitor's settings (lib/settings.ts). Every size on the site is in rem, so the root size scales it all. */
+:root[data-text='s'] { font-size: 93.75%; }
+:root[data-text='l'] { font-size: 112.5%; }
+:root[data-text='xl'] { font-size: 125%; }
+:root[data-font='sans'] :is(.bible-text, .prose-agape, [data-sample]) { font-family: 'Source Sans 3', sans-serif; }
+/* The largest letters leave less room in the header. */
+@media (max-width: 1439px) { :root[data-text='xl'] .church-pill { display: none; } }
+@media (max-width: 420px) { :root[data-text='xl'] .wordmark { display: none; } }
+[data-sample] { font-family: 'EB Garamond', Georgia, serif; font-size: 1.2rem; }
+:root[data-motion='off'] { scroll-behavior: auto; }
+:root[data-motion='off'] :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
+:root[data-motion='off'] .hero-motes { display: none; }
+
+/* Search fields inside a frame of their own: the frame shows the focus. */
+:is(#site-q, #hq):focus-visible { outline: none; }
+#site-q::-webkit-search-cancel-button { display: none; }
 
 ::selection {
   background: rgb(var(--accent) / 0.3);
@@ -125,6 +133,59 @@ p, li { text-wrap: pretty; }
   .btn-ghost {
     @apply btn border border-line bg-raised text-ink hover:border-accent;
   }
+  .btn-dark {
+    @apply btn border border-gold/35 text-cream hover:border-gold hover:text-gold;
+  }
+  .btn-gold {
+    @apply btn bg-gold text-night hover:bg-[#e2c07a];
+  }
+  .icon-btn {
+    @apply flex h-10 w-10 flex-none items-center justify-center rounded-full border border-line bg-raised text-ink transition hover:border-accent hover:text-primary;
+  }
+  .search-pill {
+    @apply flex h-10 min-w-10 items-center justify-center gap-2 rounded-full border border-line bg-raised text-sm font-semibold text-ink transition hover:border-accent xl:px-4;
+  }
+  .search-pill kbd {
+    @apply rounded border border-line px-1.5 font-sans text-xs text-faint;
+  }
+  /* The arch of a church door: the shape that returns in the logo, the pictures and the icons. */
+  .arch {
+    border-radius: 999px 999px .3rem .3rem;
+  }
+  .medal {
+    @apply flex h-12 w-10 flex-none items-center justify-center border border-accent/45 bg-sunken/60 pt-1 text-accent-ink transition;
+    border-radius: 999px 999px .3rem .3rem;
+  }
+  .hit {
+    @apply flex items-center gap-3.5 rounded-xl p-2.5 transition hover:bg-sunken/70 focus-visible:bg-sunken/70;
+  }
+  .hit:hover .medal, .group:hover .medal {
+    @apply border-primary bg-primary text-on-primary;
+  }
+  .nav-top {
+    @apply flex h-10 cursor-pointer list-none whitespace-nowrap items-center gap-1 rounded-full px-3 text-[0.95rem] text-muted transition hover:text-ink;
+  }
+  .nav-top.is-current { @apply font-semibold text-primary; }
+  .nav-group[open] .nav-top { @apply bg-sunken text-ink; }
+  .nav-panel {
+    @apply absolute left-0 top-[calc(100%+0.9rem)] grid w-[23rem] gap-0.5 rounded-card border border-accent/40 bg-raised p-2.5 shadow-soft;
+    animation: rise .2s ease both;
+  }
+  .nav-group:nth-last-child(-n+2) .nav-panel { @apply left-auto right-0; }
+  .option {
+    @apply flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface font-semibold transition hover:border-accent;
+  }
+  .option:has(:checked) { @apply border-primary bg-primary text-on-primary; }
+  .option:has(:checked) svg { color: inherit; }
+  .option:has(:focus-visible) { outline: 2px solid rgb(var(--accent)); outline-offset: 3px; }
+  .switch {
+    @apply relative h-7 w-12 flex-none cursor-pointer appearance-none rounded-full border border-line bg-sunken transition checked:border-primary checked:bg-primary;
+  }
+  .switch::before {
+    content: '';
+    @apply absolute left-[3px] top-[3px] h-5 w-5 rounded-full bg-muted transition;
+  }
+  .switch:checked::before { @apply translate-x-5 bg-on-primary; }
   .chip {
     @apply inline-flex items-center rounded-full border border-line bg-raised px-3 py-1 text-xs font-semibold text-muted transition;
   }
@@ -205,95 +266,118 @@ p, li { text-wrap: pretty; }
   display: none !important;
 }
 
-/* ------------------------------------------------------------------------------------------------
-   Start screen (hero). The feel of the app's opening: golden rays break out behind the cross of the Church,
-   A G A P E is spelled letter by letter and "GOD IS LIEFDE" follows. Only transform and opacity are animated.
-   Light: parchment and bordeaux. Dark: night and Byzantine gold. With prefers-reduced-motion it shows still.
-   ------------------------------------------------------------------------------------------------ */
+/* Start screen: the name beside the door of a church. Only transform and opacity are animated. */
 .hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: calc(100svh - 4rem);
-  display: grid;
-  place-items: center;
-  color: rgb(var(--hero-ink));
-  background: radial-gradient(ellipse 70% 55% at 50% 38%, rgb(var(--hero-a)) 0%, rgb(var(--hero-b)) 62%, rgb(var(--hero-c)) 100%);
+  position: relative; isolation: isolate; overflow: hidden;
+  background: radial-gradient(ellipse 60% 80% at 74% 45%, rgb(var(--hero-a)) 0%, rgb(var(--hero-b)) 70%);
 }
-.hero-photo {
-  position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover;
-  opacity: var(--hero-photo);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
-}
-.hero-rays {
-  position: absolute; z-index: -2; left: 50%; top: 40%;
-  width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax;
-  background: repeating-conic-gradient(from 0deg, rgb(var(--hero-gold) / var(--hero-ray)) 0deg 3deg, transparent 3deg 12deg);
-  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.55) 14%, transparent 34%);
-  mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.55) 14%, transparent 34%);
-  animation: rays-in 1.8s cubic-bezier(.2,.7,.2,1) both, rays-turn 240s linear 1.8s infinite;
-  will-change: transform;
-}
-.hero-halo {
-  position: absolute; z-index: -1; left: 50%; top: 40%; width: min(70vw, 34rem); aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgb(var(--hero-gold) / .38) 0%, rgb(var(--hero-gold) / .12) 38%, transparent 68%);
-  animation: halo-in 1.6s ease-out .2s both, halo-breathe 7s ease-in-out 2s infinite;
-}
-.hero-motes span {
-  position: absolute; z-index: -1; bottom: -1rem; width: 4px; height: 4px; border-radius: 9999px;
-  background: rgb(var(--hero-gold) / .8);
-  opacity: 0; animation: mote 14s linear infinite;
-}
-.hero-cross {
-  position: relative; display: grid; place-items: center; height: clamp(5.5rem, 16vh, 8.5rem);
-  color: rgb(var(--hero-cross));
-  animation: cross-in 1.3s cubic-bezier(.2,.7,.2,1) .35s both;
-}
-.hero-cross > span { grid-area: 1 / 1; opacity: 0; transform: scale(.9); transition: opacity .5s ease, transform .5s ease; }
-.hero-cross > span[data-on] { opacity: 1; transform: none; }
-.hero-cross svg { height: clamp(5.5rem, 16vh, 8.5rem); width: auto; filter: drop-shadow(0 6px 22px rgb(var(--hero-gold) / .45)); }
 .hero-title {
-  font-family: Cinzel, 'EB Garamond', serif; font-weight: 600; line-height: 1;
-  font-size: clamp(2.9rem, 13vw, 7rem); letter-spacing: .32em; padding-left: .32em; margin-top: 1.4rem;
+  font-family: Cinzel, 'EB Garamond', serif; font-weight: 600; line-height: 1; margin-top: 1.1rem;
+  font-size: clamp(3.1rem, 15vw, 7.6rem); letter-spacing: .1em; margin-right: -.1em; white-space: nowrap;
 }
-.hero-title span { display: inline-block; animation: letter-in .9s cubic-bezier(.2,.7,.2,1) calc(1.15s + var(--i) * .16s) both; }
-.hero-god {
-  margin-top: 1rem; font-family: Cinzel, serif; font-size: .82rem; font-weight: 600; letter-spacing: .38em; padding-left: .38em;
-  color: rgb(var(--accent-ink)); animation: fade-up .9s ease 2.2s both;
-}
-.hero-claim { animation: fade-up .9s ease 2.5s both; }
-.hero-actions { animation: fade-up .9s ease 2.8s both; }
-.hero-scroll { animation: fade-up .9s ease 3.2s both; }
-.hero-scroll svg { animation: nudge 2.4s ease-in-out 4s infinite; }
+@media (min-width: 1024px) { .hero-title { font-size: clamp(5rem, 8.6vw, 7.6rem); margin-left: -.04em; } }
+.hero-title span { display: inline-block; animation: letter-in .9s cubic-bezier(.2,.7,.2,1) calc(.3s + var(--i) * .13s) both; }
+.hero-god { font-family: 'EB Garamond', serif; font-style: italic; font-size: 1.35rem; color: rgb(var(--accent-ink)); animation: fade-up .9s ease .1s both; }
+.hero-claim { animation: fade-up .9s ease 1s both; }
+.hero-actions { animation: fade-up .9s ease 1.25s both; }
 .hero-chip {
-  border: 1px solid rgb(var(--hero-gold) / .45); border-radius: 9999px; padding: .3rem .85rem;
-  font-size: .78rem; font-weight: 600; color: rgb(var(--hero-ink) / .8); transition: all .25s ease;
+  min-height: 2.5rem; border: 1px solid rgb(var(--accent) / .5); border-radius: 9999px; padding: 0 1rem;
+  font-size: .9rem; font-weight: 600; color: rgb(var(--ink) / .85); transition: all .25s ease;
 }
-.hero-chip:hover { border-color: rgb(var(--hero-gold)); }
-.hero-chip[aria-pressed='true'] { background: rgb(var(--hero-gold)); border-color: rgb(var(--hero-gold)); color: rgb(var(--hero-chip-ink)); }
+.hero-chip:hover { border-color: rgb(var(--primary)); }
+.hero-chip[aria-pressed='true'] { background: rgb(var(--primary)); border-color: rgb(var(--primary)); color: rgb(var(--on-primary)); }
 
-@keyframes rays-in { from { opacity: 0; transform: scale(.55) rotate(-12deg); } }
+/* The rays reach far beyond the door: they must not catch the clicks meant for the text. */
+.hero-door { pointer-events: none; position: relative; order: -1; width: min(13rem, 56vw); margin: 0 auto; animation: door-in 1.4s cubic-bezier(.2,.7,.2,1) both; }
+.hero-cross { position: relative; display: grid; place-items: center; height: 3.4rem; margin-bottom: .5rem; color: rgb(var(--hero-cross)); }
+.hero-cross svg { height: 3.4rem; width: auto; }
+.hero-arch { position: relative; aspect-ratio: 3 / 4; border-radius: 999px 999px .4rem .4rem; border: 2px solid rgb(var(--hero-gold)); padding: .45rem; }
+.hero-arch::after { content: ''; position: absolute; inset: .45rem; border-radius: inherit; border: 1px solid rgb(var(--hero-gold) / .8); box-shadow: inset 0 0 3rem rgb(17 10 11 / .55); pointer-events: none; }
+.hero-arch img { width: 100%; height: 100%; object-fit: cover; border-radius: 999px 999px .25rem .25rem; }
+.hero-rays {
+  position: absolute; z-index: -1; left: 50%; top: 45%; width: 110rem; height: 110rem; margin: -55rem 0 0 -55rem;
+  background: repeating-conic-gradient(from 0deg, rgb(var(--hero-gold) / var(--hero-ray)) 0deg 2deg, transparent 2deg 9deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.7) 18%, transparent 46%);
+  mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.7) 18%, transparent 46%);
+  animation: rays-turn 300s linear infinite;
+}
+.hero-motes { position: absolute; inset: .45rem; overflow: hidden; border-radius: 999px 999px .25rem .25rem; }
+.hero-motes span { position: absolute; bottom: -1rem; width: 3px; height: 3px; border-radius: 9999px; background: #F3D58A; opacity: 0; animation: mote 14s linear infinite; }
+@media (min-width: 1024px) {
+  .hero-door { order: 0; width: min(26rem, 52vh); }
+  .hero-cross, .hero-cross svg { height: 4.4rem; }
+  .hero-arch { padding: .7rem; } .hero-arch::after, .hero-motes { inset: .7rem; }
+}
+@keyframes door-in { from { opacity: 0; transform: translateY(24px); } }
 @keyframes rays-turn { to { transform: rotate(360deg); } }
-@keyframes halo-in { from { opacity: 0; transform: translate(-50%, -50%) scale(.5); } }
-@keyframes halo-breathe { 50% { opacity: .72; transform: translate(-50%, -50%) scale(1.06); } }
-@keyframes cross-in { from { opacity: 0; transform: translateY(14px) scale(.86); } }
-@keyframes letter-in { from { opacity: 0; transform: translateY(.35em) scale(.9); } }
+@keyframes letter-in { from { opacity: 0; transform: translateY(.3em); } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } }
-@keyframes nudge { 50% { transform: translateY(5px); } }
-@keyframes mote { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: .9; } 100% { opacity: 0; transform: translateY(-80vh) translateX(var(--dx, 0)); } }
+@keyframes mote { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: .9; } 100% { opacity: 0; transform: translateY(-26rem) translateX(var(--dx, 0)); } }
 
 /* Seen already in this visit: no replay of the opening. */
-.hero-seen .hero-rays, .hero-seen .hero-halo, .hero-seen .hero-cross, .hero-seen .hero-title span,
-.hero-seen .hero-god, .hero-seen .hero-claim, .hero-seen .hero-actions, .hero-seen .hero-scroll { animation-duration: .01s; animation-delay: 0s; }
-.hero-seen .hero-rays { animation: rays-turn 240s linear infinite; }
-
+.hero-seen :is(.hero-door, .hero-title span, .hero-god, .hero-claim, .hero-actions) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .hero-rays, .hero-halo, .hero-cross, .hero-title span, .hero-god, .hero-claim, .hero-actions, .hero-scroll, .hero-scroll svg { animation: none !important; }
+  .hero-rays, .hero-door, .hero-title span, .hero-god, .hero-claim, .hero-actions { animation: none !important; }
   .hero-motes { display: none; }
-  .hero-cross > span { transition: none; }
 }
+
+/* The live strip under the start screen. */
+.live { display: grid; border: 1px solid rgb(var(--accent) / .55); border-radius: 1.25rem; background: rgb(var(--raised)); box-shadow: 0 30px 60px -40px rgb(42 22 18 / .55); overflow: hidden; }
+.live-cell { display: flex; align-items: center; gap: 1rem; padding: 1.35rem 1.5rem; transition: background .25s ease; min-width: 0; }
+.live-cell:hover { background: rgb(var(--sunken) / .55); }
+.live-cell + .live-cell { border-top: 1px solid rgb(var(--line)); }
+.live-main { display: block; font-family: 'EB Garamond', serif; font-size: 1.45rem; line-height: 1.2; font-weight: 600; margin-top: .15rem; }
+.live-sub { display: block; font-size: .92rem; color: rgb(var(--muted)); }
+@media (min-width: 900px) { .live { grid-template-columns: repeat(3, 1fr); } .live-cell + .live-cell { border-top: 0; border-left: 1px solid rgb(var(--line)); } }
+
+/* The prayer clock. */
+.clock { position: relative; width: 100%; max-width: 32rem; aspect-ratio: 1; margin: 0 auto; }
+.clock-line { fill: none; stroke: #D6B062; stroke-opacity: .55; }
+.clock-num { fill: #FBF6EA; font: 600 15px Cinzel, serif; opacity: .8; }
+.clock-dot { fill: #1C1012; stroke: #D6B062; stroke-width: 1.5; }
+.clock-dot[data-on] { fill: #F3D58A; stroke: #F3D58A; r: 9; }
+.clock-hand { stroke: #F3D58A; stroke-width: 1; stroke-dasharray: 2 5; }
+.clock-sun { fill: #F3D58A; }
+.clock-center { position: absolute; inset: 24%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.clock-row { display: flex; align-items: center; gap: 1rem; min-height: 3.1rem; padding: .4rem .75rem; border-radius: .5rem; transition: background .2s ease; }
+.clock-row:hover { background: rgb(214 176 98 / .1); }
+.clock-row[aria-current] { background: rgb(214 176 98 / .18); box-shadow: inset 3px 0 0 #D6B062; }
+
+/* The three Churches as doors: each card is an arch. */
+.door {
+  display: flex; flex-direction: column; text-align: center; padding: 4.5rem 1.75rem 1.75rem; position: relative;
+  border: 1px solid rgb(var(--accent) / .6); border-radius: 14rem 14rem .75rem .75rem; background: rgb(var(--surface));
+}
+.door::before { content: ''; position: absolute; inset: .5rem; border: 1px solid rgb(var(--accent) / .3); border-radius: 13.5rem 13.5rem .5rem .5rem; pointer-events: none; }
+
+/* The head of a page: the text beside an arch, like the start screen. */
+.page-head { border-bottom: 1px solid rgb(var(--line)); background: radial-gradient(ellipse 50% 120% at 85% 50%, rgb(var(--hero-a)), rgb(var(--hero-b)) 75%); margin-bottom: 2.5rem; }
+
+/* The time line. */
+.century-nav { position: sticky; top: 4.1rem; z-index: 20; display: flex; gap: .25rem; overflow-x: auto; margin-top: 1.75rem; padding: .6rem 0; background: rgb(var(--bg) / .94); border-bottom: 1px solid rgb(var(--line)); scrollbar-width: none; }
+.century-nav a { flex: 1 0 auto; min-width: 2.75rem; padding: .55rem .5rem; border-radius: .5rem; text-align: center; font-family: Cinzel, serif; font-size: .9rem; color: rgb(var(--muted)); }
+.century-nav a:hover { background: rgb(var(--sunken)); color: rgb(var(--primary)); }
+.century { scroll-margin-top: 8.5rem; padding-bottom: 1.5rem; }
+.century-title { padding: 1rem 0 1.5rem; }
+.century-list { position: relative; }
+.century-list::before { content: ''; position: absolute; left: 1.22rem; top: .5rem; bottom: -3rem; width: 1px; background: rgb(var(--accent) / .55); }
+.tl { position: relative; display: grid; grid-template-columns: 2.5rem 1fr; gap: 1.25rem; padding-bottom: 2.25rem; }
+.tl-mark { position: relative; background: rgb(var(--bg)); }
+.tl-council .tl-mark { background: rgb(var(--primary)); border-color: rgb(var(--primary)); color: rgb(var(--on-primary)); }
+.tl-event .tl-mark { background: #D6B062; border-color: #D6B062; color: #110A0B; }
+.tl-link { text-decoration: underline; text-decoration-color: rgb(var(--accent) / .5); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.tl-link:hover { color: rgb(var(--primary)); }
+@media (min-width: 900px) {
+  .century { display: grid; grid-template-columns: 11rem 1fr; }
+  .century-title { position: sticky; top: 8.5rem; align-self: start; padding-top: 0; }
+}
+
+.faq-a a { color: rgb(var(--primary)); text-decoration: underline; text-underline-offset: 4px; }
+kbd { border: 1px solid rgb(var(--line)); border-radius: .3rem; padding: 0 .35rem; font-family: inherit; }
+
+.arcs { position: relative; isolation: isolate; display: block; overflow: hidden; border-radius: 1.25rem; background: #1C1012; color: #FBF6EA; padding: clamp(2rem, 5vw, 4.5rem); }
+.arcs > svg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; fill: none; opacity: .5; transition: opacity .5s ease; -webkit-mask-image: linear-gradient(to right, transparent 15%, #000 70%); mask-image: linear-gradient(to right, transparent 15%, #000 70%); }
+.arcs:hover > svg { opacity: .85; }
 
 /* Sections fade in as they scroll into view; without JavaScript they are simply there. */
 .js [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
@@ -309,7 +393,7 @@ p, li { text-wrap: pretty; }
 /* Explore tiles on the start page: a photo under a dark veil, the text at the bottom. */
 .tile {
   position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end;
-  min-height: 17rem; padding: 1.75rem; border-radius: 1.25rem; background: #110A0B; color: #FBF6EA;
+  min-height: clamp(11rem, 30vw, 19rem); padding: 1.5rem; border-radius: 1.25rem; background: #110A0B; color: #FBF6EA;
   box-shadow: inset 0 0 0 1px rgb(214 176 98 / .18);
 }
 .tile > img {
@@ -323,11 +407,12 @@ p, li { text-wrap: pretty; }
 .tile:hover > img { transform: scale(1.05); opacity: .85; }
 .tile:hover { box-shadow: inset 0 0 0 1px rgb(214 176 98 / .55); }
 
-/* Footer: a quiet closing page, with a verse and the map of the site. */
-.site-footer {
-  background: linear-gradient(to bottom, rgb(var(--bg)), rgb(var(--sunken) / .75));
-  box-shadow: inset 0 1px 0 rgb(var(--accent) / .25);
-}
+/* Footer: night behind the silhouette of the three Churches. */
+.site-footer { background: #1C1012; color: #FBF6EA; }
+.skyline { margin-bottom: -1px; }
+.skyline-far { fill: rgb(var(--accent) / .22); }
+.skyline-near { fill: #1C1012; }
+.skyline-light { fill: #D6B062; opacity: .85; }
 
 /* Cards lift a little and catch the gold on hover. */
 a.card:hover, details.card:hover { border-color: rgb(var(--accent) / .7); box-shadow: 0 18px 40px -28px rgb(var(--accent) / .55); }
@@ -336,7 +421,10 @@ a.card:hover, details.card:hover { border-color: rgb(var(--accent) / .7); box-sh
 .bible-text { font-family: 'EB Garamond', Georgia, serif; font-size: 1.3rem; line-height: 1.85; max-width: 42rem; }
 .bible-text .v { scroll-margin-top: 6rem; }
 .bible-text .v:target .sv { background: rgb(var(--accent) / .22); border-radius: .3rem; box-shadow: 0 0 0 .2rem rgb(var(--accent) / .22); }
-.bible-text .vn { margin: 0 .3rem 0 .15rem; vertical-align: super; font-family: 'Source Sans 3', sans-serif; font-size: .62em; font-weight: 600; color: rgb(var(--faint)); }
+.bible-text .vn { margin: 0 .3rem 0 .15rem; vertical-align: super; font-family: 'Source Sans 3', sans-serif; font-size: .62em; font-weight: 600; color: rgb(var(--faint)); cursor: pointer; }
+/* A word joiner keeps the number on the same line as the first word of its verse. */
+.bible-text:not(.is-parallel) .sv::before { content: '\2060'; }
+.bible-text .is-read .sv { background: rgb(var(--accent) / .22); }
 .bible-text .vn.has-refs { color: rgb(var(--accent-ink)); border-bottom: 1px dotted rgb(var(--accent)); cursor: pointer; padding: 0 .1rem; }
 .bible-text .vn.has-refs:hover { color: rgb(var(--primary)); }
 .bible-text .web { display: none; }
@@ -355,3 +443,29 @@ a.card:hover, details.card:hover { border-color: rgb(var(--accent) / .7); box-sh
 }
 .xref-dialog::backdrop { background: rgb(17 10 11 / .55); backdrop-filter: blur(3px); }
 mark { background: rgb(var(--accent) / .28); color: inherit; border-radius: .2rem; padding: 0 .1rem; }
+
+summary::-webkit-details-marker { display: none; }
+details[open] > summary > svg:last-child { transform: rotate(180deg); }
+
+/* Panels: settings and the mobile menu from the side, search from the top. */
+.panel { padding: 0; border: 1px solid rgb(var(--accent) / .4); background: rgb(var(--raised)); color: rgb(var(--ink)); box-shadow: 0 40px 80px -30px rgb(0 0 0 / .6); }
+.panel::backdrop { background: rgb(17 10 11 / .6); backdrop-filter: blur(3px); }
+.panel-side { margin: 0 0 0 auto; width: min(26rem, 100vw); height: 100dvh; max-width: none; max-height: none; border-width: 0 0 0 1px; overscroll-behavior: contain; }
+.panel-side[open] { animation: slide-in .3s cubic-bezier(.2,.7,.2,1); }
+.panel-top { margin: max(1rem, 9vh) auto auto; width: min(42rem, calc(100vw - 1.5rem)); max-width: none; border-radius: 1.25rem; overflow: hidden; }
+.panel-top[open] { animation: rise .2s ease; }
+@keyframes slide-in { from { transform: translateX(3rem); opacity: 0; } }
+html:has(dialog[open]) { overflow: hidden; }
+
+.to-top {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 30; display: grid; place-items: center; width: 2.75rem; height: 3.25rem; padding-top: .25rem;
+  border-radius: 999px 999px .3rem .3rem; border: 1px solid rgb(var(--accent) / .6); background: rgb(var(--raised)); color: rgb(var(--primary));
+  opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s;
+}
+.to-top.is-on { opacity: 1; visibility: visible; }
+
+@media (prefers-reduced-motion: reduce) { .panel, .nav-panel { animation: none !important; } }
+@media print {
+  .site-header, footer, .to-top, dialog, [data-no-print] { display: none !important; }
+  body { background: #fff; color: #000; }
+}

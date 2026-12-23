@@ -175,21 +175,34 @@ function byzantine(day: number, fp: number): [FastLevel, string | null] {
   return weekly(dow);
 }
 
+/** The vigil fast before the Nativity and Theophany; when the eve falls in a weekend it starts on the Friday before. */
+function paramoun(day: number): [FastLevel, string] | null {
+  const { y, dow } = fromEpochDay(day);
+  const theophany = [18, 19, 20, 21].map((d) => epochDay(y, 1, d)).find((n) => { const c = coptic(n); return c.month === 5 && c.day === 11; })!;
+  const weekend = (n: number) => [0, 6].includes(fromEpochDay(n).dow);
+  for (const [feast, name] of [[epochDay(y, 1, 7), 'Paramoun van Kerstmis'], [theophany, 'Paramoun van Theofanie']] as [number, string][]) {
+    let first = feast - 1;
+    while (weekend(first)) first--;
+    if (day >= first && day < feast) return [dow === 0 || dow === 6 ? 'FAST' : 'STRICT', name];
+  }
+  return null;
+}
+
 function copticFast(day: number, fp: number): [FastLevel, string | null] {
   const { m, d, dow } = fromEpochDay(day);
   const c = coptic(day);
-  if (fp === -2) return ['STRICT', 'Goede Week'];
-  if (fp >= -7 && fp <= -1) return ['FAST', 'Goede Week'];
+  if (fp === -2 || fp === -1) return ['STRICT', 'Goede Week'];
+  if (fp >= -7 && fp <= -3) return ['FAST', 'Goede Week'];
   if (fp >= -55 && fp <= -8) return ['FAST', 'Grote Vasten'];
   if (fp >= -69 && fp <= -67) return ['FAST', 'Vasten van Nineve'];
   if (fp >= 0 && fp <= 49) return ['FREE', 'De Heilige Vijftig Dagen'];
   if (fp > 49 && (c.month === 9 || c.month === 10 || (c.month === 11 && c.day <= 4))) return ['FAST', 'Apostelvasten'];
   if (c.month === 12 && c.day >= 1 && c.day <= 15) return ['FAST', 'Vasten van de heilige Maria'];
+  const eve = paramoun(day);
+  if (eve) return eve;
   if (between(m, d, 1125, 1231) || between(m, d, 101, 105)) return ['FAST', 'Kerstvasten'];
-  if (m === 1 && d === 6) return ['STRICT', 'Paramoun van Kerstmis'];
   if (m === 1 && d === 7) return ['FREE', null];
-  if (m === 1 && d === 18) return ['FAST', 'Paramoun van Theofanie'];
-  if (m === 1 && d === 19) return ['FREE', null];
+  if (c.month === 5 && c.day === 11) return ['FREE', null];
   return weekly(dow);
 }
 
@@ -237,3 +250,10 @@ export const formatJulian = (day: number) => {
   const j = julian(day);
   return `${j.d} ${MONTHS[j.m - 1]} (oude stijl)`;
 };
+
+/** The coming feasts (not the seasons) from [from], for at most [days] days, with the day they fall on. */
+export function upcomingFeasts(t: Tradition, from: number, days = 365): { day: number; feast: Feast }[] {
+  return Array.from({ length: days }, (_, i) => from + i)
+    .flatMap((day) => feasts(t, day).filter((x) => x.rank !== 'SEASON').map((feast) => ({ day, feast })));
+}
+export const inDays = (n: number) => (n === 0 ? 'vandaag' : n === 1 ? 'morgen' : `over ${n} dagen`);

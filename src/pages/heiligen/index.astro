@@ -7,8 +7,8 @@ import { SAINT_GROUPS } from '../../lib/labels';
 import { byId } from '../../lib/traditions';
 ---
 <Layout title="Heiligen" section="heiligen" description={`${saints.length} heiligen uit AGAPE met hun leven, feestdagen en patronaat, voor de Oosters-Orthodoxe, Oriëntaals-Orthodoxe en Katholieke Kerk.`}>
-  <PageHeader kicker="Heiligen" title="Een wolk van getuigen." lead={`Elke dag gedenkt de Kerk haar heiligen. In AGAPE staan ${saints.length} levens, van de Moeder Gods en de apostelen tot de martelaren, monniken en verlichters van de volken. De heilige van vandaag zie je op de beginpagina.`} image="/backgrounds/photo_russian_orthodox_iconostasis_deventer.jpg" />
-  <div class="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+  <PageHeader icon="saint" kicker="Heiligen" title="Een wolk van getuigen." lead={`Elke dag gedenkt de Kerk haar heiligen. In AGAPE staan ${saints.length} levens, van de Moeder Gods en de apostelen tot de martelaren, monniken en verlichters van de volken. De heilige van vandaag zie je op de beginpagina.`} image="/backgrounds/photo_russian_orthodox_iconostasis_deventer.jpg" />
+  <div class="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
     <div class="card flex flex-col gap-4 p-4 sm:p-5">
       <label class="relative block">
         <span class="sr-only">Zoek een heilige</span>
@@ -23,7 +23,7 @@ import { byId } from '../../lib/traditions';
       <FilterChips />
     </div>
     <p class="mt-6 text-sm text-muted"><span data-count>{saints.length}</span> heiligen</p>
-    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-list>
+    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" data-list>
       {saints.map((s: any) => (
         <a href={`/heiligen/${s.id}/`} data-traditions={s.traditions.join(' ')} data-g={s.group} data-text={`${s.name} ${s.title ?? ''} ${s.patronage ?? ''} ${s.lived ?? ''}`.toLowerCase()} class="card group flex gap-4 p-5 transition hover:border-accent">
           {s.icon ? <img src={`/icons/${s.icon}`} alt="" loading="lazy" class="h-20 w-[3.75rem] flex-none rounded-md object-cover ring-1 ring-line" /> : <span class="flex h-20 w-[3.75rem] flex-none items-center justify-center rounded-md bg-sunken font-caps text-2xl text-accent">{s.name.replace(/^(De |Het |H\. )/, '').charAt(0)}</span>}
@@ -39,12 +39,12 @@ import { byId } from '../../lib/traditions';
   </div>
   <script>
     import { onChurch, setChurch } from '../../lib/church';
+    import { fold } from '../../lib/text';
     const items = Array.from(document.querySelectorAll<HTMLElement>('[data-list] > a'));
     const search = document.querySelector<HTMLInputElement>('[data-search]')!;
     const groups = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-group]'));
     const churches = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-chip]'));
     let group = 'ALL', church = 'ALL';
-    const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const texts = items.map((el) => fold(el.dataset.text ?? ''));
     const apply = () => {
       const q = fold(search.value.trim());

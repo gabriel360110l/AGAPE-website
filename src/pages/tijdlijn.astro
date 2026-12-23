@@ -1,0 +1,86 @@
+---
+/** The Church through the centuries: councils and Fathers from the app's content, with a few turning points around them. */
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import FilterChips from '../components/FilterChips.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+import Cross from '../components/Cross.astro';
+import { TRADITIONS, byId } from '../lib/traditions';
+import { asList } from '../lib/labels';
+import church from '../data/church.json';
+import councils from '../data/councils.json';
+
+interface Item { year: number; when: string; kind: 'event' | 'council' | 'father'; icon: IconName; title: string; text: string; href?: string; traditions: string[] }
+const ALL = TRADITIONS.map((t) => t.id as string);
+const [EO, OO, CA] = ALL;
+const events: [number, string, string, string, string?, string[]?][] = [
+  [33, 'c. 33', 'Pinksteren', 'De Heilige Geest daalt neer op de apostelen in Jeruzalem. De Kerk begint te verkondigen.', '/bijbel/act/2/'],
+  [64, 'c. 64', 'Vervolging onder Nero', 'In Rome worden christenen gedood. Volgens de overlevering sterven Petrus en Paulus hier als martelaren.', '/artikelen/history-persecutions/'],
+  [313, '313', 'Vrijheid voor de Kerk', 'Constantijn en Licinius staan het christendom toe in het hele rijk.', '/artikelen/history-councils/'],
+  [367, '367', 'De boeken van het Nieuwe Testament', 'Athanasius noemt in zijn Paasbrief de 27 boeken die de Kerk nog altijd leest.', '/kerkvaders/athanasius/'],
+  [452, 'na 451', 'De breuk na Chalcedon', 'De Oriëntaals-Orthodoxe Kerken aanvaarden Chalcedon niet en gaan hun eigen weg.', '/artikelen/history-chalcedon/'],
+  [988, '988', 'De doop van het Kievse Rijk', 'Vorst Vladimir laat zich dopen; het geloof van Byzantium krijgt een groot nieuw thuis.', undefined, [EO, CA]],
+  [1054, '1054', 'Oost en West', 'Wederzijdse excommunicaties in Constantinopel worden het teken van een lang gegroeide scheiding.', '/artikelen/history-east-west/', [EO, CA]],
+  [1453, '1453', 'De val van Constantinopel', 'De stad van de Byzantijnse keizers wordt ingenomen. De Kerk leeft verder onder nieuwe heersers.', undefined, [EO, CA]],
+  [1637, '1637', 'De Statenvertaling', 'De Nederlandse Bijbel die je op deze site leest, verschijnt in druk.', '/bijbel/'],
+  [1965, '1965', 'De banvloeken opgeheven', 'Paus Paulus VI en patriarch Athenagoras nemen de excommunicaties van 1054 weg uit het geheugen van de Kerk.', '/artikelen/history-modern/', [EO, CA]],
+];
+// "c. 296–373" and "† 461" are placed at the year of death, "7e eeuw" in the middle of that century.
+const yearOf = (s: string) => { const c = s.match(/^(\d+)e eeuw/); return c ? Number(c[1]) * 100 - 50 : Number(s.match(/\d+(?!.*\d)/)![0]); };
+const items: Item[] = [
+  ...events.map(([year, when, title, text, href, traditions = ALL]) => ({ year, when, kind: 'event' as const, icon: 'church' as const, title, text, href, traditions })),
+  ...councils.map((c: any) => ({ year: Number(c.year.match(/\d+/)[0]), when: c.year, kind: 'council' as const, icon: 'council' as const, title: c.name, text: asList(c.decisions)[0] ?? c.place, href: `/concilies/${c.id}/`, traditions: c.recognizedBy })),
+  ...church.fathers.map((f: any) => ({ year: yearOf(f.era), when: f.era, kind: 'father' as const, icon: 'father' as const, title: f.name, text: f.summary, href: `/kerkvaders/${f.id}/`, traditions: f.traditions })),
+].sort((a, b) => a.year - b.year);
+const century = (y: number) => Math.ceil(y / 100);
+const centuries = [...new Set(items.map((i) => century(i.year)))].map((n) => ({ n, items: items.filter((i) => century(i.year) === n) }));
+---
+<Layout title="Tijdlijn van de Kerk" section="kerk" description="De Kerk door de eeuwen heen: concilies, Kerkvaders en keerpunten van Pinksteren tot vandaag, per traditie.">
+  <PageHeader icon="timeline" kicker="Tijdlijn" title="Van Pinksteren tot vandaag" lead="Concilies, Kerkvaders en keerpunten op één lijn. Kies je Kerk en je ziet wat bij haar geschiedenis hoort. De Vaders staan bij het jaar van hun sterven." image="/backgrounds/cloister_toledo.jpg" />
+
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <FilterChips />
+      <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
+        {([['church', 'Keerpunt'], ['council', 'Concilie'], ['father', 'Kerkvader']] as [IconName, string][]).map(([i, l]) => <li class="flex items-center gap-2"><Icon name={i} class="h-5 w-5 text-accent" />{l}</li>)}
+      </ul>
+    </div>
+
+    <nav class="century-nav" aria-label="Eeuwen">
+      {centuries.map((c) => <a href={`#eeuw-${c.n}`} data-century-link={c.n}>{c.n}e</a>)}
+    </nav>
+
+    <div class="mt-10">
+      {centuries.map((c) => (
+        <section id={`eeuw-${c.n}`} class="century" data-century={c.n} aria-labelledby={`h-${c.n}`}>
+          <h2 id={`h-${c.n}`} class="century-title"><span class="font-caps text-5xl leading-none text-primary sm:text-6xl">{c.n}e</span><span class="mt-1 block text-muted">eeuw</span></h2>
+          <ol class="century-list">
+            {c.items.map((i) => (
+              <li data-traditions={i.traditions.join(' ')} class:list={['tl', `tl-${i.kind}`]}>
+                <span class="medal tl-mark"><Icon name={i.icon} /></span>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-accent-ink">{i.when}</p>
+                  <h3 class="font-serif text-2xl font-semibold leading-tight">{i.href ? <a href={i.href} class="tl-link">{i.title}</a> : i.title}</h3>
+                  <p class="mt-1.5 max-w-2xl leading-relaxed text-muted">{i.text}</p>
+                  {i.kind !== 'event' && <p class="mt-2 flex gap-2.5 text-accent"><span class="sr-only">Erkend door {i.traditions.map((t) => byId(t).name).join(', ')}</span>{i.traditions.map((t) => <Cross kind={byId(t).cross} class="h-4 w-3" />)}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <script>
+    import { onChurch, wireFilter } from '../lib/church';
+    wireFilter();
+    // A century without anything left for this Church disappears, with its link.
+    const tidy = () => document.querySelectorAll<HTMLElement>('[data-century]').forEach((s) => {
+      s.hidden = !s.querySelector('[data-traditions]:not([hidden])');
+      document.querySelector<HTMLElement>(`[data-century-link="${s.dataset.century}"]`)!.hidden = s.hidden;
+    });
+    onChurch(tidy);
+    document.querySelectorAll('[data-filter-chip]').forEach((c) => c.addEventListener('click', tidy));
+  </script>
+</Layout>

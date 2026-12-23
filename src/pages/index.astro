@@ -3,31 +3,32 @@ import Layout from '../layouts/Layout.astro';
 import Cross from '../components/Cross.astro';
 import Today from '../components/Today.astro';
 import Hero from '../components/Hero.astro';
+import Icon from '../components/Icon.astro';
+import PrayerClock from '../components/PrayerClock.astro';
+import type { IconName } from '../components/Icon.astro';
 import { TRADITIONS } from '../lib/traditions';
 import books from '../data/books.json';
 import councils from '../data/councils.json';
 import church from '../data/church.json';
 import saints from '../data/saints.json';
-import eo from '../data/prayers_eo.json';
-import oo from '../data/prayers_oo.json';
-import ca from '../data/prayers_ca.json';
 
 const stats = [
-  { n: books.length, label: 'Bijbelboeken, met de deuterocanonieke' },
-  { n: '45.000', label: 'Kruisverwijzingen tussen de verzen' },
-  { n: councils.length, label: 'Concilies en synoden, met hun canons' },
-  { n: church.fathers.length, label: 'Kerkvaders met leven en leer' },
-  { n: saints.length, label: 'Heiligen met hun levensverhaal' },
-  { n: 3, label: 'Kerken, elk met haar eigen canon en gebeden' },
+  { n: books.length, label: 'Bijbelboeken' },
+  { n: '45.000', label: 'kruisverwijzingen' },
+  { n: councils.length, label: 'concilies en synoden' },
+  { n: church.fathers.length, label: 'Kerkvaders' },
+  { n: saints.length, label: 'heiligen' },
+  { n: church.articles.length, label: 'artikelen' },
 ];
 
-const explore = [
-  { title: 'De Bijbel', href: '/bijbel/', img: '/backgrounds/sunrise_galilee.jpg', body: 'Lees elk hoofdstuk in de Statenvertaling, met uitleg van de Kerk en kruisverwijzingen.' },
-  { title: 'De getijden', href: '/gebed/', img: '/backgrounds/art_candles.jpg', body: 'Horologion, Agpeya en Getijdengebed, elk uur volledig uitgeschreven.' },
-  { title: 'De kalender', href: '/kalender/', img: '/backgrounds/photo_russian_orthodox_iconostasis_deventer.jpg', body: 'Feesten en vastendagen, in de Gregoriaanse, Juliaanse en Koptische kalender.' },
-  { title: 'De heiligen', href: '/heiligen/', img: '/backgrounds/photo_byzantine_mosaics_years_817_824_santa_pr.jpg', body: `${saints.length} levens, met hun icoon en hun gedachtenis.` },
-  { title: 'De Kerkvaders', href: '/kerkvaders/', img: '/backgrounds/photo_chora_church_constantinople_6.jpg', body: `${church.fathers.length} Vaders van Oost en West, hun leven en hun leer.` },
-  { title: 'De concilies', href: '/concilies/', img: '/backgrounds/cloister_toledo.jpg', body: `${councils.length} concilies en synoden, met hun besluiten en canons.` },
+const explore: { title: string; href: string; img: string; icon: IconName; body: string; cls?: string }[] = [
+  { title: 'De Bijbel', href: '/bijbel/', icon: 'bible', img: '/backgrounds/sunrise_galilee.jpg', cls: 'lg:col-span-2', body: 'Elk hoofdstuk in de Statenvertaling, met uitleg van de Kerk en kruisverwijzingen bij de verzen.' },
+  { title: 'De heiligen', href: '/heiligen/', icon: 'saint', img: '/backgrounds/photo_byzantine_mosaics_years_817_824_santa_pr.jpg', body: `${saints.length} levens, met hun icoon en hun gedachtenis.` },
+  { title: 'De Kerkvaders', href: '/kerkvaders/', icon: 'father', img: '/backgrounds/photo_russian_orthodox_iconostasis_deventer.jpg', body: `${church.fathers.length} Vaders van Oost en West, hun leven en hun leer.` },
+  { title: 'De getijden', href: '/gebed/', icon: 'candle', img: '/backgrounds/church_candles_ljubljana.jpg', cls: 'lg:col-span-2', body: 'Horologion, Agpeya en Getijdengebed, elk uur volledig uitgeschreven.' },
+  { title: 'De concilies', href: '/concilies/', icon: 'council', img: '/backgrounds/cloister_jeronimos.jpg', body: `${councils.length} concilies en synoden, met hun besluiten en canons.` },
+  { title: 'De kalender', href: '/kalender/', icon: 'calendar', img: '/backgrounds/sunrise_mountains_babia.jpg', body: 'Feesten en vastendagen, in drie kalenders.' },
+  { title: 'De tijdlijn', href: '/tijdlijn/', icon: 'timeline', img: '/backgrounds/cloister_toledo.jpg', body: 'Bijna tweeduizend jaar Kerk, van Pinksteren tot vandaag.' },
 ];
 
 const bible = import.meta.glob('../data/bible/{JHN,PSA,MAT,ROM}.json', { eager: true }) as Record<string, any>;
@@ -37,76 +38,75 @@ const starts = [['JHN', 1, 'Johannes', 14], ['PSA', 23, 'Psalm', 2], ['MAT', 5, 
   return { href: `/bijbel/${(id as string).toLowerCase()}/${n}/`, ref: `${name} ${n}`, title: c.title, text: c.shortSummary, verse: c.verses.find((x: any) => x[0] === v)[1] };
 });
 
-const hours = { EASTERN_ORTHODOX: eo.hours, ORIENTAL_ORTHODOX: oo.hours, CATHOLIC: ca.hours };
-const hourData = Object.fromEntries(
-  Object.entries(hours).map(([k, list]) => [k, list.map((h: any) => ({ id: h.id, time: h.time, name: h.name, subtitle: h.subtitle, theme: h.theme }))]),
-);
-const bookSlug = { EASTERN_ORTHODOX: 'horologion', ORIENTAL_ORTHODOX: 'agpeya', CATHOLIC: 'getijdengebed' };
+
+// A quiet drawing of the arc diagram: fixed pseudo-random arcs, so every build is the same.
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const arcs = Array.from({ length: 90 }, () => {
+  const r = Math.round(12 + rnd() ** 2.2 * 440);
+  return [Math.round(rnd() * (1000 - 2 * r)), r, ['#D6B062', '#B4473F', '#E9D9B0', '#8A5A2B'][Math.floor(rnd() * 4)]] as [number, number, string];
+});
 ---
 <Layout title="AGAPE">
   <Hero />
 
-  <!-- Who we are -->
-  <section id="wie-wij-zijn" class="mx-auto max-w-6xl px-4 pt-24 sm:px-6" data-reveal>
-    <div class="rule"><span class="diamond"></span></div>
-    <div class="mx-auto mt-8 max-w-3xl text-center">
-      <p class="kicker">Wie wij zijn</p>
-      <h2 class="display mt-3 text-4xl sm:text-5xl">De Schrift en het gebed van drie Kerken, elk apart gehouden.</h2>
-      <p class="mt-5 font-serif text-xl leading-relaxed text-muted">
-        AGAPE brengt de Heilige Schrift, de gebeden van de Kerk en de wijsheid van de Vaders samen op één plek. Wat je ziet volgt jouw traditie: de Oosters-Orthodoxe, de Oriëntaals-Orthodoxe of de Katholieke Kerk. Ze worden niet door elkaar gehaald.
-      </p>
+  <!-- Live: the hour of now, today and the next feast -->
+  <section class="relative z-10 mx-auto -mt-16 max-w-7xl px-4 sm:px-6" aria-label="Nu in de Kerk">
+    <div class="live">
+      <a href="/gebed/" class="live-cell group" data-live-hour>
+        <span class="medal"><Icon name="clock" /></span>
+        <span><span class="sr-only">Het uur van nu: </span><span class="live-main" data-main>De getijden</span><span class="live-sub" data-sub>&nbsp;</span></span>
+      </a>
+      <a href="/kalender/" class="live-cell group" data-live-day>
+        <span class="medal"><Icon name="fast" /></span>
+        <span><span class="sr-only">Vandaag: </span><span class="live-main" data-main>De kalender</span><span class="live-sub" data-sub>&nbsp;</span></span>
+      </a>
+      <a href="/kalender/#feesten" class="live-cell group" data-live-feast>
+        <span class="medal"><Icon name="feast" /></span>
+        <span><span class="sr-only">Volgend feest: </span><span class="live-main" data-main>De feesten</span><span class="live-sub" data-sub>&nbsp;</span></span>
+      </a>
     </div>
-    <div class="mt-14 grid gap-10 md:grid-cols-3">
-      <div class="pillar">
-        <h3 class="font-serif text-2xl font-semibold">Wat we doen</h3>
-        <p class="mt-2 leading-relaxed text-muted">Je leest de Bijbel van je Kerk, met uitleg en de Kerkvaders erbij. Je bidt de getijden van je Kerk en volgt haar kalender, feesten en vastendagen.</p>
-      </div>
-      <div class="pillar">
-        <h3 class="font-serif text-2xl font-semibold">Hoe we werken</h3>
-        <p class="mt-2 leading-relaxed text-muted">Bij elke bron staat de licentie, op de pagina <a class="link" href="/bronnen/">Bronnen en licenties</a>. Wat nog voorlopig is, noemen we zo. Waar we geen betrouwbare bron vinden, verzinnen we niets.</p>
-      </div>
-      <div class="pillar">
-        <h3 class="font-serif text-2xl font-semibold">Voor wie en door wie</h3>
-        <p class="mt-2 leading-relaxed text-muted">AGAPE is gratis, zonder advertenties en zonder tracking. Het wordt gemaakt door Gabriel, ook voor zijn eigen kerk. De uitleg ondersteunt persoonlijke studie en vervangt je priester of pastoor niet.</p>
-      </div>
-    </div>
-    <p class="mt-10 text-center"><a href="/over/" class="btn-ghost">Lees meer over ons →</a></p>
   </section>
 
   <!-- Today -->
-  <section class="relative isolate mt-24 overflow-hidden bg-night text-cream">
-    <img src="/backgrounds/photo_gaspare_fossati_louis_haghe_vue_g_n_rale.jpg" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover opacity-45" loading="lazy" />
-    <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_30%_20%,rgba(214,176,98,0.22),transparent_55%),linear-gradient(to_bottom,rgba(17,10,11,0.6),rgba(17,10,11,0.88))]"></div>
-    <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-24" data-reveal>
-      <div>
-        <p class="kicker !text-gold">Vandaag</p>
-        <h2 class="display mt-3 text-4xl sm:text-5xl">Wat de Kerk vandaag viert.</h2>
-        <p class="mt-5 max-w-lg font-serif text-xl leading-relaxed text-cream/80">De datum in de kalenders van je Kerk, het feest of het vasten, een vers om mee te nemen en de heilige die vandaag herdacht wordt.</p>
-        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href="/kalender/" class="btn bg-gold text-night hover:bg-[#e2c07a]">Naar de kalender</a>
-          <a href="/heiligen/" class="btn border border-cream/30 text-cream hover:border-gold">Alle heiligen</a>
-        </div>
+  <section class="mx-auto grid max-w-7xl items-center gap-12 px-4 pt-24 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:gap-16" data-reveal>
+    <div>
+      <h2 class="display text-4xl sm:text-6xl">Wat de Kerk vandaag viert</h2>
+      <p class="mt-5 max-w-lg font-serif text-xl leading-relaxed text-muted">Elke dag heeft een heilige, een feest of een vasten. Kies je Kerk en je ziet haar dag, met een vers om mee te nemen.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/kalender/" class="btn-primary"><Icon name="calendar" />Naar de kalender</a>
+        <a href="/heiligen/" class="btn-ghost"><Icon name="saint" class="h-5 w-5 text-accent" />Alle heiligen</a>
       </div>
-      <div>
-        <Today />
+    </div>
+    <Today />
+  </section>
+
+  <!-- The prayer clock -->
+  <section class="relative isolate mt-28 overflow-hidden bg-[#1C1012] text-cream">
+    <img src="/backgrounds/church_candles_bulgaria.jpg" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover opacity-30" loading="lazy" />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-b from-[#1C1012] via-[#1C1012]/70 to-[#1C1012]"></div>
+    <div class="mx-auto max-w-7xl px-4 py-24 sm:px-6" data-reveal>
+      <div class="mx-auto max-w-3xl text-center">
+        <h2 class="display text-4xl sm:text-6xl">De Kerk bidt de klok rond</h2>
+        <p class="mt-5 font-serif text-xl leading-relaxed text-cream/75">Dit zijn de gebedsuren van jouw Kerk. De zon staat op de tijd van nu. Kies een uur en bid mee.</p>
       </div>
+      <div class="mt-14"><PrayerClock /></div>
     </div>
   </section>
 
   <!-- Explore -->
-  <section data-reveal class="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
-    <div class="text-center">
-      <p class="kicker">Ontdek</p>
-      <h2 class="display mt-3 text-4xl sm:text-5xl">Lees, bid en leer de Kerk kennen.</h2>
-    </div>
+  <section data-reveal class="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
+    <h2 class="display max-w-3xl text-4xl sm:text-6xl">Lees, bid en leer de Kerk kennen</h2>
     <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {explore.map((t) => (
-        <a href={t.href} class="tile group">
+        <a href={t.href} class:list={['tile group', t.cls]}>
           <img src={t.img} alt="" loading="lazy" />
-          <span class="relative">
-            <span class="block font-serif text-3xl leading-tight">{t.title}</span>
-            <span class="mt-2 block max-w-sm text-[0.95rem] leading-relaxed text-cream/80">{t.body}</span>
-            <span class="mt-4 inline-block text-sm font-semibold text-gold">Bekijk <span class="inline-block transition group-hover:translate-x-1">→</span></span>
+          <span class="relative flex items-end gap-4">
+            <span class="medal !border-gold/60 !bg-night/60 !text-gold"><Icon name={t.icon} /></span>
+            <span>
+              <span class="block font-serif text-3xl leading-tight">{t.title}</span>
+              <span class="mt-1 block max-w-md text-[0.95rem] leading-relaxed text-cream/85">{t.body}</span>
+            </span>
           </span>
         </a>
       ))}
@@ -114,127 +114,118 @@ const bookSlug = { EASTERN_ORTHODOX: 'horologion', ORIENTAL_ORTHODOX: 'agpeya', 
   </section>
 
   <!-- Where to begin reading -->
-  <section data-reveal class="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div class="max-w-2xl">
-        <p class="kicker">Lees de Schrift</p>
-        <h2 class="display mt-3 text-4xl sm:text-5xl">Waar begin je?</h2>
-        <p class="mt-4 font-serif text-xl text-muted">Vier hoofdstukken die de Kerk door de eeuwen heen gelezen en gebeden heeft. Bij elk hoofdstuk staat uitleg en wat de Vaders erover zeiden.</p>
+  <section data-reveal class="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
+    <div class="grid gap-12 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
+      <div class="lg:sticky lg:top-28 lg:self-start">
+        <h2 class="display text-4xl sm:text-6xl">Waar begin je?</h2>
+        <p class="mt-5 font-serif text-xl leading-relaxed text-muted">Vier hoofdstukken die de Kerk door de eeuwen heen gelezen en gebeden heeft. Bij elk hoofdstuk staat uitleg en wat de Vaders erover zeiden.</p>
+        <a href="/bijbel/" class="btn-primary mt-8"><Icon name="bible" />Alle boeken</a>
       </div>
-      <a href="/bijbel/zoeken/" class="btn-ghost">Zoek in de Bijbel →</a>
-    </div>
-    <div class="mt-10 grid gap-4 md:grid-cols-2">
-      {starts.map((c) => (
-        <a href={c.href} class="card group flex flex-col p-7">
-          <p class="kicker">{c.ref}</p>
-          <h3 class="mt-2 font-serif text-3xl font-semibold leading-tight group-hover:text-primary">{c.title}</h3>
-          <p class="mt-4 border-l-2 border-accent/60 pl-4 font-serif text-lg italic leading-relaxed">“{c.verse}”</p>
-          <p class="mt-4 line-clamp-3 text-[0.95rem] leading-relaxed text-muted">{c.text}</p>
-          <span class="mt-auto pt-5 text-sm font-semibold text-primary">Lees het hoofdstuk <span class="inline-block transition group-hover:translate-x-1">→</span></span>
-        </a>
-      ))}
+      <ul class="border-t border-line">
+        {starts.map((c) => (
+          <li class="border-b border-line">
+            <a href={c.href} class="group grid gap-x-8 gap-y-2 py-7 sm:grid-cols-[9rem_1fr_auto] sm:items-start">
+              <span class="font-caps text-lg text-accent-ink">{c.ref}</span>
+              <span>
+                <span class="block font-serif text-3xl font-semibold leading-tight transition group-hover:text-primary">{c.title}</span>
+                <span class="mt-2 block font-serif text-lg italic leading-relaxed text-muted">“{c.verse}”</span>
+              </span>
+              <span class="hidden h-10 w-10 items-center justify-center rounded-full border border-line text-accent transition group-hover:border-primary group-hover:bg-primary group-hover:text-on-primary sm:flex"><Icon name="arrow" /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
+  <!-- Cross references -->
+  <section data-reveal class="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
+    <a href="/bijbel/verwijzingen/" class="arcs group">
+      <svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        {arcs.map(([x, r, c]) => <path d={`M${x} 300a${r} ${Math.min(r, 285)} 0 0 1 ${2 * r} 0`} stroke={c} />)}
+      </svg>
+      <span class="relative block max-w-xl">
+        <span class="display block text-4xl sm:text-5xl">De Schrift legt de Schrift uit</span>
+        <span class="mt-4 block font-serif text-xl leading-relaxed text-cream/80">45.000 draden verbinden de verzen met elkaar, van Genesis tot Openbaring. Kies een vers en volg ze.</span>
+        <span class="btn-gold mt-7"><Icon name="links" />Bekijk de verbanden</span>
+      </span>
+    </a>
+  </section>
+
   <!-- Three Churches -->
-  <section data-reveal id="kerken" class="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
-    <div class="text-center">
-      <p class="kicker">Kies je Kerk</p>
-      <h2 class="display mt-3 text-4xl sm:text-5xl">Drie families, één Schrift.</h2>
-      <p class="mx-auto mt-4 max-w-2xl font-serif text-xl text-muted">De Bijbel, de gebeden, de heiligen en de concilies volgen jouw traditie. Elke Kerk met haar eigen kruis.</p>
+  <section data-reveal id="kerken" class="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
+    <div class="mx-auto max-w-3xl text-center">
+      <h2 class="display text-4xl sm:text-6xl">Drie families, elk met haar eigen gebed</h2>
+      <p class="mt-5 font-serif text-xl leading-relaxed text-muted">AGAPE haalt de tradities niet door elkaar. De Bijbel, de gebeden, de heiligen en de concilies volgen de Kerk die jij kiest.</p>
     </div>
-    <div class="mt-12 grid gap-5 lg:grid-cols-3">
+    <div class="mt-14 grid gap-6 lg:grid-cols-3">
       {TRADITIONS.map((t) => (
-        <article class="card relative flex flex-col overflow-hidden p-7">
-          <div class="absolute -right-6 -top-6 text-accent/10"><Cross kind={t.cross} class="h-40 w-32" /></div>
-          <Cross kind={t.cross} class="h-10 w-8 text-accent" />
-          <h3 class="mt-5 font-serif text-3xl font-semibold">{t.name}</h3>
-          <p class="mt-3 text-[0.95rem] leading-relaxed text-muted">{t.desc}</p>
-          <dl class="mt-6 grid grid-cols-3 gap-3 border-y border-line py-4 text-center">
-            <div><dt class="text-[0.65rem] font-semibold uppercase tracking-widest text-faint">Gebed</dt><dd class="mt-1 font-serif text-[1.05rem]">{t.prayerBook}</dd></div>
-            <div><dt class="text-[0.65rem] font-semibold uppercase tracking-widest text-faint">Boeken</dt><dd class="mt-1 font-serif text-[1.05rem]">{books.filter((b) => b.traditions.includes(t.id)).length}</dd></div>
-            <div><dt class="text-[0.65rem] font-semibold uppercase tracking-widest text-faint">Concilies</dt><dd class="mt-1 font-serif text-[1.05rem]">{councils.filter((c: any) => c.number > 0 && c.recognizedBy.includes(t.id)).length}</dd></div>
+        <article class="door">
+          <Cross kind={t.cross} class="mx-auto h-16 w-12 text-accent" />
+          <h3 class="mt-6 font-serif text-3xl font-semibold">{t.name}</h3>
+          <p class="mt-3 leading-relaxed text-muted">{t.desc}</p>
+          <dl class="mt-6 grid grid-cols-3 border-y border-line py-4">
+            <div><dt class="text-xs text-faint">Gebedenboek</dt><dd class="mt-1 font-serif text-[1.05rem]">{t.prayerBook}</dd></div>
+            <div><dt class="text-xs text-faint">Boeken</dt><dd class="mt-1 font-serif text-[1.05rem]">{books.filter((b) => b.traditions.includes(t.id)).length}</dd></div>
+            <div><dt class="text-xs text-faint">Concilies</dt><dd class="mt-1 font-serif text-[1.05rem]">{councils.filter((c: any) => c.number > 0 && c.recognizedBy.includes(t.id)).length}</dd></div>
           </dl>
-          <a href={`/kerk/#${t.short}`} class="mt-auto pt-6 text-sm font-semibold text-primary">Over de {t.adjective} Kerk →</a>
+          <div class="mt-auto flex flex-wrap justify-center gap-2 pt-6">
+            <button type="button" class="chip min-h-10 !px-4 !text-sm" data-choose={t.id} aria-pressed="false">Dit is mijn Kerk</button>
+            <a href={`/kerk/#${t.short}`} class="btn min-h-10 !px-3 text-primary hover:underline">Lees meer</a>
+          </div>
         </article>
       ))}
     </div>
   </section>
 
-  <!-- Prayer now -->
-  <section data-reveal class="mx-auto mt-28 max-w-6xl px-4 sm:px-6">
-    <div class="relative isolate overflow-hidden rounded-[2rem] bg-night text-cream">
-      <img src="/backgrounds/art_candles.jpg" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-40" loading="lazy" />
-      <div class="absolute inset-0 -z-10 bg-gradient-to-r from-night via-night/80 to-night/30"></div>
-      <div class="grid gap-10 p-8 sm:p-12 lg:grid-cols-2 lg:p-16">
-        <div>
-          <p class="kicker !text-gold">Gebed · de uren van de dag</p>
-          <h2 class="display mt-3 text-4xl sm:text-5xl">De Kerk bidt op vaste uren.</h2>
-          <p class="mt-5 max-w-lg font-serif text-xl leading-relaxed text-cream/80">Zo wordt de hele dag geheiligd. Hiernaast staat het uur waarin je nu bent. Ook een paar minuten, met aandacht gebeden, is genoeg om te beginnen.</p>
-          <p class="mt-6 font-serif text-3xl text-gold">Κύριε ἐλέησον</p>
-          <p class="mt-1 text-sm text-cream/60">“Heer, ontferm U”: het Kyrie blijft in het Grieks, met zijn betekenis eronder.</p>
-        </div>
-        <div class="self-center rounded-3xl border border-gold/25 bg-black/30 p-6 backdrop-blur" data-hour-now>
-          <p class="text-xs font-semibold uppercase tracking-widest text-gold/80" data-hour-book>&nbsp;</p>
-          <p class="mt-3 font-serif text-4xl" data-hour-name>&nbsp;</p>
-          <p class="mt-1 font-serif text-xl italic text-gold" data-hour-subtitle></p>
-          <p class="mt-4 leading-relaxed text-cream/75" data-hour-theme></p>
-          <div class="mt-6 flex flex-wrap gap-2" data-hour-chips></div>
-          <a href="/gebed/" class="btn mt-6 bg-gold text-night hover:bg-[#e2c07a]" data-hour-link>Bid dit uur</a>
+  <!-- About -->
+  <section data-reveal id="wie-wij-zijn" class="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
+    <div class="grid items-center gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
+      <div>
+        <h2 class="display text-4xl sm:text-5xl">Gratis, zonder advertenties en met een bron bij elke tekst</h2>
+        <p class="mt-5 font-serif text-xl leading-relaxed text-muted">AGAPE wordt gemaakt door Gabriel, ook voor zijn eigen kerk. Wat nog voorlopig is, noemen we zo. Waar we geen betrouwbare bron vinden, verzinnen we niets.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/over/" class="btn-ghost"><Icon name="heart" class="h-5 w-5 text-accent" />Over ons</a>
+          <a href="/hulp/" class="btn-ghost"><Icon name="help" class="h-5 w-5 text-accent" />Vragen en contact</a>
         </div>
       </div>
+      <dl class="grid grid-cols-2 border-l border-t border-line">
+        {stats.map((s) => (
+          <div class="flex flex-col border-b border-r border-line p-5">
+            <dt class="order-2 text-sm text-muted">{s.label}</dt>
+            <dd class="font-caps text-3xl text-primary sm:text-4xl">{s.n}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   </section>
 
-  <!-- Numbers -->
-  <section data-reveal class="mx-auto max-w-6xl px-4 pt-28 sm:px-6">
-    <div class="rule"><Cross kind="byzantine" class="h-5 w-5" /></div>
-    <h2 class="display mt-8 text-center text-4xl sm:text-5xl">Gebouwd op wat de Kerk bewaard heeft.</h2>
-    <dl class="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3">
-      {stats.map((s) => (
-        <div class="flex flex-col text-center">
-          <dt class="order-2 mt-2 text-sm text-muted">{s.label}</dt>
-          <dd class="font-caps text-4xl text-primary sm:text-5xl">{s.n}</dd>
-        </div>
-      ))}
-    </dl>
-  </section>
-
-  <script type="application/json" id="hour-data" set:html={JSON.stringify({ hours: hourData, slugs: bookSlug, books: { EASTERN_ORTHODOX: 'Horologion', ORIENTAL_ORTHODOX: 'Agpeya', CATHOLIC: 'Getijdengebed' } })} />
   <script>
-    import { onChurch } from '../lib/church';
-    import { page } from '../lib/url';
-    const data = JSON.parse(document.getElementById('hour-data')!.textContent!);
-    const box = document.querySelector<HTMLElement>('[data-hour-now]')!;
-    const q = (s: string) => box.querySelector<HTMLElement>(`[data-hour-${s}]`)!;
-    const minutes = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-    let current: any[] = [];
-    let church = '';
-    const show = (h: any) => {
-      q('name').textContent = h.name;
-      q('subtitle').textContent = h.subtitle ?? '';
-      q('theme').textContent = h.theme ?? '';
-      (q('link') as HTMLAnchorElement).href = page(`/gebed/${data.slugs[church]}/${h.id}/`);
-      q('chips').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === h.id)));
+    import { onChurch, setChurch } from '../lib/church';
+    import { currentHour } from '../lib/hours';
+    import { feasts, formatDay, inDays, status, todayLocal, upcomingFeasts } from '../lib/calendar';
+    const put = (cell: string, main: string, sub: string) => {
+      const el = document.querySelector<HTMLElement>(`[data-live-${cell}]`)!;
+      el.querySelector('[data-main]')!.textContent = main;
+      el.querySelector('[data-sub]')!.textContent = sub;
+      return el;
     };
+    const choose = document.querySelectorAll<HTMLButtonElement>('[data-choose]');
+    choose.forEach((b) => b.addEventListener('click', () => setChurch(b.dataset.choose as any)));
+
     onChurch((t) => {
-      church = t;
-      current = [...data.hours[t]].filter((h) => h.time).sort((a, b) => minutes(a.time) - minutes(b.time));
-      const now = new Date().getHours() * 60 + new Date().getMinutes();
-      const hour = [...current].reverse().find((h) => minutes(h.time) <= now) ?? current[current.length - 1];
-      q('book').textContent = `${data.books[t]} · het uur van nu`;
-      q('chips').innerHTML = '';
-      current.forEach((h) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.dataset.id = h.id;
-        b.className = 'rounded-full border border-cream/20 px-3 py-1 text-xs font-semibold text-cream/75 aria-pressed:border-gold aria-pressed:text-gold';
-        b.textContent = h.time;
-        b.title = h.name;
-        b.addEventListener('click', () => show(h));
-        q('chips').appendChild(b);
-      });
-      show(hour);
+      const today = todayLocal();
+      choose.forEach((b) => { const on = b.dataset.choose === t; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Jouw Kerk' : 'Dit is mijn Kerk'; });
+
+      const hour = currentHour(document.querySelector(`[data-clock] > [data-church-only="${t}"]`)!);
+      (put('hour', hour.querySelector('[data-name]')!.textContent!, `Bid mee, sinds ${hour.firstElementChild!.textContent}`) as HTMLAnchorElement).href = hour.href;
+
+      const feast = feasts(t, today)[0];
+      const [fast, ...why] = status(t, today).label.split(' · ');
+      put('day', feast ? feast.nl.split(' · ')[0] : fast, [feast && fast, ...why].filter(Boolean).join(' · ') || formatDay(today, false));
+
+      const next = upcomingFeasts(t, today + 1)[0];
+      put('feast', next.feast.nl.split(' · ')[0], `${inDays(next.day - today)}, ${formatDay(next.day, false)}`);
     });
   </script>
 </Layout>
