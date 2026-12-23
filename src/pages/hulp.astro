@@ -1,0 +1,60 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+
+const faq: [string, IconName, [string, string][]][] = [
+  ['Lezen en zoeken', 'bible', [
+    ['Welke Bijbelvertaling lees ik hier?', 'De Statenvertaling van 1637, met de apocriefe (deuterocanonieke) boeken. Bij het lezen kun je de Engelse World English Bible ernaast zetten. Beide zijn publiek domein, daarom mogen we ze volledig tonen. Een enkel boek, zoals 4 Makkabeeën, is er alleen in het Engels.'],
+    ['Waarom heeft mijn Kerk andere boeken dan een andere Kerk?', 'Elke Kerk heeft haar eigen canon. De Oosters-Orthodoxe, Oriëntaals-Orthodoxe en Katholieke Kerk lezen allemaal de deuterocanonieke boeken, maar niet precies dezelfde. Kies je Kerk en je ziet haar lijst op <a href="/bijbel/">de Bijbelpagina</a>.'],
+    ['Hoe ga ik snel naar een vers?', 'Druk op <kbd>/</kbd> of op Zoeken, bovenaan elke pagina, en typ de plaats, bijvoorbeeld “Joh 3:16” of “Psalm 23”.'],
+    ['Kan ik een vers delen?', 'Ja. Klik bij het lezen op het nummer van het vers. Je kunt het dan kopiëren, delen, en de kruisverwijzingen bekijken.'],
+    ['Kan ik de Bijbel laten voorlezen?', 'Ja, met de knop Luister boven een hoofdstuk. Je browser leest dan voor met de Nederlandse stem van je toestel. Heeft je toestel geen Nederlandse stem, dan zie je de knop niet.'],
+  ]],
+  ['Gebed en kalender', 'candle', [
+    ['Ik heb nog nooit gebeden. Waar begin ik?', 'Bij <a href="/gebed/#leren-bidden">Leren bidden</a>. Dat zijn korte gidsen, voor de traditie van je eigen Kerk.'],
+    ['Waarom is Pasen niet in elke Kerk op dezelfde dag?', 'Oost en West berekenen de datum van Pasen verschillend. Op <a href="/kalender/#feesten">de kalender</a> zie je de data van de komende jaren naast elkaar, en in <a href="/artikelen/guide-calendars/">dit artikel</a> lees je hoe het komt.'],
+    ['Moet ik het vasten precies zo volgen?', 'Nee. De kalender geeft een algemene richtlijn. Vraag je priester of pastoor wat voor jou goed is, zeker als je ziek bent, zwanger bent of medicijnen gebruikt.'],
+  ]],
+  ['Instellingen en privacy', 'shield', [
+    ['Hoe maak ik de letters groter, of de site donker?', 'Open <button type="button" class="link" data-open="settings">Instellingen</button>, bovenaan elke pagina. Daar kies je je Kerk, licht of donker, de lettergrootte en het lettertype, en je kunt er alle beweging uitzetten.'],
+    ['Heb ik een account nodig?', 'Nee. Alles op deze website is open, zonder inloggen.'],
+    ['Volgen jullie mij?', 'Nee. Er zijn geen advertenties, geen volgcookies en geen statistieken van bezoekers. Je instellingen staan alleen in je eigen browser. De site staat bij GitHub Pages; GitHub kan, zoals elke webhost, je IP-adres zien.'],
+  ]],
+  ['Over AGAPE', 'church', [
+    ['Is AGAPE van een bepaalde Kerk?', 'Nee. AGAPE wordt gemaakt door Gabriel, ook voor zijn eigen kerk, en spreekt niet namens een Kerk. De uitleg is bedoeld voor persoonlijk gebed en studie.'],
+    ['Waar komen de teksten vandaan?', 'Op <a href="/bronnen/">Bronnen en licenties</a> staat bij elke tekst en elk beeld waar het vandaan komt.'],
+    ['Ik zie een fout. Wat nu?', 'Stuur een mail met de pagina en wat er volgens jou moet staan. Een bron erbij helpt.'],
+  ]],
+];
+const plain = (s: string) => s.replace(/<[^>]+>/g, '');
+const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.flatMap(([, , qs]) => qs).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) };
+---
+<Layout title="Vragen en contact" section="over" description="Antwoorden op vragen over AGAPE: de Bijbelvertaling, de canon, het vasten, instellingen en privacy. En hoe je ons bereikt.">
+  <PageHeader icon="help" kicker="Vragen en contact" title="Waar kunnen we je mee helpen?" lead="De meeste vragen vind je hieronder. Staat de jouwe er niet bij, schrijf dan gerust." />
+  <div class="mx-auto max-w-4xl px-4 sm:px-6">
+    {faq.map(([title, icon, qs]) => (
+      <section class="mt-14 first:mt-4">
+        <h2 class="flex items-center gap-4 font-serif text-3xl font-semibold"><span class="medal"><Icon name={icon} /></span>{title}</h2>
+        <div class="mt-5 border-t border-line">
+          {qs.map(([q, a]) => (
+            <details class="border-b border-line">
+              <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-3 font-serif text-xl hover:text-primary">{q}<Icon name="down" class="h-5 w-5 text-accent transition" /></summary>
+              <div class="faq-a max-w-3xl pb-6 leading-relaxed text-muted" set:html={a} />
+            </details>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section id="contact" class="arcs mt-20 scroll-mt-24">
+      <h2 class="display text-4xl sm:text-5xl">Schrijf ons</h2>
+      <p class="mt-4 max-w-xl font-serif text-xl leading-relaxed text-cream/80">Een vraag, een fout gezien, of een idee voor de site? Gabriel leest je mail zelf.</p>
+      <div class="mt-7 flex flex-wrap items-center gap-3">
+        <a href="mailto:gabriel360110l@gmail.com?subject=AGAPE%20website" class="btn-gold"><Icon name="mail" />Stuur een mail</a>
+        <span class="select-all text-cream/80">gabriel360110l@gmail.com</span>
+      </div>
+    </section>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+</Layout>

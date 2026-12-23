@@ -10,7 +10,7 @@ enige bron (de iOS-app kopieert dezelfde inhoud); de website schrijft niets opni
 
 | Pad | Inhoud | Bron in de app |
 |---|---|---|
-| `/` | Welkom, **Vandaag in de Kerk** (datum in drie kalenders, feest of vasten, vers van de dag, heilige van de dag met icoon), het uur van nu, de drie Kerken, download | `verse_of_day.json`, `saints_unified.json`, `Fasting.kt`, `LiturgicalCalendar.kt`, `prayers_*.json` |
+| `/` | Startscherm met de deur van een kerk, een strook met **het uur van nu, vandaag en het volgende feest**, **Vandaag in de Kerk**, de **gebedsklok** (alle uren van je Kerk op een ring van 24 uur), waar je begint met lezen, de drie Kerken | `verse_of_day.json`, `saints_unified.json`, `Fasting.kt`, `LiturgicalCalendar.kt`, `prayers_*.json` |
 | `/over/` | Wie wij zijn en wat we doen: waarom AGAPE, wat de app biedt, de drie Kerken apart, hoe we met bronnen werken, door wie | Teksten van de app en README; de aantallen komen uit `src/data` (`src/lib/facts.ts`) |
 | `/app/` | Alle functies per tabblad, de stappen bij het begin, de drie stijlen en de openingen per Kerk | README en strings van de apps |
 | `/kerk/` | De drie families, patriarchen en pausen, kerkgeschiedenis | `church.json` |
@@ -22,15 +22,19 @@ enige bron (de iOS-app kopieert dezelfde inhoud); de website schrijft niets opni
 | `/kerkvaders/` + detail | 31 Vaders: leven, leer, werken, citaat | `church.json` |
 | `/heiligen/` + detail | 458 heiligen, doorzoekbaar | `saints.json`, `icons.json` |
 | `/artikelen/` + detail | 42 artikelen over gebed, vasten, traditie en geschiedenis | `church.json` |
-| `/leesplannen/` | De 8 leesplannen | `plans.json` |
+| `/tijdlijn/` | Concilies, Vaders en tien keerpunten per eeuw, per Kerk te filteren | `councils.json`, `church.json`; de keerpunten staan in de pagina zelf |
+| `/hulp/` | Veelgestelde vragen en contact | eigen tekst van de site |
 | `/privacy/`, `/voorwaarden/`, `/bronnen/` | Juridische teksten en licenties | `assets/legal`, README van de app |
 
-De keuze van de Kerk (in de kop van elke pagina) wordt alleen in de browser bewaard en geldt voor alle pagina's.
+## Op elke pagina
 
-Het startscherm (`src/components/Hero.astro`) volgt het openingsscherm van de app: gouden stralen achter het kruis van de gekozen
-Kerk, A G A P E letter voor letter, dan "GOD IS LIEFDE". Alleen `opacity` en `transform` bewegen; met *reduce motion* staat het stil,
-en binnen één bezoek speelt de opening maar één keer. De lettertypen (Cinzel, EB Garamond, Source Sans 3) komen uit
-`@fontsource` en worden met de site meegeleverd: er gaan geen verzoeken naar Google.
+- **Menu, zoeken en instellingen** staan in de kop (`Header.astro`). Het menu, de footer en de zoekfunctie lezen dezelfde lijst: `src/lib/nav.ts`.
+- **Zoeken** (`Search.astro`, ook met `/` of Ctrl+K) zoekt in heiligen, Vaders, concilies, artikelen, gebeden en bijbelboeken, en begrijpt plaatsen als "Joh 3:16". De lijst wordt bij het bouwen gemaakt (`src/pages/data/site-index.json.ts`).
+- **Instellingen** (`Settings.astro`, `src/lib/settings.ts`): Kerk, licht of donker, lettergrootte, lettertype, Engels ernaast, rustig beeld. Alles blijft in de browser van de bezoeker; er is geen account.
+- **Iconen** zijn eigen tekeningen in `Icon.astro`. De boog van een kerkdeur keert terug in het logo, de iconen en de foto's (`.arch`, `.medal`, `.hero-arch`, `.door`).
+
+De lettertypen (Cinzel, EB Garamond, Source Sans 3) komen uit `@fontsource` en worden met de site meegeleverd: er gaan geen
+verzoeken naar Google. Met *reduce motion*, of met "Rustig beeld", staat alles stil.
 
 ## Ontwikkelen
 
@@ -38,6 +42,7 @@ en binnen één bezoek speelt de opening maar één keer. De lettertypen (Cinzel
 npm install
 npm run dev      # http://localhost:4321
 npm run build    # statische site in dist/
+npm run check    # controleert de kalender en het herkennen van bijbelplaatsen (Node 22)
 ```
 
 ## Inhoud bijwerken
@@ -47,6 +52,7 @@ Na een wijziging in de app, met AGAPE-Android3 naast deze map:
 ```sh
 python3 -I tools/sync_content.py ../AGAPE-Android3
 python3 -I tools/sync_crossrefs.py ../AGAPE-Android3
+python3 -I tools/sync_bible.py ../AGAPE-Android3
 ```
 
 Dit schrijft de Nederlandse inhoud naar `src/data/`, de heiligen per dag naar `public/data/`, en kopieert de iconen
@@ -62,4 +68,5 @@ Elke push naar `main` bouwt de site en zet hem op GitHub Pages (`.github/workflo
 https://gabriel360110l.github.io/AGAPE-website/
 
 Eenmalig instellen: *Settings → Pages → Build and deployment → Source: GitHub Actions*. Omdat de site onder
-`/AGAPE-website/` staat, maakt `tools/make_relative.py` na het bouwen alle links relatief.
+`/AGAPE-website/` staat, maakt `tools/make_relative.py` na het bouwen alle links relatief
+en schrijft het `sitemap.xml`. Verhuist de site naar een eigen adres, pas dan `site` in `astro.config.mjs` aan.

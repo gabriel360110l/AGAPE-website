@@ -7,14 +7,14 @@ import church from '../data/church.json';
 const guides = church.articles.filter((a: any) => a.calendar).sort((a: any, b: any) => a.calendar - b.calendar);
 ---
 <Layout title="Kalender" section="kalender" description="De kerkelijke kalender van AGAPE: feesten en vastendagen per Kerk, de dag in drie kalenders, de heiligen van elke dag en artikelen over het kerkelijk jaar.">
-  <PageHeader kicker="Kalender" title="Bid, vast en leef het jaar." lead="Feesten in goud, een streep onder vastendagen. Kies een dag voor de heiligen, het vasten en de datum in de Gregoriaanse, Juliaanse en Koptische kalender." />
+  <PageHeader icon="calendar" image="/backgrounds/sunrise_mountains_babia.jpg" kicker="Kalender" title="Bid, vast en leef het jaar." lead="Feesten in goud, een streep onder vastendagen. Kies een dag voor de heiligen, het vasten en de datum in de Gregoriaanse, Juliaanse en Koptische kalender." />
 
-  <div class="mx-auto max-w-6xl px-4 sm:px-6" data-cal>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6" data-cal>
     <div class="flex flex-wrap gap-2" role="group" aria-label="Kies je Kerk">
       {TRADITIONS.map((t) => <button type="button" class="chip" data-cal-church={t.id} aria-pressed="false">{t.name}</button>)}
     </div>
 
-    <div class="mt-6 grid gap-6 lg:grid-cols-[1.15fr_1fr]">
+    <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_1fr]">
       <div class="card p-4 sm:p-6">
         <div class="flex items-center justify-between">
           <button type="button" class="flex h-10 w-10 items-center justify-center rounded-full border border-line hover:border-accent" data-cal-prev aria-label="Vorige maand">‹</button>
@@ -52,10 +52,25 @@ const guides = church.articles.filter((a: any) => a.calendar).sort((a: any, b: a
 
     <section class="mt-16">
       <h2 class="display text-3xl sm:text-4xl">De komende twee weken</h2>
-      <ol class="mt-6 grid gap-2 sm:grid-cols-2" data-cal-next14></ol>
+      <ol class="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2" data-cal-next14></ol>
     </section>
 
-    <section class="mt-20">
+    <section id="feesten" class="mt-20 grid scroll-mt-24 grid-cols-1 gap-12 lg:grid-cols-[1.4fr_1fr]">
+      <div>
+        <h2 class="display text-3xl sm:text-4xl">De komende feesten</h2>
+        <ol class="mt-6 divide-y divide-line border-y border-line" data-cal-feasts></ol>
+      </div>
+      <div>
+        <h2 class="display text-3xl sm:text-4xl">Wanneer is het Pasen?</h2>
+        <p class="mt-3 text-muted">Soms vieren Oost en West samen, soms zitten er weken tussen. <a href="/artikelen/guide-calendars/" class="link">Hoe dat komt</a></p>
+        <table class="mt-5 w-full text-left">
+          <thead class="border-b border-accent/50 text-sm text-muted"><tr><th class="py-2 font-semibold">Jaar</th><th class="font-semibold">Orthodox</th><th class="font-semibold">Katholiek</th></tr></thead>
+          <tbody class="divide-y divide-line font-serif text-lg" data-cal-pascha></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="artikelen" class="mt-20 scroll-mt-24">
       <p class="kicker">Artikelen bij de kalender</p>
       <h2 class="display mt-3 text-3xl sm:text-4xl">Vijftien korte artikelen over het kerkelijk jaar.</h2>
       <p class="mt-3 max-w-2xl text-muted">Korte artikelen bij het kerkelijk jaar, afgestemd op jouw Kerk.</p>
@@ -77,7 +92,7 @@ const guides = church.articles.filter((a: any) => a.calendar).sort((a: any, b: a
   <script>
     import { onChurch, setChurch } from '../lib/church';
     import { asset } from '../lib/url';
-    import { todayLocal, status, feasts, coptic, fromEpochDay, epochDay, formatDay, formatShort, formatJulian, formatCoptic } from '../lib/calendar';
+    import { todayLocal, status, feasts, upcomingFeasts, inDays, orthodoxPascha, westernEaster, coptic, fromEpochDay, epochDay, formatDay, formatShort, formatJulian, formatCoptic } from '../lib/calendar';
     import type { Tradition } from '../lib/traditions';
 
     const root = document.querySelector<HTMLElement>('[data-cal]')!;
@@ -174,7 +189,7 @@ const guides = church.articles.filter((a: any) => a.calendar).sort((a: any, b: a
         const li = document.createElement('li');
         li.className = 'flex items-center gap-4 rounded-xl border border-line bg-surface px-4 py-3';
         const tone = st.level === 'STRICT' ? 'bg-primary text-on-primary' : st.level === 'FAST' ? 'bg-primary/70 text-primary' : st.level === 'NO_MEAT' ? 'bg-primary/10 text-primary' : st.level === 'FREE' ? 'bg-accent/15 text-accent-ink' : 'bg-sunken text-muted';
-        li.innerHTML = `<span class="w-20 flex-none text-sm font-semibold"></span><span class="min-w-0 flex-1"><span class="block truncate text-sm"></span><span class="block truncate text-xs text-accent-ink"></span></span><span class="h-2.5 w-2.5 flex-none rounded-full ${tone}"></span>`;
+        li.innerHTML = `<span class="w-20 flex-none text-sm font-semibold"></span><span class="min-w-0 flex-1"><span class="block text-sm"></span><span class="block text-xs text-accent-ink"></span></span><span class="h-2.5 w-2.5 flex-none rounded-full ${tone}"></span>`;
         const spans = li.querySelectorAll('span');
         spans[0].textContent = i === 0 ? 'Vandaag' : formatShort(n);
         spans[2].textContent = st.label;
@@ -183,11 +198,29 @@ const guides = church.articles.filter((a: any) => a.calendar).sort((a: any, b: a
       }
     }
 
+    function comingFeasts() {
+      q('[data-cal-feasts]').replaceChildren(...upcomingFeasts(church, today).slice(0, 8).map(({ day: n, feast }) => {
+        const li = document.createElement('li'), name = document.createElement('span'), when = document.createElement('span'), left = document.createElement('span');
+        li.className = 'grid grid-cols-[1fr_auto] items-baseline gap-x-4 py-3';
+        name.className = 'font-serif text-xl font-semibold'; name.textContent = feast.nl;
+        left.className = 'text-sm font-semibold text-accent-ink'; left.textContent = inDays(n - today);
+        when.className = 'col-span-2 text-sm text-muted'; when.textContent = formatDay(n);
+        li.append(name, left, when);
+        return li;
+      }));
+    }
+    const thisYear = fromEpochDay(today).y;
+    const firstYear = today > orthodoxPascha(thisYear) ? thisYear + 1 : thisYear;
+    q('[data-cal-pascha]').innerHTML = Array.from({ length: 6 }, (_, i) => firstYear + i).map((y) => {
+      const [o, w] = [orthodoxPascha(y), westernEaster(y)], short = (n: number) => { const x = fromEpochDay(n); return `${x.d} ${MONTHS[x.m - 1]}`; };
+      return `<tr${o === w ? ' class="text-primary"' : ''}><td class="py-2 font-caps text-base">${y}</td><td>${short(o)}</td><td>${short(w)}${o === w ? ' <span class="font-sans text-sm">(samen)</span>' : ''}</td></tr>`;
+    }).join('');
+
     onChurch((t) => {
       church = t;
       root.querySelectorAll('[data-cal-church]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.calChurch === t)));
       root.querySelectorAll<HTMLElement>('[data-traditions]').forEach((el) => (el.hidden = !el.dataset.traditions!.split(' ').includes(t)));
-      grid(); day(); next14();
+      grid(); day(); next14(); comingFeasts();
     });
   </script>
 </Layout>

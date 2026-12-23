@@ -4,7 +4,7 @@
 The pages link with absolute paths ("/gebed/"). A site published under a sub-path, such as GitHub Pages at
 https://<user>.github.io/AGAPE-website/, needs relative links instead. This rewrites every href and src in the HTML to
 a path relative to that page, adds "index.html" to folder links, and tells the browser code its root
-(<meta name="agape-root">, read by src/lib/url.ts).
+(<meta name="agape-root">, read by src/lib/url.ts). It also writes sitemap.xml, from the canonical link of each page.
 
 Usage, after `npm run build`:
 
@@ -15,11 +15,13 @@ import re
 import sys
 
 ATTR = re.compile(r'(href|src|action)="/([^"/][^"]*|)"')
+CANONICAL = re.compile(r'<link rel="canonical" href="([^"]+)"')
 CSS_URL = re.compile(r"""url\((["']?)/(?!/)""")
 
 
 def rewrite(site: str):
     pages = 0
+    urls = []
     for folder, _, files in os.walk(site):
         rel = os.path.relpath(folder, site)
         depth = 0 if rel == "." else rel.count(os.sep) + 1
@@ -39,6 +41,9 @@ def rewrite(site: str):
             with open(path, encoding="utf-8") as f:
                 html = f.read()
 
+            if name == "index.html" and (m := CANONICAL.search(html)):
+                urls.append(m.group(1))
+
             def fix(m):
                 target, _, fragment = m.group(2).partition("#")
                 if target == "" or target.endswith("/"):
@@ -54,6 +59,10 @@ def rewrite(site: str):
                 f.write(html)
             pages += 1
     open(os.path.join(site, ".nojekyll"), "w").close()
+    with open(os.path.join(site, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+        f.writelines(f"<url><loc>{u}</loc></url>\n" for u in sorted(urls))
+        f.write("</urlset>\n")
     print(f"{pages} pages made relative in {site}")
 
 

@@ -1,0 +1,90 @@
+---
+/** Search the whole site: pages, Bible books, saints, Fathers, councils, articles and prayers. Opened by [data-open="search"], "/" or Ctrl+K. */
+import Icon from './Icon.astro';
+import { NAV } from '../lib/nav';
+const quick = [NAV[0].links[0], NAV[1].links[0], NAV[2].links[0], NAV[3].links[0], NAV[4].links[1], NAV[0].links[2]];
+---
+<dialog class="panel panel-top" data-dialog="search" aria-label="Zoeken op de hele site">
+  <form class="flex items-center gap-3 border-b border-line px-5 focus-within:border-accent" role="search" data-site-search>
+    <Icon name="search" class="h-6 w-6 text-accent" />
+    <label class="sr-only" for="site-q">Zoek op de hele site</label>
+    <input id="site-q" type="search" autocomplete="off" placeholder="Zoek een heilige, een gebed of Joh 3:16" class="h-16 min-w-0 flex-1 bg-transparent font-serif text-xl text-ink outline-none placeholder:text-faint" />
+    <button type="button" class="icon-btn" data-close aria-label="Sluiten"><Icon name="close" /></button>
+  </form>
+  <div class="max-h-[65vh] overflow-y-auto p-3">
+    <p class="sr-only" role="status" data-site-status></p>
+    <div data-site-quick>
+      <p class="kicker px-3 pb-2 pt-3">Snel naar</p>
+      <ul class="grid gap-1 sm:grid-cols-2">
+        {quick.map((l) => <li><a href={l.href} class="hit"><span class="medal"><Icon name={l.icon} /></span><span class="font-semibold">{l.label}</span></a></li>)}
+      </ul>
+    </div>
+    <ul class="grid gap-1" data-site-results></ul>
+  </div>
+  <template data-icons>
+    {(['bible', 'saint', 'father', 'council', 'article', 'candle', 'info', 'arrow', 'search'] as const).map((n) => <span data-icon={n}><Icon name={n} /></span>)}
+  </template>
+</dialog>
+
+<script>
+  import { asset, link } from '../lib/url';
+  import { refParser } from '../lib/ref';
+  import { fold } from '../lib/text';
+  type Item = { t: string; n: string; s: string; u: string };
+  const dialog = document.querySelector<HTMLDialogElement>('[data-dialog="search"]')!;
+  const input = dialog.querySelector<HTMLInputElement>('input')!;
+  const list = dialog.querySelector<HTMLElement>('[data-site-results]')!;
+  const quick = dialog.querySelector<HTMLElement>('[data-site-quick]')!;
+  const status = dialog.querySelector<HTMLElement>('[data-site-status]')!;
+  const icons = dialog.querySelector<HTMLTemplateElement>('[data-icons]')!.content;
+
+  let index: Promise<{ items: (Item & { f: string; fs: string })[]; parse: ReturnType<typeof refParser>; books: any[] }> | null = null;
+  const load = () => (index ??= fetch(asset('data/site-index.json')).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    .then((d) => ({ items: d.items.map((i: Item) => ({ ...i, f: fold(i.n), fs: fold(i.s) })), parse: refParser(d.books), books: d.books }))
+    .catch((e) => { index = null; throw e; }));
+  dialog.addEventListener('agape:open', () => { load().catch(() => {}); input.select(); });
+
+  const row = (icon: string, name: string, sub: string, url: string) => {
+    const li = document.createElement('li'), a = document.createElement('a'), medal = document.createElement('span'), text = document.createElement('span');
+    a.href = link(url); a.className = 'hit';
+    medal.className = 'medal'; medal.append(icons.querySelector(`[data-icon="${icon}"]`)!.firstElementChild!.cloneNode(true));
+    text.className = 'min-w-0';
+    const n = document.createElement('span'), s = document.createElement('span');
+    n.className = 'block truncate font-serif text-lg leading-snug'; n.textContent = name;
+    s.className = 'block truncate text-sm text-muted'; s.textContent = sub;
+    text.append(n, s); a.append(medal, text); li.append(a);
+    return li;
+  };
+
+  async function search() {
+    const raw = input.value.trim(), q = fold(raw);
+    quick.hidden = !!q;
+    if (!q) { list.replaceChildren(); status.textContent = ''; return; }
+    const all = [row('search', `Zoek “${raw}” in de Bijbel`, 'In elk vers van de Statenvertaling', `/bijbel/zoeken/`)];
+    all[0].querySelector('a')!.href += `?q=${encodeURIComponent(raw)}`;
+    try {
+      const { items, parse, books } = await load();
+      if (input.value.trim() !== raw) return;
+      const words = q.split(/\s+/);
+      // Best first: the name starts with the query, then a word of the name does, then any match.
+      const score = (i: { f: string; fs: string }) => i.f.startsWith(q) ? 0 : i.f.includes(` ${q}`) ? 1 : words.every((w) => i.f.includes(w)) ? 2 : words.every((w) => i.f.includes(w) || i.fs.includes(w)) ? 3 : 9;
+      const hits = items.map((i) => [score(i), i] as const).filter(([s]) => s < 9).sort((a, b) => a[0] - b[0]).slice(0, 24).map(([, i]) => row(i.t, i.n, i.s, i.u));
+      const ref = /\d/.test(raw) ? parse(raw) : null;
+      if (ref) hits.unshift(row('arrow', `${books[ref[0]].name} ${ref[1]}${ref[2] ? `:${ref[2]}` : ''}`, 'Ga naar deze plaats in de Bijbel', `/bijbel/${books[ref[0]].id.toLowerCase()}/${ref[1]}/${ref[2] ? `#v${ref[2]}` : ''}`));
+      all.unshift(...hits);
+      status.textContent = `${hits.length} resultaten`;
+    } catch (e) { status.textContent = 'De zoeklijst kon niet worden geladen.'; }
+    list.replaceChildren(...all);
+  }
+  input.addEventListener('input', search);
+  dialog.querySelector('form')!.addEventListener('submit', async (e) => { e.preventDefault(); await search(); list.querySelector('a')?.click(); });
+  // Arrow keys walk through the results.
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const stops = [input, ...Array.from(dialog.querySelectorAll<HTMLElement>('.hit')).filter((a) => a.offsetParent)];
+    const at = stops.indexOf(document.activeElement as HTMLElement);
+    e.preventDefault();
+    stops[Math.max(0, Math.min(stops.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))].focus();
+  });
+  list.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) dialog.close(); });
+</script>

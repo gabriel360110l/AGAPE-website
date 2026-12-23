@@ -7,6 +7,9 @@ import Cross from '../components/Cross.astro';
     <Cross kind="byzantine" class="mx-auto h-14 w-10 text-accent" />
     <h1 class="display mt-6 text-5xl">Deze pagina is er niet.</h1>
     <p class="mt-4 font-serif text-xl italic text-muted">“Zoekt, en gij zult vinden.” · Matteüs 7:7</p>
-    <a href="/" class="btn-primary mt-8">Naar de beginpagina</a>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href="/" class="btn-primary">Naar de beginpagina</a>
+      <button type="button" class="btn-ghost" data-open="search">Zoek op de site</button>
+    </div>
   </section>
 </Layout>

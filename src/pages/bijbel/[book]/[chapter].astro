@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import Layout from '../../../layouts/Layout.astro';
 import books from '../../../data/books.json';
+import Icon from '../../../components/Icon.astro';
 import { TRADITIONS } from '../../../lib/traditions';
 
 export function getStaticPaths() {
@@ -55,7 +56,7 @@ const notes = [
 const only = book.traditions.length < 3 ? book.traditions.map((t: string) => TRADITIONS.find((x) => x.id === t)!.name).join(', ') : '';
 ---
 <Layout title={`${book.name} ${ch.n}`} section="bijbel" description={ch.shortSummary ?? `${book.name} ${ch.n} in de Statenvertaling, met uitleg en kruisverwijzingen.`}>
-  <div class="reader mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 sm:pt-12">
+  <div class="reader mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6 sm:pt-12">
     <nav class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted" aria-label="Kruimelpad">
       <a href="/bijbel/" class="hover:text-primary">Bijbel</a><span aria-hidden="true">›</span>
       <a href={href(book.id, all[0])} class="hover:text-primary">{book.name}</a><span aria-hidden="true">›</span>
@@ -75,6 +76,8 @@ const only = book.traditions.length < 3 ? book.traditions.map((t: string) => TRA
             {all.map((n: number) => <a href={href(book.id, n)} class:list={['rounded-lg py-1.5 text-center text-sm', n === ch.n ? 'bg-primary text-on-primary' : 'hover:bg-sunken']}>{n}</a>)}
           </div>
         </details>
+        <button type="button" class="btn-ghost" data-listen hidden><span data-play class="flex items-center gap-2"><Icon name="listen" class="h-5 w-5 text-accent" />Luister</span><span data-stop class="flex items-center gap-2" hidden><Icon name="stop" class="h-5 w-5 text-accent" />Stop</span></button>
+        <button type="button" class="btn-ghost" data-open="settings"><Icon name="text" class="h-5 w-5 text-accent" />Letters</button>
         {hasWeb && (
           <label class="btn-ghost cursor-pointer select-none">
             <input type="checkbox" class="accent-[rgb(var(--primary))]" data-parallel /> Naast het Engels
@@ -87,10 +90,7 @@ const only = book.traditions.length < 3 ? book.traditions.map((t: string) => TRA
       <article class="bible-text" data-text lang="nl">
         {ch.verses.map(([v, sv, web]: [number, string, string]) => (
           <span class="v" id={`v${v}`}>
-            {refs[v] ? (
-              <button type="button" class="vn has-refs" data-verse={v} aria-label={`Vers ${v}: kruisverwijzingen`}>{v}</button>
-            ) : <span class="vn">{v}</span>}
-            <span class="sv">{sv || web}</span>
+            <button type="button" class:list={['vn', refs[v] && 'has-refs']} data-verse={v} aria-label={`Vers ${v}: delen${refs[v] ? ' en kruisverwijzingen' : ''}`}>{v}</button><span class="sv">{sv || web}</span>
             {hasWeb && <span class="web" lang="en">{web}</span>}
           </span>
         ))}
@@ -106,7 +106,7 @@ const only = book.traditions.length < 3 ? book.traditions.map((t: string) => TRA
         )}
         {Object.keys(refs).length > 0 && (
           <div class="rounded-card border border-accent/30 bg-sunken/50 p-5 text-sm leading-relaxed text-muted">
-            <p><span class="font-semibold text-accent-ink">Gouden versnummers</span> hebben kruisverwijzingen. Klik erop om te zien waar de Schrift naar hetzelfde wijst.</p>
+            <p><span class="font-semibold text-accent-ink">Gouden versnummers</span> hebben kruisverwijzingen. Klik op een nummer om ze te zien, of om het vers te kopiëren of te delen.</p>
             <a href={`/bijbel/verwijzingen/#${book.id}.${ch.n}`} class="link mt-2 inline-block">Bekijk in het boogdiagram</a>
           </div>
         )}
@@ -140,8 +140,8 @@ const only = book.traditions.length < 3 ? book.traditions.map((t: string) => TRA
     )}
 
     <nav class="mt-16 grid gap-4 sm:grid-cols-2" aria-label="Verder lezen">
-      {prev ? <a href={href(prev.id, prev.n)} class="card p-5 hover:border-accent"><span class="kicker">← Vorige</span><span class="mt-1 block font-serif text-xl">{prev.name} {prev.n}</span></a> : <span></span>}
-      {next && <a href={href(next.id, next.n)} class="card p-5 text-right hover:border-accent"><span class="kicker">Volgende →</span><span class="mt-1 block font-serif text-xl">{next.name} {next.n}</span></a>}
+      {prev ? <a href={href(prev.id, prev.n)} data-turn="prev" class="card p-5 hover:border-accent"><span class="kicker">← Vorige</span><span class="mt-1 block font-serif text-xl">{prev.name} {prev.n}</span></a> : <span></span>}
+      {next && <a href={href(next.id, next.n)} data-turn="next" class="card p-5 text-right hover:border-accent"><span class="kicker">Volgende →</span><span class="mt-1 block font-serif text-xl">{next.name} {next.n}</span></a>}
     </nav>
     <p class="mt-10 text-xs text-faint">Statenvertaling 1637 met apocriefen en World English Bible: publiek domein. Kruisverwijzingen: OpenBible.info (CC BY).</p>
   </div>
@@ -149,50 +149,102 @@ const only = book.traditions.length < 3 ? book.traditions.map((t: string) => TRA
   <dialog class="xref-dialog" data-xref-dialog aria-labelledby="xref-title">
     <form method="dialog" class="flex items-start justify-between gap-4">
       <div>
-        <p class="kicker">Kruisverwijzingen</p>
-        <p id="xref-title" class="mt-1 font-serif text-2xl" data-xref-title></p>
+        <p id="xref-title" class="font-serif text-2xl" data-xref-title></p>
       </div>
-      <button class="flex h-9 w-9 flex-none items-center justify-center rounded-full border border-line hover:border-accent" aria-label="Sluiten">✕</button>
+      <button class="icon-btn" aria-label="Sluiten"><Icon name="close" /></button>
     </form>
     <p class="mt-3 font-serif text-lg italic leading-relaxed text-muted" data-xref-verse></p>
-    <ul class="mt-5 grid gap-1.5 sm:grid-cols-2" data-xref-list></ul>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <button type="button" class="btn-primary" data-copy><Icon name="copy" /><span aria-live="polite">Kopieer</span></button>
+      <button type="button" class="btn-ghost" data-share hidden><Icon name="share" class="h-5 w-5 text-accent" />Deel</button>
+    </div>
+    <div class="mt-7" data-xref-wrap>
+      <p class="font-semibold">Kruisverwijzingen</p>
+      <ul class="mt-3 grid gap-1.5 sm:grid-cols-2" data-xref-list></ul>
+    </div>
   </dialog>
 
   <script type="application/json" id="xref-data" set:html={JSON.stringify({ book: book.name, ch: ch.n, refs })} />
   <script>
-    import { page } from '../../../lib/url';
+    import { link } from '../../../lib/url';
+    import { onSetting, setSetting } from '../../../lib/settings';
     const data = JSON.parse(document.getElementById('xref-data')!.textContent!);
     const dialog = document.querySelector<HTMLDialogElement>('[data-xref-dialog]')!;
     const text = document.querySelector<HTMLElement>('[data-text]')!;
+    let share: { title: string; text: string; url: string };
+    const copyLabel = dialog.querySelector<HTMLElement>('[data-copy] span')!;
+    dialog.querySelector('[data-copy]')!.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(`${share.text}\n${share.url}`); copyLabel.textContent = 'Gekopieerd'; } catch (e) { copyLabel.textContent = 'Kopiëren lukt niet'; }
+    });
+    const shareBtn = dialog.querySelector<HTMLElement>('[data-share]')!;
+    shareBtn.hidden = !navigator.share;
+    shareBtn.addEventListener('click', () => navigator.share(share).catch(() => {}));  // closing the share sheet rejects
     text.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-verse]');
       if (!btn) return;
       const v = btn.dataset.verse!;
-      dialog.querySelector('[data-xref-title]')!.textContent = `${data.book} ${data.ch}:${v}`;
-      dialog.querySelector('[data-xref-verse]')!.textContent = btn.parentElement!.querySelector('.sv')!.textContent;
+      const verse = btn.parentElement!.querySelector('.sv')!.textContent!;
+      const place = `${data.book} ${data.ch}:${v}`;
+      dialog.querySelector('[data-xref-title]')!.textContent = place;
+      dialog.querySelector('[data-xref-verse]')!.textContent = verse;
+      const here = `${location.origin}${location.pathname}#v${v}`;
+      share = { title: place, text: `“${verse.trim()}” (${place})`, url: here };
+      copyLabel.textContent = 'Kopieer';
+      dialog.querySelector<HTMLElement>('[data-xref-wrap]')!.hidden = !data.refs[v];
       const list = dialog.querySelector('[data-xref-list]')!;
-      list.replaceChildren(...data.refs[v].map(([label, url]: [string, string]) => {
+      list.replaceChildren(...(data.refs[v] ?? []).map(([label, url]: [string, string]) => {
         const li = document.createElement('li');
         const a = document.createElement('a');
-        const [path, hash] = url.split('#');
-        a.href = page(path) + '#' + hash; a.textContent = label;
+        a.href = link(url); a.textContent = label;
         a.className = 'block rounded-xl border border-line bg-surface px-3 py-2 font-serif text-lg hover:border-accent hover:text-primary';
         li.append(a);
         return li;
       }));
       dialog.showModal();
     });
-    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('li a')) dialog.close(); });
+
+    // Read aloud with a Dutch voice of the device, verse by verse; the verse being read is marked.
+    const listen = document.querySelector<HTMLButtonElement>('[data-listen]')!;
+    const voice = () => speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith('nl'));
+    if ('speechSynthesis' in window) {
+      let run = 0;
+      const ready = () => { listen.hidden = !voice(); };
+      ready();
+      speechSynthesis.addEventListener?.('voiceschanged', ready);
+      const mark = (el?: Element) => { text.querySelector('.is-read')?.classList.remove('is-read'); el?.classList.add('is-read'); };
+      const show = (on: boolean) => { listen.querySelector<HTMLElement>('[data-play]')!.hidden = on; listen.querySelector<HTMLElement>('[data-stop]')!.hidden = !on; };
+      const stop = () => { run++; speechSynthesis.cancel(); mark(); show(false); };
+      const say = (list: HTMLElement[], i: number, id: number) => {
+        if (id !== run) return;
+        if (i >= list.length) { stop(); return; }
+        const u = new SpeechSynthesisUtterance(list[i].querySelector('.sv')!.textContent!);
+        u.voice = voice()!; u.lang = u.voice.lang; u.rate = 0.92;
+        u.onstart = () => { if (id === run) { mark(list[i]); list[i].scrollIntoView({ block: 'center' }); } };
+        u.onend = () => say(list, i + 1, id);
+        u.onerror = () => { if (id === run) stop(); };
+        speechSynthesis.speak(u);
+      };
+      listen.addEventListener('click', () => {
+        if (!listen.querySelector<HTMLElement>('[data-stop]')!.hidden) { stop(); return; }
+        speechSynthesis.cancel();
+        show(true);
+        say(Array.from(text.querySelectorAll<HTMLElement>('.v')), 0, ++run);
+      });
+      addEventListener('pagehide', stop);
+    }
+
+    // The left and right arrow keys turn the page.
+    document.addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || document.querySelector('dialog[open]') || (e.target as HTMLElement).closest('input, select, textarea')) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') document.querySelector<HTMLAnchorElement>(`[data-turn="${e.key === 'ArrowLeft' ? 'prev' : 'next'}"]`)?.click();
+    });
 
     // Side by side with the World English Bible, remembered in this browser.
     const parallel = document.querySelector<HTMLInputElement>('[data-parallel]');
     if (parallel) {
-      const set = (on: boolean) => { text.classList.toggle('is-parallel', on); parallel.checked = on; };
-      try { set(localStorage.getItem('agape-parallel') === '1'); } catch (e) {}
-      parallel.addEventListener('change', () => {
-        set(parallel.checked);
-        try { localStorage.setItem('agape-parallel', parallel.checked ? '1' : '0'); } catch (e) {}
-      });
+      onSetting('parallel', (v) => { parallel.checked = v === '1'; text.classList.toggle('is-parallel', parallel.checked); });
+      parallel.addEventListener('change', () => setSetting('parallel', parallel.checked ? '1' : '0'));
     }
     const picker = document.querySelector<HTMLDetailsElement>('[data-picker]');
     document.addEventListener('click', (e) => { if (picker?.open && !picker.contains(e.target as Node)) picker.open = false; });

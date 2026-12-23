@@ -1,67 +1,59 @@
 ---
 /**
- * The start screen of the site. It echoes the app's opening (ui/intro/Intro.kt): golden rays behind the cross of the
- * Church, A G A P E spelled letter by letter, then "<KERK> · GOD IS LIEFDE". The cross follows the visitor's Church.
- * Only opacity and transform are animated; with prefers-reduced-motion it is shown still.
+ * The start screen of the site: the name spelled letter by letter, as in the app's opening, beside the door of a church.
+ * The cross above the arch follows the visitor's Church. With reduced motion it is shown still.
  */
 import Cross from './Cross.astro';
+import Icon from './Icon.astro';
 import { TRADITIONS } from '../lib/traditions';
 const letters = ['A', 'G', 'A', 'P', 'E'];
-const motes = [8, 19, 31, 44, 57, 68, 79, 90];
+const motes = [12, 28, 41, 57, 70, 86];
 ---
 <section class="hero" data-hero aria-labelledby="hero-title">
-  <img src="/backgrounds/art_dome.jpg" alt="" class="hero-photo" fetchpriority="high" />
-  <div class="hero-rays" aria-hidden="true"></div>
-  <div class="hero-halo" aria-hidden="true"></div>
-  <div class="hero-motes" aria-hidden="true">
-    {motes.map((x, i) => <span style={`left:${x}%;animation-delay:${i * 1.7}s;animation-duration:${12 + (i % 3) * 3}s;--dx:${i % 2 ? 24 : -24}px`}></span>)}
-  </div>
+  <div class="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-x-14 gap-y-10 px-4 pb-28 pt-10 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:pb-32 lg:pt-14">
+    <div class="text-center lg:text-left">
+      <p class="hero-god"><span lang="el">ἀγάπη</span> · God is liefde</p>
+      <h1 id="hero-title" class="hero-title" aria-label="AGAPE">
+        {letters.map((l, i) => <span aria-hidden="true" style={`--i:${i}`}>{l}</span>)}
+      </h1>
+      <p class="hero-claim mx-auto mt-6 max-w-xl font-serif text-[1.65rem] leading-tight sm:text-4xl sm:leading-tight lg:mx-0">
+        Lees de Schrift en bid met de Kerk, in <em class="text-primary">jouw</em> traditie.
+      </p>
 
-  <div class="mx-auto flex max-w-3xl flex-col items-center px-5 py-14 text-center">
-    <div class="hero-cross" aria-hidden="true">
-      {TRADITIONS.map((t) => <span data-hero-cross={t.id}><Cross kind={t.cross} class="" /></span>)}
-    </div>
-    <h1 id="hero-title" class="hero-title" aria-label="AGAPE">
-      {letters.map((l, i) => <span aria-hidden="true" style={`--i:${i}`}>{l}</span>)}
-    </h1>
-    <p class="hero-god"><span data-hero-church class="block sm:inline">Oosters-Orthodox</span><span class="hidden sm:inline"> · </span><span class="mt-1 block sm:mt-0 sm:inline">GOD IS LIEFDE</span></p>
-
-    <p class="hero-claim mt-9 max-w-xl font-serif text-[1.45rem] leading-snug sm:text-3xl">
-      Schrift en gebed in de traditie van <em>jouw</em> Kerk.
-    </p>
-    <p class="hero-claim mt-3 max-w-lg font-serif text-lg leading-relaxed opacity-75">
-      De Heilige Schrift, de getijden, de heiligen en de Vaders, voor Oosters-Orthodoxe, Oriëntaals-Orthodoxe en Katholieke christenen.
-    </p>
-
-    <div class="hero-actions mt-8 flex flex-col items-center gap-5">
-      <div class="flex flex-wrap justify-center gap-2" role="group" aria-label="Kies je Kerk">
-        {TRADITIONS.map((t) => <button type="button" class="hero-chip" data-hero-church-btn={t.id} aria-pressed="false">{t.name}</button>)}
-      </div>
-      <div class="flex flex-col gap-3 sm:flex-row">
-        <a href="/bijbel/" class="btn-primary">Lees de Bijbel</a>
-        <a href="/gebed/" class="btn-ghost">Bid de getijden</a>
+      <div class="hero-actions">
+        <form action="/bijbel/zoeken/" role="search" class="mx-auto mt-8 flex max-w-xl items-center rounded-full border border-accent/60 bg-raised p-1.5 pl-5 shadow-soft focus-within:border-primary lg:mx-0">
+          <Icon name="search" class="h-5 w-5 text-accent" />
+          <label class="sr-only" for="hq">Zoek in de Bijbel</label>
+          <input id="hq" name="q" type="search" required placeholder="Zoek een woord of Psalm 23" class="h-11 min-w-0 flex-1 bg-transparent px-3 font-serif text-lg text-ink outline-none placeholder:text-faint" />
+          <button class="btn-primary" type="submit">Zoek</button>
+        </form>
+        <div class="mt-5 flex flex-wrap justify-center gap-3 lg:justify-start">
+          <a href="/bijbel/" class="btn-ghost"><Icon name="bible" class="h-5 w-5 text-accent" />Lees de Bijbel</a>
+          <a href="/gebed/" class="btn-ghost"><Icon name="candle" class="h-5 w-5 text-accent" />Bid de getijden</a>
+        </div>
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-2 lg:justify-start" role="group" aria-label="Kies je Kerk">
+          <span class="w-full text-sm text-muted lg:w-auto lg:pr-1">Jouw Kerk:</span>
+          {TRADITIONS.map((t) => <button type="button" class="hero-chip" data-hero-church={t.id} aria-pressed="false">{t.name}</button>)}
+        </div>
       </div>
     </div>
 
-    <a href="#wie-wij-zijn" class="hero-scroll mt-10 text-[rgb(var(--hero-gold))]" aria-label="Verder naar beneden">
-      <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
-    </a>
+    <div class="hero-door" aria-hidden="true">
+      <div class="hero-rays"></div>
+      <div class="hero-cross">{TRADITIONS.map((t) => <span data-church-only={t.id} hidden><Cross kind={t.cross} class="" /></span>)}</div>
+      <div class="hero-arch">
+        <img src="/backgrounds/art_byzantine_cathedral_nave.jpg" alt="" width="1080" height="1440" fetchpriority="high" />
+        <div class="hero-motes">{motes.map((x, i) => <span style={`left:${x}%;animation-delay:${i * 1.7}s;animation-duration:${12 + (i % 3) * 3}s;--dx:${i % 2 ? 24 : -24}px`}></span>)}</div>
+      </div>
+    </div>
   </div>
 </section>
 
 <script>
   import { onChurch, setChurch } from '../lib/church';
-  import { TRADITIONS } from '../lib/traditions';
-  const root = document.querySelector<HTMLElement>('[data-hero]')!;
-  const name = root.querySelector<HTMLElement>('[data-hero-church]')!;
-  root.querySelectorAll<HTMLButtonElement>('[data-hero-church-btn]').forEach((b) =>
-    b.addEventListener('click', () => setChurch(b.dataset.heroChurchBtn as any)),
-  );
-  onChurch((t) => {
-    root.querySelectorAll<HTMLElement>('[data-hero-cross]').forEach((c) => c.toggleAttribute('data-on', c.dataset.heroCross === t));
-    root.querySelectorAll<HTMLElement>('[data-hero-church-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.heroChurchBtn === t)));
-    name.textContent = TRADITIONS.find((x) => x.id === t)!.name;
-  });
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-hero-church]');
+  btns.forEach((b) => b.addEventListener('click', () => setChurch(b.dataset.heroChurch as any)));
+  onChurch((t) => btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.heroChurch === t))));
   // The opening plays once per visit; later pages show it at rest.
-  try { setTimeout(() => sessionStorage.setItem('agape-hero', '1'), 4500); } catch (e) {}
+  setTimeout(() => { try { sessionStorage.setItem('agape-hero', '1'); } catch (e) {} }, 3500);
 </script>

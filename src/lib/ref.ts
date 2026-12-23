@@ -14,7 +14,9 @@ export function refParser(books: RefBook[]) {
     if (ALIAS[k]) return books.findIndex((b) => b.id === ALIAS[k]);
     const exact = normNames.indexOf(k);
     if (exact >= 0) return exact;
-    return normNames.findIndex((n) => n.startsWith(k) || n.startsWith(k.replace(/h/g, '')) || n.replace(/h/g, '').startsWith(k.replace(/h/g, '')));
+    // The plain start of a name first ("Joh"), only then a spelling that differs in an h ("Mattheus", "Korinthiers").
+    const plain = normNames.findIndex((n) => n.startsWith(k));
+    return plain >= 0 ? plain : normNames.findIndex((n) => n.replace(/h/g, '').startsWith(k.replace(/h/g, '')));
   };
   /** [book index, chapter, verse (0 = whole chapter)], or null. */
   return (q: string): [number, number, number] | null => {

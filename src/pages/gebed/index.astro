@@ -11,16 +11,16 @@ const guideIds = ['guide-why-pray', 'guide-how-to-pray-eo', 'guide-how-to-pray-o
 const guides = guideIds.map((id) => church.articles.find((a: any) => a.id === id)).filter(Boolean) as any[];
 ---
 <Layout title="Gebed" section="gebed" description="De getijden van elke Kerk in AGAPE: Horologion, Agpeya en Getijdengebed, met alle uren, gebeden, het gebedssnoer en de rozenkrans.">
-  <PageHeader kicker="Gebed · de uren van de dag" title="Bid met de hele Kerk." lead="De Kerk bidt op vaste uren om de hele dag te heiligen. Hier staan alle uren volledig uitgeschreven, met de psalmen uit de Statenvertaling. Kies je Kerk en begin." image="/backgrounds/art_candles.jpg">
+  <PageHeader icon="candle" kicker="Gebed · de uren van de dag" title="Bid met de hele Kerk." lead="De Kerk bidt op vaste uren om de hele dag te heiligen. Hier staan alle uren volledig uitgeschreven, met de psalmen uit de Statenvertaling. Kies je Kerk en begin." image="/backgrounds/church_candles_ljubljana.jpg">
     <nav class="mt-8 flex flex-wrap gap-2">
-      {PRAYER_BOOKS.map((b) => <a href={`#${b.slug}`} class="btn border border-cream/25 text-cream hover:border-gold"><Cross kind={b.info.cross} class="h-4 w-3 text-gold" />{b.data.book}</a>)}
-      <a href="#gebeden" class="btn border border-cream/25 text-cream hover:border-gold">Gebeden</a>
-      <a href="#leren-bidden" class="btn border border-cream/25 text-cream hover:border-gold">Leren bidden</a>
+      {PRAYER_BOOKS.map((b) => <a href={`#${b.slug}`} class="btn-ghost"><Cross kind={b.info.cross} class="h-4 w-3 text-accent" />{b.data.book}</a>)}
+      <a href="#gebeden" class="btn-ghost">Gebeden</a>
+      <a href="#leren-bidden" class="btn-ghost">Leren bidden</a>
     </nav>
   </PageHeader>
 
-  <section id="leren-bidden" class="mx-auto max-w-6xl scroll-mt-20 px-4 pt-16 sm:px-6">
-    <div class="grid gap-10 lg:grid-cols-[1fr_2fr]">
+  <section id="leren-bidden" class="mx-auto max-w-7xl scroll-mt-20 px-4 pt-16 sm:px-6">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_2fr]">
       <div>
         <p class="kicker">Leren bidden</p>
         <h2 class="display mt-3 text-4xl sm:text-5xl">Heere, leer ons bidden.</h2>
@@ -40,23 +40,23 @@ const guides = guideIds.map((id) => church.articles.find((a: any) => a.id === id
     </div>
   </section>
 
-  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
     {PRAYER_BOOKS.map((b) => (
       <section id={b.slug} class="scroll-mt-20 border-b border-line py-16" data-book={b.tradition}>
-        <div class="grid gap-10 lg:grid-cols-[1fr_2fr]">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_2fr]">
           <div>
             <Cross kind={b.info.cross} class="h-12 w-9 text-accent" />
             <p class="kicker mt-5">{b.info.name}</p>
-            <h2 class="display mt-2 text-5xl">{b.data.book}</h2>
+            <h2 class="display mt-2 text-4xl sm:text-5xl">{b.data.book}</h2>
             <p class="mt-4 font-serif text-lg leading-relaxed text-muted">{b.data.intro}</p>
           </div>
           <div>
-            <ol class="grid gap-3 sm:grid-cols-2">
+            <ol class="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {b.data.hours.map((h: any) => (
                 <li>
                   <a href={`/gebed/${b.slug}/${h.id}/`} class="card group flex h-full gap-4 p-5 transition hover:border-accent hover:shadow-soft">
                     <span class="w-14 flex-none font-caps text-lg text-accent-ink">{h.time}</span>
-                    <span>
+                    <span class="min-w-0 break-words">
                       <span class="block font-serif text-xl font-semibold group-hover:text-primary">{h.name}</span>
                       <span class="block font-serif italic text-muted">{h.subtitle}</span>
                       <span class="mt-2 block text-sm leading-relaxed text-faint">{h.theme}</span>
@@ -83,7 +83,7 @@ const guides = guideIds.map((id) => church.articles.find((a: any) => a.id === id
       <h2 class="display mt-3 text-4xl sm:text-5xl">De gebeden die je hart leren.</h2>
       <div class="mt-10 grid gap-4 md:grid-cols-2">
         {extra.map((p: any) => (
-          <details class="card p-6 open:border-accent">
+          <details id={p.id} class="card scroll-mt-24 p-6 open:border-accent">
             <summary class="cursor-pointer list-none">
               <span class="block font-serif text-2xl font-semibold">{p.title}</span>
               <span class="block text-sm text-muted">{p.subtitle}</span>
@@ -97,7 +97,7 @@ const guides = guideIds.map((id) => church.articles.find((a: any) => a.id === id
       </div>
     </section>
 
-    <section class="grid gap-5 pb-4 md:grid-cols-2">
+    <section id="gebedssnoer" class="grid scroll-mt-24 gap-5 pb-4 md:grid-cols-2">
       <div class="card p-8">
         <p class="kicker">Gebedssnoer</p>
         <h3 class="display mt-2 text-3xl">De tsjotki</h3>
@@ -115,6 +115,10 @@ const guides = guideIds.map((id) => church.articles.find((a: any) => a.id === id
   </div>
   <script>
     import { onChurch } from '../../lib/church';
+    // A link to one prayer (from the search) opens it.
+    const openPrayer = () => { const el = document.getElementById(location.hash.slice(1)); if (el instanceof HTMLDetailsElement) { el.open = true; el.scrollIntoView(); } };
+    openPrayer();
+    addEventListener('hashchange', openPrayer);
     // Only the guides for the visitor's Church (the shared ones stay).
     onChurch((t) => document.querySelectorAll<HTMLElement>('[data-guides] [data-traditions]').forEach((li) => (li.hidden = !li.dataset.traditions!.split(' ').includes(t))));
   </script>

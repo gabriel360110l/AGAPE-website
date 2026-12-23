@@ -26,7 +26,10 @@ DATA = ROOT / "src" / "data"
 PUBLIC = ROOT / "public"
 
 BACKGROUNDS = [
-    "photo_gaspare_fossati_louis_haghe_vue_g_n_rale.jpg",
+    "art_byzantine_cathedral_nave.jpg",
+    "church_candles_ljubljana.jpg",
+    "church_candles_bulgaria.jpg",
+    "cloister_jeronimos.jpg",
     "photo_byzantine_mosaics_years_817_824_santa_pr.jpg",
     "photo_chora_church_constantinople_6.jpg",
     "photo_russian_orthodox_iconostasis_deventer.jpg",

@@ -1,0 +1,90 @@
+---
+import Icon from './Icon.astro';
+import Cross from './Cross.astro';
+import { NAV } from '../lib/nav';
+import { TRADITIONS } from '../lib/traditions';
+interface Props { section?: string }
+const { section } = Astro.props;
+---
+<header class="site-header sticky top-0 z-40 bg-bg/90 backdrop-blur-md">
+  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+    <a href="/" class="flex items-center gap-2.5" aria-label="AGAPE, naar de beginpagina">
+      <span class="arch flex h-10 w-8 items-center justify-center bg-primary pt-1 text-on-primary">
+        <Cross kind="byzantine" class="h-5 w-4" />
+      </span>
+      <span class="wordmark font-caps text-lg font-semibold tracking-[0.28em]">AGAPE</span>
+    </a>
+
+    <nav class="hidden items-center lg:flex" aria-label="Hoofdmenu">
+      {NAV.map((g) => (
+        <details class="nav-group relative" name="hoofdmenu" data-nav>
+          <summary class:list={['nav-top', section === g.key && 'is-current']}>
+            {g.label}<Icon name="down" class="h-3.5 w-3.5 opacity-60 transition" />
+          </summary>
+          <ul class="nav-panel">
+            {g.links.map((l) => (
+              <li>
+                <a href={l.href} class="hit">
+                  <span class="medal"><Icon name={l.icon} /></span>
+                  <span><span class="block font-serif text-lg font-semibold leading-snug">{l.label}</span><span class="block text-sm leading-snug text-muted">{l.note}</span></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-1.5">
+      <a href="/bijbel/zoeken/" class="search-pill" data-open="search" aria-label="Zoeken">
+        <Icon name="search" class="h-[1.15rem] w-[1.15rem]" /><span class="hidden xl:inline">Zoeken</span><kbd class="hidden xl:inline">/</kbd>
+      </a>
+      <button type="button" class="icon-btn relative" data-open="settings" aria-label="Instellingen">
+        <Icon name="settings" />
+      </button>
+      <button type="button" class="church-pill hidden h-10 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-raised pl-3 pr-3.5 text-sm font-semibold transition hover:border-accent sm:flex" data-open="settings" title="Kies je Kerk">
+        <span class="sr-only">Jouw Kerk: </span>
+        {TRADITIONS.map((t) => <span data-church-only={t.id} class="flex items-center gap-2" hidden><Cross kind={t.cross} class="h-4 w-3.5 text-accent" />{t.name}</span>)}
+      </button>
+      <button type="button" class="icon-btn lg:hidden" data-open="menu" aria-label="Menu"><Icon name="menu" /></button>
+    </div>
+  </div>
+</header>
+
+<dialog class="panel panel-side" data-dialog="menu" aria-label="Menu">
+  <div class="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
+    <span class="font-caps text-lg font-semibold tracking-[0.28em]">AGAPE</span>
+    <button type="button" class="icon-btn" data-close aria-label="Sluiten"><Icon name="close" /></button>
+  </div>
+  <nav class="px-4 py-3" aria-label="Menu">
+    {NAV.map((g) => (
+      <details class="border-b border-line/70" name="mobielmenu" open={section === g.key}>
+        <summary class="flex min-h-14 cursor-pointer list-none items-center gap-3 px-2 font-serif text-xl font-semibold">
+          <Icon name={g.icon} class="h-6 w-6 text-accent" /><span class="flex-1">{g.label}</span><Icon name="down" class="h-5 w-5 text-faint transition" />
+        </summary>
+        <ul class="pb-3 pl-9">
+          {g.links.map((l) => <li><a href={l.href} class="flex min-h-11 items-center rounded-lg px-2 text-muted hover:text-primary">{l.label}</a></li>)}
+        </ul>
+      </details>
+    ))}
+  </nav>
+  <div class="px-6 pb-8 pt-4">
+    <button type="button" class="btn-ghost w-full" data-open="settings"><Icon name="settings" />Kerk, licht en lettergrootte</button>
+  </div>
+</dialog>
+
+<script>
+  import { onChurch } from '../lib/church';
+  import { closeAll } from '../lib/dialogs';
+  onChurch((t) => document.querySelectorAll<HTMLElement>('[data-church-only]').forEach((el) => (el.hidden = el.dataset.churchOnly !== t)));
+
+  // The menus of the header close on a click elsewhere, on Escape and after choosing a link.
+  const groups = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-nav]'));
+  document.addEventListener('click', (e) => groups.forEach((g) => { if (g.open && (!g.contains(e.target as Node) || (e.target as HTMLElement).closest('a'))) g.open = false; }));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = groups.find((g) => g.open);
+    if (open) { open.open = false; open.querySelector('summary')!.focus(); }
+  });
+  document.querySelector('[data-dialog="menu"]')!.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) closeAll(); });
+</script>
