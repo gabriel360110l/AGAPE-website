@@ -9,6 +9,7 @@ This script reads its assets and writes the Dutch parts the website needs:
     public/data/day-*.json   the saints and feasts per day, read in the browser for "Vandaag"
     public/icons/            the saint and feast icons (public domain / CC0, Wikimedia Commons)
     public/backgrounds/      a few of the app's backgrounds
+    public/prayer_art/       the paintings of the hours; public/church_art/ those of the Church section
 
 Usage, from the website root:
 
@@ -72,6 +73,96 @@ def ordinal_eeuw(obj):
     return obj
 
 
+# Names and sources the app only has in English. Anything not listed here stays as it is.
+NAMES = {
+    # Patriarchs and popes
+    "St Gregory the Theologian": "Gregorius de Theoloog", "St John Chrysostom": "Johannes Chrysostomus", "St Tarasius": "Tarasius",
+    "St Photius the Great": "Photius de Grote", "St Tikhon": "Tichon", "St Mark the Evangelist": "Marcus de Evangelist",
+    "St Athanasius the Great": "Athanasius de Grote", "St Cyril the Great": "Cyrillus de Grote", "St Dioscorus I": "Dioscorus I",
+    "St Kyrillos VI": "Kyrillos VI", "Shenouda III": "Shenouda III", "St Severus of Antioch": "Severus van Antiochië", "St Peter": "Petrus",
+    "St Leo the Great": "Leo de Grote", "St Gregory the Great": "Gregorius de Grote", "St Pius V": "Pius V", "St John XXIII": "Johannes XXIII",
+    "St John Paul II": "Johannes Paulus II", "Francis": "Franciscus",
+    # Key figures of the councils
+    "Constantine the Great": "Constantijn de Grote", "Alexander of Alexandria": "Alexander van Alexandrië", "Athanasius (then a deacon)": "Athanasius (toen diaken)",
+    "Hosius of Córdoba": "Hosius van Córdoba", "Eusebius of Caesarea": "Eusebius van Caesarea", "Meletius of Antioch": "Meletius van Antiochië",
+    "Gregory the Theologian": "Gregorius de Theoloog", "Cyril of Jerusalem": "Cyrillus van Jeruzalem", "Gregory of Nyssa": "Gregorius van Nyssa",
+    "Nectarius of Constantinople": "Nectarius van Constantinopel", "Cyril of Alexandria": "Cyrillus van Alexandrië", "Nestorius of Constantinople": "Nestorius van Constantinopel",
+    "Pope Celestine I": "Paus Celestinus I", "John of Antioch": "Johannes van Antiochië", "Pope Leo I": "Paus Leo I",
+    "Emperor Marcian and Empress Pulcheria": "Keizer Marcianus en keizerin Pulcheria", "Dioscorus of Alexandria": "Dioscorus van Alexandrië",
+    "Anatolius of Constantinople": "Anatolius van Constantinopel", "Theodoret of Cyrus": "Theodoretus van Cyrrhus", "Emperor Justinian I": "Keizer Justinianus I",
+    "Eutychius of Constantinople": "Eutychius van Constantinopel", "Pope Vigilius": "Paus Vigilius", "Emperor Constantine IV": "Keizer Constantijn IV",
+    "Pope Agatho": "Paus Agatho", "George of Constantinople": "Georgius van Constantinopel", "Macarius of Antioch (condemned)": "Macarius van Antiochië (veroordeeld)",
+    "Maximus the Confessor (†662)": "Maximus de Belijder (†662)", "Empress Irene": "Keizerin Irene", "Patriarch Tarasius": "Patriarch Tarasius",
+    "Pope Hadrian I": "Paus Adrianus I", "John of Damascus (†749)": "Johannes van Damascus (†749)", "Theodore the Studite": "Theodorus de Studiet",
+    "Emperor Basil I": "Keizer Basilius I", "Pope Adrian II": "Paus Adrianus II", "Pope Callixtus II": "Paus Callixtus II", "Emperor Henry V": "Keizer Hendrik V",
+    "Pope Innocent II": "Paus Innocentius II", "Antipope Anacletus II": "Tegenpaus Anacletus II", "King Roger II of Sicily": "Koning Rogier II van Sicilië",
+    "St Bernard of Clairvaux": "Bernardus van Clairvaux", "Arnold of Brescia": "Arnold van Brescia", "Pope Alexander III": "Paus Alexander III",
+    "Emperor Frederick Barbarossa": "Keizer Frederik Barbarossa", "William of Tyre": "Willem van Tyrus", "Pope Innocent III": "Paus Innocentius III",
+    "St Dominic": "Dominicus", "Archbishop Stephen Langton": "Aartsbisschop Stephen Langton", "Pope Innocent IV": "Paus Innocentius IV",
+    "Emperor Frederick II": "Keizer Frederik II", "Thaddeus of Suessa": "Thaddeus van Suessa", "Pope Gregory X": "Paus Gregorius X",
+    "Emperor Michael VIII Palaiologos": "Keizer Michaël VIII Palaiologos", "St Bonaventure": "Bonaventura", "St Thomas Aquinas (died on the way)": "Thomas van Aquino (stierf onderweg)",
+    "Pope Clement V": "Paus Clemens V", "King Philip IV of France": "Koning Filips IV van Frankrijk", "King Sigismund": "Koning Sigismund",
+    "Pope Gregory XII": "Paus Gregorius XII", "Antipope John XXIII": "Tegenpaus Johannes XXIII", "Pope Martin V": "Paus Martinus V", "Jan Hus": "Johannes Hus",
+    "Pope Eugenius IV": "Paus Eugenius IV", "Emperor John VIII Palaiologos": "Keizer Johannes VIII Palaiologos", "Patriarch Joseph II": "Patriarch Jozef II",
+    "Bessarion of Nicaea": "Bessarion van Nicea", "St Mark of Ephesus": "Marcus van Efeze", "Pope Julius II": "Paus Julius II", "Pope Leo X": "Paus Leo X",
+    "Giles of Viterbo": "Egidius van Viterbo", "King Francis I of France": "Koning Frans I van Frankrijk", "Pope Paul III": "Paus Paulus III",
+    "Pope Julius III": "Paus Julius III", "Pope Pius IV": "Paus Pius IV", "Cardinal Reginald Pole": "Kardinaal Reginald Pole", "St Charles Borromeo": "Carolus Borromeüs",
+    "Pope Pius IX": "Paus Pius IX", "Cardinal Henry Edward Manning": "Kardinaal Henry Edward Manning", "Bishop Félix Dupanloup": "Bisschop Félix Dupanloup",
+    "Bishop Karl Joseph von Hefele": "Bisschop Karl Joseph von Hefele", "Pope St John XXIII": "Paus Johannes XXIII", "Pope St Paul VI": "Paus Paulus VI",
+    "Aurelius of Carthage": "Aurelius van Carthago", "Augustine of Hippo": "Augustinus van Hippo", "Emperor Justinian II": "Keizer Justinianus II",
+    "Patriarch Paul III of Constantinople": "Patriarch Paulus III van Constantinopel", "Pope Sergius I": "Paus Sergius I", "Pope John VIII": "Paus Johannes VIII",
+    "Gregory Palamas": "Gregorius Palamas", "Barlaam of Calabria": "Barlaäm van Calabrië", "Gregory Akindynos": "Gregorius Akindynos",
+    "Nikephoros Gregoras": "Nikephoros Gregoras", "Emperor John VI Kantakouzenos": "Keizer Johannes VI Kantakouzenos",
+    "Patriarch Dositheos II of Jerusalem": "Patriarch Dositheos II van Jeruzalem", "Patriarch Cyril Lucaris (†1638)": "Patriarch Cyrillus Lucaris (†1638)",
+    "Catholicos Babken I": "Katholikos Babken I", "Catholicos Nerses II": "Katholikos Nerses II", "Catholicos John of Odzun": "Katholikos Johannes van Odzun",
+    "Patriarch Athanasius III of Antioch": "Patriarch Athanasius III van Antiochië",
+    # Sources of the quotations from the Fathers
+    "To the Smyrnaeans 8": "Aan de Smyrneeërs 8", "Against Heresies IV.20.7": "Tegen de ketterijen IV.20.7", "On the Incarnation 54": "Over de menswording 54",
+    "Apophthegmata, Anthony 7": "Apophthegmata, Antonius 7", "Homily on \"I will pull down my barns\"": "Homilie over “Ik zal mijn schuren afbreken”",
+    "Letter 101 to Cledonius": "Brief 101 aan Cledonius", "Life of Moses II.239": "Het leven van Mozes II.239", "Commentary on the Diatessaron 1.18": "Commentaar op het Diatessaron 1.18",
+    "Homily 50 on Matthew": "Homilie 50 over Matteüs", "Second Letter to Nestorius": "Tweede brief aan Nestorius", "Confessions I.1": "Belijdenissen I.1",
+    "Sermon 21 on the Nativity": "Preek 21, over de Geboorte", "Acts of the Council of Chalcedon, Session I.332 (451)": "Handelingen van het Concilie van Chalcedon, zitting I.332 (451)",
+    "Letter 1, to Oecumenius the Count (tr. E. W. Brooks, Patrologia Orientalis 12, 1915)": "Brief 1, aan graaf Oecumenius (vert. E. W. Brooks, Patrologia Orientalis 12, 1915)",
+    "Chapters on Love I.1": "Hoofdstukken over de liefde I.1", "On the Divine Images I.16": "Over de heilige beelden I.16", "Ascetical Homilies 2": "Ascetische homilieën 2",
+    "Commentary on Isaiah, Prologue": "Commentaar op Jesaja, proloog", "On the Unity of the Church 6": "Over de eenheid van de Kerk 6",
+    "Martyrdom of Polycarp 9.3 (ANF 1)": "Het martelaarschap van Polycarpus 9.3 (ANF 1)", "Second Apology 13 (ANF 1)": "Tweede apologie 13 (ANF 1)",
+    "Mystagogical Catechesis 5.21 (Catechetical Lecture 23.21, NPNF II/7)": "Mystagogische catechese 5.21 (NPNF II/7)", "On the Trinity 1.37 (NPNF II/9)": "Over de Drie-eenheid 1.37 (NPNF II/9)",
+    "On the Holy Spirit 1.7.89 (NPNF II/10)": "Over de Heilige Geest 1.7.89 (NPNF II/10)", "Homilies on Ezekiel 1.7.8 (\"divina eloquia cum legente crescunt\")": "Homilieën over Ezechiël 1.7.8 (“divina eloquia cum legente crescunt”)",
+    "Ecclesiastical History 5.24 (tr. Jane / Giles)": "Kerkgeschiedenis van het Engelse volk 5.24", "Homily on the Veil on Moses' Face (Memra 79, Bedjan III)": "Homilie over de sluier op het gezicht van Mozes (Memra 79, Bedjan III)",
+    "Thirteen Discourses, Discourse 4 (tr. Budge, 1894)": "Dertien verhandelingen, verhandeling 4 (vert. Budge, 1894)", "On the Tongue (De lingua, CSCO 96:67, tr. from Wiesmann)": "Over de tong (De lingua, CSCO 96:67, naar Wiesmann)",
+    "Book of Lamentations, Prayer 1 (tr. Samuelian)": "Boek der Klaagliederen, gebed 1 (vert. Samuelian)", "Homily on the Holy Transfiguration": "Homilie over de Gedaanteverandering",
+    # Numbers and years
+    "± 2,500": "± 2.500", "23 Armenian bishops, 8 vardapets, 6 Syriac bishops": "23 Armeense bisschoppen, 8 vardapets en 6 Syrische bisschoppen",
+    "1908-1919 and 1910-1920": "1908–1919 en 1910–1920",
+}
+# The articles speak of "this app"; on the website a visitor reads the same text on this site.
+WEB = [
+    (r"[Hh]et tabblad Gebed van deze app", "het onderdeel Gebed op deze site"),
+    (r"([Hh]et onderdeel \w+) van deze app", r"\1 op deze site"),
+    (r"In het onderdeel concilies van deze app", "Bij de concilies op deze site"),
+    (r"De knop Info in de lezer van deze app geeft bij elk hoofdstuk een uitleg", "Op deze site staat bij elk hoofdstuk een uitleg, die"),
+    (r"een uitleg, die en laat zien", "een uitleg, die laat zien"),
+    (r"voorlopige teksten van deze app", "voorlopige teksten van AGAPE"),
+    (r"de app toont de teksten van vandaag", "je ziet de teksten van vandaag en kunt een andere dag kiezen"),
+    (r"Deze app volgt", "AGAPE volgt"), (r"deze app nodigt je uit", "AGAPE nodigt je uit"), (r"De app volgt", "AGAPE volgt"),
+]
+
+
+def for_web(obj):
+    if isinstance(obj, str):
+        if obj in NAMES:
+            return NAMES[obj]
+        for old, new in WEB:
+            obj = re.sub(old, new, obj)
+        # A sentence keeps its capital.
+        return re.sub(r"(^|[.!?] )het onderdeel", lambda m: m.group(1) + "Het onderdeel", obj)
+    if isinstance(obj, dict):
+        return {k: for_web(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [for_web(v) for v in obj]
+    return obj
+
+
 def write(path: Path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -102,7 +193,7 @@ class Bible:
 
     def label(self, ref: str) -> str:
         book, c1, v1, c2, v2 = self.parse(ref)
-        name = self.names.get(book, book)
+        name = "Psalm" if book == "PSA" else self.names.get(book, book)
         if v1 is None:
             return f"{name} {c1}"
         if (c1, v1) == (c2, v2):
@@ -158,7 +249,7 @@ def main(app: Path):
     write(DATA / "books.json", books)
 
     # The Church section: history, tradition and guide articles, Fathers and leaders.
-    write(DATA / "church.json", ordinal_eeuw(dutch(load("church.json"))))
+    write(DATA / "church.json", for_web(ordinal_eeuw(dutch(load("church.json")))))
 
     # Councils, with their texts and canons where the app has them.
     texts = load("council_texts.json")
@@ -177,7 +268,7 @@ def main(app: Path):
             d["provisional"] = bool(t.get("provisional"))
         d["quizCount"] = len(c.get("quiz", []))
         councils.append(d)
-    write(DATA / "councils.json", councils)
+    write(DATA / "councils.json", for_web(councils))
 
     # Prayers: the loose prayers, and the three prayer books with every hour, Scripture written out.
     extra = dutch(load("prayers_extra.json"))
@@ -193,7 +284,7 @@ def main(app: Path):
                 elif s["kind"] == "prayer" and s.get("prayerId") in prayer_by_id:
                     p = prayer_by_id[s["prayerId"]]
                     s["title"], s["body"] = p["title"], p["body"]
-        write(DATA / f"prayers_{key}.json", book)
+        write(DATA / f"prayers_{key}.json", for_web(book))
 
     # Saints: the lives in the app's saint section.
     icon_list = load("icons.json")
@@ -211,7 +302,7 @@ def main(app: Path):
         d = dutch(s)
         d["icon"] = icon_for(s["name"]["en"], (False, True) if s["id"] == "theotokos" else (False,))
         saints.append(d)
-    write(DATA / "saints.json", saints)
+    write(DATA / "saints.json", for_web(saints))
 
     # Verses of the day, written out in the Statenvertaling.
     vod = load("verse_of_day.json")
@@ -267,6 +358,8 @@ def main(app: Path):
     for name in BACKGROUNDS:
         shutil.copy2(assets / "backgrounds" / name, PUBLIC / "backgrounds" / name)
     write(DATA / "backgrounds.json", [meta[n] | {"file": n} for n in BACKGROUNDS if n in meta])
+    for folder in ("prayer_art", "church_art"):
+        shutil.copytree(assets / folder, PUBLIC / folder, dirs_exist_ok=True)
     print(f"  public/icons  {len(list((PUBLIC / 'icons').glob('*.jpg')))} icons")
 
     # Legal texts.

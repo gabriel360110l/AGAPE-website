@@ -1,0 +1,13 @@
+---
+/** The front of a church of each tradition (lib/churches.ts), in the gold of the site. The windows carry light. */
+import { CHURCHES, standing } from '../lib/churches';
+import { SMALL, type CrossKind } from '../lib/crosses';
+interface Props { kind: CrossKind; class?: string }
+const { kind, class: cls = '' } = Astro.props;
+const { parts, crosses } = CHURCHES[kind];
+---
+<svg viewBox="0 0 400 420" class:list={['church', cls]} aria-hidden="true" data-church-drawing>
+  {parts.map(([c, d]) => <path d={d} class={`church-${c}`} />)}
+  {crosses.map((c) => <path d={SMALL[kind]} transform={standing(c.x, c.y + 3, c.h)} class="church-cross" />)}
+  <path d="M10 400H390" class="church-line" />
+</svg>

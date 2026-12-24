@@ -1,7 +1,7 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import Cross from '../../../components/Cross.astro';
-import { PRAYER_BOOKS } from '../../../lib/prayerbooks';
+import { PRAYER_BOOKS, hourArt } from '../../../lib/prayerbooks';
 
 export function getStaticPaths() {
   return PRAYER_BOOKS.flatMap((b) => {
@@ -10,12 +10,14 @@ export function getStaticPaths() {
   });
 }
 const { b, h, prev, next } = Astro.props as any;
+const days = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'];
+const byDay = h.sections.some((s: any) => s.weekday);
 const lines = (v: any): string[] => (Array.isArray(v) ? v : v ? [v] : []);
 ---
 <Layout title={`${h.name} · ${b.data.book}`} section="gebed" description={h.theme || `${h.name} uit het ${b.data.book}.`}>
   <header class="relative isolate overflow-hidden bg-night text-cream">
-    <img src={b.image} alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-35" />
-    <div class="absolute inset-0 -z-10 bg-gradient-to-b from-night/30 to-night"></div>
+    <img src={hourArt(h.id) ?? b.image} alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-70" />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-b from-night/50 via-night/45 to-night"></div>
     <div class="mx-auto max-w-3xl px-4 pb-14 pt-14 text-center sm:px-6 sm:pt-20">
       <a href={`/gebed/#${b.slug}`} class="text-sm text-cream/60 hover:text-gold">← {b.data.book}</a>
       <Cross kind={b.info.cross} class="mx-auto mt-8 h-10 w-8 text-gold" />
@@ -27,7 +29,12 @@ const lines = (v: any): string[] => (Array.isArray(v) ? v : v ? [v] : []);
   </header>
 
   <article class="mx-auto max-w-2xl px-4 pt-12 sm:px-6">
-    {h.sections.map((s: any) => {
+    {byDay && (
+      <div class="flex flex-wrap justify-center gap-2" role="group" aria-label="Teksten van welke dag">
+        {days.map((d, i) => <button type="button" class="chip min-h-10 !px-4" data-day={i + 1} aria-pressed="false">{d}</button>)}
+      </div>
+    )}
+    {h.sections.map((s: any) => <div data-weekday={s.weekday}>{(() => {
       if (s.kind === 'heading') return <h2 class="mt-14 text-center font-caps text-lg tracking-[0.2em] text-primary">{s.title}</h2>;
       if (s.kind === 'rubric') return <div class="my-5 text-center text-sm italic text-primary/90">{lines(s.body).map((l) => <p>{l}</p>)}</div>;
       if (s.kind === 'counter') return (
@@ -39,7 +46,7 @@ const lines = (v: any): string[] => (Array.isArray(v) ? v : v ? [v] : []);
       );
       if (s.kind === 'scripture') return (
         <section class="my-10">
-          <h3 class="font-serif text-xl font-semibold">{s.title}{s.label && s.label !== s.title && <span class="ml-2 text-sm font-normal text-faint">({s.label})</span>}</h3>
+          <h3 class="font-serif text-xl font-semibold">{s.title}{s.label && !s.title?.replace(/ \(\d+\)/, '').includes(s.label) && <span class="ml-2 text-sm font-normal text-faint">({s.label})</span>}</h3>
           <div class="mt-3 font-serif text-[1.15rem] leading-[1.8]">
             {s.verses?.length ? s.verses.map((v: any) => <span><span class="verse-num">{v.v}</span>{v.t} </span>) : <p class="text-muted">{s.label}</p>}
           </div>
@@ -51,11 +58,22 @@ const lines = (v: any): string[] => (Array.isArray(v) ? v : v ? [v] : []);
           <div class="mt-2 space-y-3 font-serif text-[1.15rem] leading-[1.8]">{lines(s.body).map((l) => <p>{l}</p>)}</div>
         </section>
       );
-    })}
+    })()}</div>)}
     <p class="mt-14 text-center font-caps text-xl tracking-[0.3em] text-accent-ink">Amen</p>
     <nav class="mt-14 grid gap-4 sm:grid-cols-2">
       {prev ? <a href={`/gebed/${b.slug}/${prev.id}/`} class="card p-5 hover:border-accent"><span class="kicker">← Vorige</span><span class="mt-1 block font-serif text-xl">{prev.name}</span></a> : <span></span>}
       {next && <a href={`/gebed/${b.slug}/${next.id}/`} class="card p-5 text-right hover:border-accent"><span class="kicker">Volgende →</span><span class="mt-1 block font-serif text-xl">{next.name}</span></a>}
     </nav>
   </article>
+
+  <script>
+    // Some hours have their own texts for every day of the week: show those of today, or of the day that is picked.
+    const chips = document.querySelectorAll<HTMLButtonElement>('[data-day]');
+    const show = (day: string) => {
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.day === day)));
+      document.querySelectorAll<HTMLElement>('[data-weekday]').forEach((s) => (s.hidden = s.dataset.weekday !== day));
+    };
+    chips.forEach((c) => c.addEventListener('click', () => show(c.dataset.day!)));
+    if (chips.length) show(String(new Date().getDay() || 7));
+  </script>
 </Layout>

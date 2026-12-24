@@ -1,0 +1,35 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Icon from '../components/Icon.astro';
+import { TOPICS, WEETJES } from '../lib/weetjes';
+---
+<Layout title="Wist je dat?" section="kerk" description={`${WEETJES.length} weetjes over de Bijbel, het gebed, de kalender, de heiligen en de tekens van de Kerk, met bij elk een plek om verder te lezen.`}>
+  <PageHeader icon="spark" kicker="Weetjes" title="Wist je dat?" lead="Kleine feiten over de Schrift, het gebed en de Kerk. Bij elk weetje kun je verder lezen." image="/church_art/fathers.jpg" />
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Kies een onderwerp">
+      <button type="button" class="chip min-h-10 !px-4" data-topic="" aria-pressed="true">Alles</button>
+      {Object.entries(TOPICS).map(([id, t]) => <button type="button" class="chip min-h-10 !px-4" data-topic={id} aria-pressed="false">{t.label}</button>)}
+    </div>
+    <ul class="mt-8 columns-1 gap-4 sm:columns-2 lg:columns-3">
+      {WEETJES.map((w) => (
+        <li data-in={w.topic} class="mb-4 break-inside-avoid">
+          <a href={w.href} class="card group block p-6">
+            <span class="medal"><Icon name={TOPICS[w.topic].icon} /></span>
+            <span class="mt-4 block font-serif text-2xl font-semibold leading-tight group-hover:text-primary">{w.title}</span>
+            <span class="mt-2 block leading-relaxed text-muted">{w.text}</span>
+            <span class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">{w.link}<Icon name="arrow" class="h-4 w-4" /></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <script>
+    const chips = document.querySelectorAll<HTMLButtonElement>('[data-topic]');
+    chips.forEach((c) => c.addEventListener('click', () => {
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      document.querySelectorAll<HTMLElement>('[data-in]').forEach((li) => (li.hidden = !!c.dataset.topic && li.dataset.in !== c.dataset.topic));
+    }));
+  </script>
+</Layout>

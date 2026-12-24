@@ -16,13 +16,14 @@ enige bron (de iOS-app kopieert dezelfde inhoud); de website schrijft niets opni
 | `/kerk/` | De drie families, patriarchen en pausen, kerkgeschiedenis | `church.json` |
 | `/bijbel/` | De canon per Kerk en alle boeken met inleiding | `books.json` |
 | `/bijbel/verwijzingen/` | Alle kruisverwijzingen als boogdiagram; per vers de verwijzingen met de tekst, doorklikbaar | `bible.db` (`cross_refs`, Statenvertaling), via `tools/sync_crossrefs.py` |
-| `/gebed/` + `/gebed/<boek>/<uur>/` | Horologion, Agpeya en Getijdengebed, elk uur volledig, psalmen uit de Statenvertaling; losse gebeden | `prayers_eo/oo/ca.json`, `prayers_extra.json`, `bible.db` |
+| `/gebed/` + `/gebed/<boek>/<uur>/` | Horologion, Agpeya en Getijdengebed, elk uur volledig (bij uren met een tekst per weekdag kies je de dag), psalmen uit de Statenvertaling; losse gebeden | `prayers_eo/oo/ca.json`, `prayers_extra.json`, `bible.db` |
 | `/kalender/` | Maand met feesten en vastendagen per Kerk, heiligen per dag, de komende twee weken, 15 artikelen | idem `/` en `church.json` |
 | `/concilies/` + detail | 28 concilies met verhaal, besluiten, canons en volledige teksten | `councils.json`, `council_texts.json` |
 | `/kerkvaders/` + detail | 31 Vaders: leven, leer, werken, citaat | `church.json` |
 | `/heiligen/` + detail | 458 heiligen, doorzoekbaar | `saints.json`, `icons.json` |
 | `/artikelen/` + detail | 42 artikelen over gebed, vasten, traditie en geschiedenis | `church.json` |
 | `/tijdlijn/` | Concilies, Vaders en tien keerpunten per eeuw, per Kerk te filteren | `councils.json`, `church.json`; de keerpunten staan in de pagina zelf |
+| `/weetjes/` | "Wist je dat?": korte feiten per onderwerp, met een link om verder te lezen; een strook ervan staat op andere pagina's (`Weetje.astro`) | eigen tekst van de site (`src/lib/weetjes.ts`) |
 | `/hulp/` | Veelgestelde vragen en contact | eigen tekst van de site |
 | `/privacy/`, `/voorwaarden/`, `/bronnen/` | Juridische teksten en licenties | `assets/legal`, README van de app |
 
@@ -33,6 +34,9 @@ enige bron (de iOS-app kopieert dezelfde inhoud); de website schrijft niets opni
 - **Instellingen** (`Settings.astro`, `src/lib/settings.ts`): Kerk, licht of donker, lettergrootte, lettertype, Engels ernaast, rustig beeld. Alles blijft in de browser van de bezoeker; er is geen account.
 - **Iconen** zijn eigen tekeningen in `Icon.astro`. De boog van een kerkdeur keert terug in het logo, de iconen en de foto's (`.arch`, `.medal`, `.hero-arch`, `.door`).
 
+- **Beweging** staat in `src/lib/motion.ts`, met [GSAP](https://gsap.com) (gratis, ook alle plugins). Het wordt pas na de pagina geladen, en alleen waar beweging mag. De kerkdeuren van het startscherm en de overgang tussen pagina's zijn gewone CSS.
+- **Kruizen en kerken** zijn getekend in code: `src/lib/crosses.ts` (`Cross.astro` klein, `OrnateCross.astro` met goud en email) en `src/lib/churches.ts` (`Church.astro`, `Skyline.astro`). De voetsteun van het Orthodoxe kruis is links voor de kijker het hoogst.
+
 De lettertypen (Cinzel, EB Garamond, Source Sans 3) komen uit `@fontsource` en worden met de site meegeleverd: er gaan geen
 verzoeken naar Google. Met *reduce motion*, of met "Rustig beeld", staat alles stil.
 
@@ -42,7 +46,7 @@ verzoeken naar Google. Met *reduce motion*, of met "Rustig beeld", staat alles s
 npm install
 npm run dev      # http://localhost:4321
 npm run build    # statische site in dist/
-npm run check    # controleert de kalender en het herkennen van bijbelplaatsen (Node 22)
+npm run check    # controleert de kalender, bijbelplaatsen en de getallen in de weetjes (Node 22)
 ```
 
 ## Inhoud bijwerken

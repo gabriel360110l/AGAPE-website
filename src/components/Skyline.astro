@@ -1,36 +1,30 @@
 ---
-/** The three Churches side by side as a silhouette above the footer: a Coptic, a Byzantine and a Latin church. */
-const rect = (x: number, y: number, w: number) => `M${x} ${y}h${w}V220h${-w}z`;
-const dome = (cx: number, y: number, r: number) => `M${cx - r} ${y}a${r} ${r} 0 0 1 ${2 * r} 0z`;
-const onion = (cx: number, y: number, r: number) => `M${cx - r * 0.7} ${y}C${cx - r * 1.6} ${y - r * 1.1} ${cx - r * 0.5} ${y - r * 1.6} ${cx} ${y - r * 2.5}C${cx + r * 0.5} ${y - r * 1.6} ${cx + r * 1.6} ${y - r * 1.1} ${cx + r * 0.7} ${y}z`;
-const spire = (cx: number, y: number, w: number, h: number) => `M${cx - w / 2} ${y}L${cx} ${y - h}L${cx + w / 2} ${y}z`;
-const latin = (cx: number, y: number, s: number) => `M${cx - s * 0.08} ${y}v${-s}h${s * 0.16}v${s}zM${cx - s * 0.3} ${y - s * 0.75}h${s * 0.6}v${s * 0.16}h${-s * 0.6}z`;
-const byz = (cx: number, y: number, s: number) => `${latin(cx, y, s)}M${cx - s * 0.17} ${y - s * 0.92}h${s * 0.34}v${s * 0.11}h${-s * 0.34}zM${cx - s * 0.2} ${y - s * 0.38}l${s * 0.4} ${s * 0.16}v${s * 0.12}l${-s * 0.4} ${-s * 0.16}z`;
-const equal = (cx: number, y: number, s: number) => `M${cx - s * 0.08} ${y}v${-s}h${s * 0.16}v${s}zM${cx - s * 0.36} ${y - s * 0.68}h${s * 0.72}v${s * 0.16}h${-s * 0.72}z`;
-const palm = (x: number, y: number) => `M${x - 2} 220L${x} ${y}l3 0L${x + 5} 220zM${x + 1} ${y}c-10-12-24-8-28 4 10-6 18-4 28-1 2-14 16-20 28-6-12-3-20 0-27 6 12 0 20 6 21 17-6-9-12-13-22-15-8 2-14 7-17 16-1-11 6-18 17-19z`;
-const cypress = (x: number, y: number) => `M${x} ${y}c9 22 11 50 5 80V220h-10v${-(140 - y)}c-6-30-4-58 5-80z`;
-
-const d = [
-  // Coptic: two bell towers and a wide dome.
-  rect(170, 118, 210), dome(275, 118, 46), equal(275, 76, 30), rect(178, 76, 34), dome(195, 76, 17), equal(195, 61, 22), rect(338, 76, 34), dome(355, 76, 17), equal(355, 61, 22),
-  palm(120, 130), palm(420, 142),
-  // Byzantine: a great dome with onion domes around it.
-  rect(590, 112, 260), rect(676, 74, 88), dome(720, 76, 50), byz(720, 30, 30), rect(606, 90, 34), onion(623, 91, 19), byz(623, 46, 20), rect(800, 90, 34), onion(817, 91, 19), byz(817, 46, 20),
-  dome(663, 113, 24), dome(777, 113, 24), cypress(556, 92), cypress(884, 98), cypress(906, 116),
-  // Latin: a nave with a tall spire and flying pinnacles.
-  rect(1060, 100, 44), spire(1082, 100, 50, 74), latin(1082, 29, 24), rect(1104, 138, 170), `M1104 138L1120 108H1258L1274 138z`, spire(1112, 138, 12, 30), spire(1150, 110, 9, 20), spire(1189, 110, 9, 20), spire(1228, 110, 9, 20), spire(1268, 138, 12, 30),
-  cypress(1030, 110), cypress(1308, 118),
-].join('');
+/** Evening above the footer: the three churches (lib/churches.ts) side by side on one hill, with light behind their windows. */
+import { CHURCHES, standing } from '../lib/churches';
+import { SMALL } from '../lib/crosses';
+const row = [['coptic', 318, 0.68], ['byzantine', 566, 0.77], ['latin', 852, 0.7]] as const;
+const palm = (x: number, y: number, s: number) => `translate(${x} ${y}) scale(${s})`;
+const PALM = 'M-3 0C-1-30-2-60 1-92l4 0C4-60 5-30 5 0zM3-92c-12-14-30-12-40 2 14-6 26-5 38 3-16 0-30 10-34 26 10-14 22-20 36-22-6 8-8 18-4 28 0-12 4-20 8-26 6 6 10 14 10 26 4-12 2-20-4-28 14 2 24 8 32 22-2-16-14-26-30-26 12-8 22-9 34-3-8-14-26-16-38-2-2-8-2-14 2-22-8 6-10 14-10 22z';
+const cypress = (x: number, y: number, k: number) => `M${x} ${y - 100 * k}c${9 * k} ${26 * k} ${13 * k} ${60 * k} ${5 * k} ${92 * k}v${8 * k}h${-10 * k}v${-8 * k}c${-8 * k} ${-32 * k} ${-4 * k} ${-66 * k} ${5 * k} ${-92 * k}z`;
+let seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const stars = Array.from({ length: 70 }, () => [Math.round(rnd() * 1440), Math.round(rnd() * 210), (0.6 + rnd() * 1.1).toFixed(1)]);
 ---
-<div class="skyline" aria-hidden="true">
-  <svg viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice" class="block h-32 w-full sm:h-44">
-    <path class="skyline-far" d="M0 200V150Q180 96 380 142T760 128T1120 140T1440 112V200z" />
-    <path class="skyline-near" d={d} />
-    <path class="skyline-near" d="M0 200V178Q220 162 440 174T900 172T1440 170V200z" />
-    <g class="skyline-light">
-      <path d="M268 200v-34a7 7 0 0 1 14 0v34zM210 160v-14a5 5 0 0 1 10 0v14zM330 160v-14a5 5 0 0 1 10 0v14zM191 100v-9a4 4 0 0 1 8 0v9zM351 100v-9a4 4 0 0 1 8 0v9z" />
-      <path d="M711 200v-42a9 9 0 0 1 18 0v42zM640 156v-15a5 5 0 0 1 10 0v15zM670 156v-15a5 5 0 0 1 10 0v15zM760 156v-15a5 5 0 0 1 10 0v15zM790 156v-15a5 5 0 0 1 10 0v15zM692 98v-9a3.500 3.500 0 0 1 7 0v9zM717 98v-9a3.500 3.500 0 0 1 7 0v9zM742 98v-9a3.500 3.500 0 0 1 7 0v9z" />
-      <path d="M1076 172v-26l6-10 6 10v26zM1130 178v-18l5-8 5 8v18zM1164 178v-18l5-8 5 8v18zM1198 178v-18l5-8 5 8v18zM1232 178v-18l5-8 5 8v18z" />
-    </g>
+<div class="skyline" aria-hidden="true" data-skyline>
+  <svg viewBox="0 0 1440 460" class="skyline-svg">
+    <defs><radialGradient id="glow"><stop offset="0" stop-color="#FFF1C9" stop-opacity=".95" /><stop offset=".3" stop-color="#F6D795" stop-opacity=".55" /><stop offset="1" stop-color="#E8A860" stop-opacity="0" /></radialGradient></defs>
+    <g class="skyline-stars">{stars.map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)}</g>
+    <g data-sun-glow><circle cx="720" cy="250" r="270" fill="url(#glow)" /><circle cx="720" cy="250" r="74" fill="#FFF3D2" opacity=".85" /></g>
+    <path data-hill="far" class="skyline-far" d="M-40 460V330Q120 270 300 316T620 300T900 318T1180 280T1480 326V460z" />
+    <path data-hill="mid" class="skyline-mid" d="M-40 460V372Q160 318 380 366T820 352T1200 362T1480 338V460z" />
+    <path class="skyline-near" d={[[96, 0.95], [130, 0.75], [1180, 1.05], [1216, 0.8], [1330, 0.9], [548, 0.7], [866, 0.72]].map(([x, k]) => cypress(x, 420, k)).join('')} />
+    <g class="skyline-near"><path d={PALM} transform={palm(262, 420, 1)} /><path d={PALM} transform={palm(302, 420, 0.72)} /><path d={PALM} transform={palm(206, 422, 0.62)} /></g>
+    {row.map(([kind, x, s]) => (
+      <g transform={`translate(${x} ${424 - 400 * s}) scale(${s})`} class="skyline-church">
+        {CHURCHES[kind].parts.map(([c, d]) => <path d={d} class={`church-${c}`} />)}
+        {CHURCHES[kind].crosses.map((c) => <path d={SMALL[kind]} transform={standing(c.x, c.y + 3, c.h)} class="church-cross" />)}
+      </g>
+    ))}
+    <path class="skyline-near" d="M-40 462V428Q220 404 460 420T900 418T1480 412V462z" />
   </svg>
 </div>

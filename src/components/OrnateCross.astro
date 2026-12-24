@@ -1,0 +1,37 @@
+---
+/**
+ * The large cross of a Church, as goldsmith's work: a gold edge, enamel inside, an engraved line and a stone in the heart.
+ * The gold and the enamel are defined once, in Layout.astro.
+ * Between the arms of the Byzantine cross stands IC XC NI KA, "Jesus Christ conquers".
+ */
+import { bar, cross, type CrossKind } from '../lib/crosses';
+interface Props { kind: CrossKind; class?: string }
+const { kind, class: cls = '' } = Astro.props;
+
+const C = 150;
+const y = { latin: 128, byzantine: 142, coptic: 170 }[kind];
+const parts = {
+  latin: [[cross(C, y, { up: 72, right: 76, down: 158, left: 76 }, 11, 20, 'bud'), cross(C, y, { up: 74, right: 78, down: 160, left: 78 }, 5, 9.5, 'bud')]],
+  byzantine: [
+    [bar(C, 66, 44, 9, 13), bar(C, 66, 35, 3.5, 6)],
+    [bar(C, 246, 56, 9.5, 14, 34), bar(C, 246, 47, 4, 7, 29)],
+    [cross(C, y, { up: 112, right: 98, down: 172, left: 98 }, 11, 18, 'flare'), cross(C, y, { up: 102, right: 88, down: 162, left: 88 }, 5, 10, 'flare')],
+  ],
+  coptic: [[cross(C, y, { up: 84, right: 84, down: 84, left: 84 }, 11.5, 23, 'trefoil'), cross(C, y, { up: 85, right: 85, down: 85, left: 85 }, 5.5, 16, 'trefoil')]],
+}[kind];
+// Rays between the arms, and small crosses in the four corners of the Coptic cross.
+const rays = Array.from({ length: 28 }, (_, i) => {
+  const a = ((i + 0.5) / 28) * 2 * Math.PI, r = i % 2 ? 58 : 70, p = (q: number) => `${(C + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)}`;
+  return `M${p(38)}L${p(r)}`;
+}).join('');
+const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+---
+<svg viewBox="0 0 300 340" class:list={['ornate', cls]} aria-hidden="true">
+  <path d={rays} class="ornate-rays" />
+  {kind !== 'coptic' && <circle cx={C} cy={y} r="36" class="ornate-ring" />}
+  {kind === 'coptic' && <><circle cx={C} cy={y} r="60" class="ornate-ring" /><circle cx={C} cy={y} r="66" class="ornate-ring" /></>}
+  {parts.map(([outer, inner]) => <g><path d={outer} class="ornate-edge" fill="url(#ornate-gold)" /><path d={inner} class="ornate-enamel" fill="url(#ornate-enamel)" /></g>)}
+  {kind === 'coptic' && corners.map(([sx, sy]) => <path d={cross(C + sx * 84, y + sy * 84, { up: 13, right: 13, down: 13, left: 13 }, 2.4, 4.5, 'flare')} class="ornate-edge" fill="url(#ornate-gold)" />)}
+  {kind === 'byzantine' && [['IC', -1, 112], ['XC', 1, 112], ['NI', -1, 190], ['KA', 1, 190]].map(([t, s, ty]) => <text x={C + Number(s) * 56} y={ty} class="ornate-text">{t}</text>)}
+  <circle cx={C} cy={y} r="14.5" fill="url(#ornate-gold)" class="ornate-edge" /><circle cx={C} cy={y} r="9.5" class="ornate-stone" /><circle cx={C - 3} cy={y - 3.5} r="2.4" fill="#FBF6EA" opacity=".75" />
+</svg>

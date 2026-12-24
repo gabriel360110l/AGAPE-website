@@ -1,9 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
+import Weetje from '../components/Weetje.astro';
 import FilterChips from '../components/FilterChips.astro';
 import Cross from '../components/Cross.astro';
 import { TRADITIONS } from '../lib/traditions';
+import { bookCount } from '../lib/facts';
 import books from '../data/books.json';
 
 const sorted = [...books].sort((a, b) => a.order - b.order);
@@ -15,7 +17,7 @@ const groups = [
 const chapters = (t: string) => books.filter((b) => b.traditions.includes(t)).reduce((n, b) => n + Number(b.chapters || 0), 0);
 ---
 <Layout title="De Bijbel" section="bijbel" description="De Bijbel in AGAPE: de canon van elke Kerk, de Statenvertaling en de World English Bible, uitleg bij elk hoofdstuk, de Vaders en kruisverwijzingen.">
-  <PageHeader icon="bible" kicker="Bijbel" title="De Bijbel van je Kerk." lead="Lees elk hoofdstuk in de Statenvertaling, naast het Engels als je wilt, met uitleg van de Kerk en kruisverwijzingen bij de verzen. Elke Kerk heeft haar eigen canon; kies de jouwe." image="/backgrounds/sunrise_galilee.jpg" />
+  <PageHeader icon="bible" kicker="Bijbel" title="De Bijbel van je Kerk" lead="Lees elk hoofdstuk in de Statenvertaling, naast het Engels als je wilt, met uitleg van de Kerk en kruisverwijzingen bij de verzen. Elke Kerk heeft haar eigen canon; kies de jouwe." image="/backgrounds/sunrise_galilee.jpg" />
 
   <div class="mx-auto max-w-7xl px-4 sm:px-6">
     <section class="grid grid-cols-1 gap-4 rounded-card border border-line bg-raised p-5 shadow-soft sm:p-6 lg:grid-cols-[1.4fr_1fr] lg:items-center">
@@ -37,7 +39,7 @@ const chapters = (t: string) => books.filter((b) => b.traditions.includes(t)).re
           <div class="flex items-center gap-3"><Cross kind={t.cross} class="h-7 w-5 text-accent" /><h2 class="font-serif text-2xl font-semibold">{t.name}</h2></div>
           <p class="kicker mt-4">{t.canon}</p>
           <div class="mt-4 flex gap-8">
-            <div><p class="font-caps text-4xl text-primary">{books.filter((b) => b.traditions.includes(t.id)).length}</p><p class="text-xs text-muted">boeken</p></div>
+            <div><p class="font-caps text-4xl text-primary">{bookCount(t.id)}</p><p class="text-xs text-muted">boeken</p></div>
             <div><p class="font-caps text-4xl text-primary">{chapters(t.id)}</p><p class="text-xs text-muted">hoofdstukken</p></div>
           </div>
         </div>
@@ -50,7 +52,7 @@ const chapters = (t: string) => books.filter((b) => b.traditions.includes(t)).re
           <path d="M10 118a60 60 0 0 1 120 0M60 118a110 90 0 0 1 220 0M150 118a40 40 0 0 1 80 0M20 118a185 110 0 0 1 370 0M250 118a55 55 0 0 1 110 0M100 118a140 100 0 0 1 280 0" />
         </svg>
         <div>
-          <p class="display text-3xl sm:text-4xl">De Schrift legt de Schrift uit.</p>
+          <p class="display text-3xl sm:text-4xl">De Schrift legt de Schrift uit</p>
           <p class="mt-2 max-w-xl text-cream/75">45.000 verbanden tussen de verzen in één beeld. Kies een vers en volg de draden, van Genesis tot Openbaring.</p>
         </div>
         <span class="btn shrink-0 self-start bg-gold text-night group-hover:opacity-90 sm:self-auto">Bekijk de verbanden</span>
@@ -62,7 +64,7 @@ const chapters = (t: string) => books.filter((b) => b.traditions.includes(t)).re
         <h2 class="display text-4xl">Alle boeken</h2>
         <FilterChips />
       </div>
-      <p class="mt-2 text-sm text-muted"><span data-filter-count>{books.length}</span> boeken</p>
+      <p class="mt-2 text-sm text-muted"><span data-filter-count>{books.length}</span> boeken en delen. De Griekse toevoegingen bij Ester en Daniël staan hier apart, maar horen bij die twee boeken.</p>
       {groups.map((g) => (
         <div class="mt-10">
           <h3 class="kicker">{g.title}</h3>
@@ -86,6 +88,8 @@ const chapters = (t: string) => books.filter((b) => b.traditions.includes(t)).re
       <p class="mt-10 text-xs text-faint">Engels: World English Bible (publiek domein). Nederlands: Statenvertaling 1637 met apocriefen (publiek domein). Kruisverwijzingen: OpenBible.info (CC BY).</p>
     </section>
   </div>
+  <div class="mx-auto max-w-7xl px-4 pt-20 sm:px-6"><Weetje topics={['bijbel']} /></div>
+
   <script>
     import { wireFilter } from '../lib/church';
     wireFilter();

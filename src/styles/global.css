@@ -20,6 +20,7 @@
   --hero-gold: 158 123 47;
   --hero-ray: 0.22;
   --hero-a: 255 250 239; --hero-b: 245 237 220; --hero-c: 237 226 202;
+  --dusk-a: 240 206 150; --dusk-b: 176 88 66; --stars: 0; --sky-cross: 74 15 25;
   color-scheme: light;
 }
 
@@ -41,7 +42,8 @@
     --hero-gold: 214 176 98;
     --hero-ray: 0.28;
     --hero-a: 42 26 28; --hero-b: 17 10 11; --hero-c: 11 6 7;
-    color-scheme: dark;
+    --dusk-a: 34 16 26; --dusk-b: 92 34 40; --stars: .8; --sky-cross: 214 176 98;
+  color-scheme: dark;
   }
 }
 
@@ -62,6 +64,7 @@
   --hero-gold: 214 176 98;
   --hero-ray: 0.28;
   --hero-a: 42 26 28; --hero-b: 17 10 11; --hero-c: 11 6 7;
+  --dusk-a: 34 16 26; --dusk-b: 92 34 40; --stars: .8; --sky-cross: 214 176 98;
   color-scheme: dark;
 }
 
@@ -289,11 +292,25 @@ p, li { text-wrap: pretty; }
 
 /* The rays reach far beyond the door: they must not catch the clicks meant for the text. */
 .hero-door { pointer-events: none; position: relative; order: -1; width: min(13rem, 56vw); margin: 0 auto; animation: door-in 1.4s cubic-bezier(.2,.7,.2,1) both; }
-.hero-cross { position: relative; display: grid; place-items: center; height: 3.4rem; margin-bottom: .5rem; color: rgb(var(--hero-cross)); }
-.hero-cross svg { height: 3.4rem; width: auto; }
-.hero-arch { position: relative; aspect-ratio: 3 / 4; border-radius: 999px 999px .4rem .4rem; border: 2px solid rgb(var(--hero-gold)); padding: .45rem; }
+.hero-cross { position: relative; display: grid; place-items: center; height: 6.5rem; margin-bottom: .4rem; }
+.hero-cross svg { height: 6.5rem; width: auto; }
+.hero-arch { position: relative; perspective: 70rem; aspect-ratio: 3 / 4; border-radius: 999px 999px .4rem .4rem; border: 2px solid rgb(var(--hero-gold)); padding: .45rem; }
 .hero-arch::after { content: ''; position: absolute; inset: .45rem; border-radius: inherit; border: 1px solid rgb(var(--hero-gold) / .8); box-shadow: inset 0 0 3rem rgb(17 10 11 / .55); pointer-events: none; }
 .hero-arch img { width: 100%; height: 100%; object-fit: cover; border-radius: 999px 999px .25rem .25rem; }
+.hero-arch[data-doors] img { clip-path: inset(0 round 999px 999px .25rem .25rem); }
+.doors { position: absolute; inset: .45rem; overflow: hidden; border-radius: 999px 999px .25rem .25rem; perspective: 60rem; }
+.doors svg { position: absolute; top: 0; width: 50%; height: 100%; backface-visibility: hidden; transition: transform 1.5s cubic-bezier(.65,0,.2,1); }
+.door-left { left: 0; transform-origin: left; transform: rotateY(-100deg); }
+.door-right { right: 0; transform-origin: right; transform: rotateY(100deg); }
+.is-shut :is(.door-left, .door-right) { transform: none; transition-duration: .8s; }
+.door-lines { fill: none; stroke: #D6B062; stroke-width: 1.4; }
+.door-stud { fill: #D6B062; stroke: none; }
+.door-cross { fill: #E9CF8E; }
+.door-ring { fill: none; stroke: #F3D58A; stroke-width: 2.5; }
+.js .door-left { animation: door-left 1.9s cubic-bezier(.65,0,.2,1) 1.1s backwards; }
+.js .door-right { animation: door-right 1.9s cubic-bezier(.65,0,.2,1) 1.1s backwards; }
+@keyframes door-left { from { transform: none; } }
+@keyframes door-right { from { transform: none; } }
 .hero-rays {
   position: absolute; z-index: -1; left: 50%; top: 45%; width: 110rem; height: 110rem; margin: -55rem 0 0 -55rem;
   background: repeating-conic-gradient(from 0deg, rgb(var(--hero-gold) / var(--hero-ray)) 0deg 2deg, transparent 2deg 9deg);
@@ -304,9 +321,9 @@ p, li { text-wrap: pretty; }
 .hero-motes { position: absolute; inset: .45rem; overflow: hidden; border-radius: 999px 999px .25rem .25rem; }
 .hero-motes span { position: absolute; bottom: -1rem; width: 3px; height: 3px; border-radius: 9999px; background: #F3D58A; opacity: 0; animation: mote 14s linear infinite; }
 @media (min-width: 1024px) {
-  .hero-door { order: 0; width: min(26rem, 52vh); }
-  .hero-cross, .hero-cross svg { height: 4.4rem; }
-  .hero-arch { padding: .7rem; } .hero-arch::after, .hero-motes { inset: .7rem; }
+  .hero-door { order: 0; width: min(24rem, 47vh); }
+  .hero-cross, .hero-cross svg { height: 8.5rem; }
+  .hero-arch { padding: .7rem; } .hero-arch::after, .hero-motes, .doors { inset: .7rem; }
 }
 @keyframes door-in { from { opacity: 0; transform: translateY(24px); } }
 @keyframes rays-turn { to { transform: rotate(360deg); } }
@@ -315,9 +332,9 @@ p, li { text-wrap: pretty; }
 @keyframes mote { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: .9; } 100% { opacity: 0; transform: translateY(-26rem) translateX(var(--dx, 0)); } }
 
 /* Seen already in this visit: no replay of the opening. */
-.hero-seen :is(.hero-door, .hero-title span, .hero-god, .hero-claim, .hero-actions) { animation: none; }
+.hero-seen :is(.doors svg, .hero-door, .hero-title span, .hero-god, .hero-claim, .hero-actions) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .hero-rays, .hero-door, .hero-title span, .hero-god, .hero-claim, .hero-actions { animation: none !important; }
+  .doors svg, .hero-rays, .hero-door, .hero-title span, .hero-god, .hero-claim, .hero-actions { animation: none !important; }
   .hero-motes { display: none; }
 }
 
@@ -345,7 +362,7 @@ p, li { text-wrap: pretty; }
 
 /* The three Churches as doors: each card is an arch. */
 .door {
-  display: flex; flex-direction: column; text-align: center; padding: 4.5rem 1.75rem 1.75rem; position: relative;
+  display: flex; flex-direction: column; text-align: center; padding: 5.5rem 1.75rem 1.75rem; position: relative;
   border: 1px solid rgb(var(--accent) / .6); border-radius: 14rem 14rem .75rem .75rem; background: rgb(var(--surface));
 }
 .door::before { content: ''; position: absolute; inset: .5rem; border: 1px solid rgb(var(--accent) / .3); border-radius: 13.5rem 13.5rem .5rem .5rem; pointer-events: none; }
@@ -361,7 +378,9 @@ p, li { text-wrap: pretty; }
 .century-title { padding: 1rem 0 1.5rem; }
 .century-list { position: relative; }
 .century-list::before { content: ''; position: absolute; left: 1.22rem; top: .5rem; bottom: -3rem; width: 1px; background: rgb(var(--accent) / .55); }
-.tl { position: relative; display: grid; grid-template-columns: 2.5rem 1fr; gap: 1.25rem; padding-bottom: 2.25rem; }
+/* The line fills with gold as you walk through the centuries (lib/motion.ts). */
+.century-list::after { content: ''; position: absolute; z-index: 0; left: calc(1.22rem - 1px); top: .5rem; bottom: -3rem; width: 3px; background: linear-gradient(#D6B062, rgb(var(--primary))); transform: scaleY(var(--done, 0)); transform-origin: top; }
+.tl { position: relative; z-index: 1; display: grid; grid-template-columns: 2.5rem 1fr; gap: 1.25rem; padding-bottom: 2.25rem; }
 .tl-mark { position: relative; background: rgb(var(--bg)); }
 .tl-council .tl-mark { background: rgb(var(--primary)); border-color: rgb(var(--primary)); color: rgb(var(--on-primary)); }
 .tl-event .tl-mark { background: #D6B062; border-color: #D6B062; color: #110A0B; }
@@ -409,10 +428,18 @@ kbd { border: 1px solid rgb(var(--line)); border-radius: .3rem; padding: 0 .35re
 
 /* Footer: night behind the silhouette of the three Churches. */
 .site-footer { background: #1C1012; color: #FBF6EA; }
-.skyline { margin-bottom: -1px; }
-.skyline-far { fill: rgb(var(--accent) / .22); }
+.skyline {
+  position: relative; overflow: hidden; margin-bottom: -1px; --church-wall: 38 20 24; --church-roof: 74 15 25; --accent: 214 176 98;
+  background: linear-gradient(rgb(var(--bg)) 0%, rgb(var(--dusk-a)) 34%, rgb(var(--dusk-b)) 66%, #1C1012 94%);
+}
+/* Wide enough that all three churches stay in view on a telephone. */
+.skyline-svg { display: block; position: relative; left: 50%; width: max(100%, 42rem); transform: translateX(-50%); }
+.skyline-stars { fill: #F6E3A8; opacity: var(--stars); }
+.skyline-far { fill: rgb(110 40 44 / .38); }
+.skyline-mid { fill: rgb(60 22 28 / .72); }
 .skyline-near { fill: #1C1012; }
-.skyline-light { fill: #D6B062; opacity: .85; }
+.skyline .church-door { fill: #E8C065; }
+.skyline .church-cross { fill: rgb(var(--sky-cross)); }
 
 /* Cards lift a little and catch the gold on hover. */
 a.card:hover, details.card:hover { border-color: rgb(var(--accent) / .7); box-shadow: 0 18px 40px -28px rgb(var(--accent) / .55); }
@@ -469,3 +496,40 @@ html:has(dialog[open]) { overflow: hidden; }
   .site-header, footer, .to-top, dialog, [data-no-print] { display: none !important; }
   body { background: #fff; color: #000; }
 }
+
+/* The large crosses: gold edge, enamel and an engraved line. */
+.ornate-edge { stroke: rgb(110 78 20 / .75); stroke-width: 1.2; stroke-linejoin: round; }
+.ornate-enamel { stroke: #F3D58A; stroke-width: .9; stroke-linejoin: round; }
+.ornate-rays { stroke: rgb(var(--accent) / .6); stroke-width: 1.3; stroke-linecap: round; fill: none; }
+.ornate-ring { fill: none; stroke: rgb(var(--accent) / .75); stroke-width: 1.2; }
+.ornate-stone { fill: #2B5C8A; stroke: #F3D58A; stroke-width: 1; }
+.ornate-text { font: 600 22px Cinzel, serif; fill: rgb(var(--accent-ink)); text-anchor: middle; }
+
+/* The three churches: walls in the colour of the page, engraved in gold, light behind the windows. */
+.church { overflow: visible; }
+.church path { vector-effect: non-scaling-stroke; }
+.church-mass { fill: rgb(var(--church-wall, var(--surface))); stroke: rgb(var(--accent)); stroke-width: 1.3; }
+.church-roof { fill: rgb(var(--church-roof, 110 26 38)); stroke: rgb(var(--accent)); stroke-width: 1.3; }
+.church-line { fill: none; stroke: rgb(var(--accent) / .75); stroke-width: .9; }
+.church-glass { fill: #E8C065; stroke: rgb(var(--accent)); stroke-width: .9; }
+.church-door { fill: #4A0F19; stroke: rgb(var(--accent)); stroke-width: 1.1; }
+.church-cross { fill: rgb(var(--accent)); }
+
+/* "Wist je dat?" */
+.weetje { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 2rem; padding: clamp(1.75rem, 4vw, 3.5rem); border-radius: 1.25rem; background: radial-gradient(ellipse 70% 120% at 100% 0%, #4A1822, #1C1012 70%); color: #FBF6EA; }
+.weetje::after { content: ''; position: absolute; inset: .6rem; z-index: -1; border: 1px solid rgb(214 176 98 / .28); border-radius: .85rem; }
+.weetje-side { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.weetje-side h2 { width: 100%; }
+.weetje-card { display: grid; gap: 1.25rem; animation: rise .5s ease both; }
+@media (min-width: 640px) { .weetje-card { grid-template-columns: auto 1fr; gap: 1.75rem; } }
+@media (min-width: 1024px) {
+  .weetje { grid-template-columns: 15rem 1fr; min-height: 20rem; align-items: center; }
+  .weetje-side { flex-direction: column; align-items: flex-start; border-right: 1px solid rgb(214 176 98 / .28); padding-right: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) { .weetje-card { animation: none; } }
+
+/* One page flows over into the next, while the header stays where it is. */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+.site-header { view-transition-name: header; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+:root[data-motion='off']::view-transition-group(*), :root[data-motion='off']::view-transition-old(*), :root[data-motion='off']::view-transition-new(*) { animation: none !important; }

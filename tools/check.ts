@@ -1,4 +1,4 @@
-/** Self-check of the calendar and the Bible reference parser: `npm run check` (Node 22 or newer). */
+/** Self-check of the calendar, the Bible reference parser and the counts in the "Wist je dat?" facts: `npm run check` (Node 22 or newer). */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { epochDay, feasts, orthodoxPascha, status, upcomingFeasts, westernEaster } from '../src/lib/calendar.ts';
@@ -17,6 +17,13 @@ assert.equal(status('ORIENTAL_ORTHODOX', day('2030-01-04')).level, 'STRICT');
 assert.equal(status('ORIENTAL_ORTHODOX', day('2030-01-05')).level, 'FAST');
 assert.equal(status('ORIENTAL_ORTHODOX', day('2027-01-06')).level, 'STRICT');
 
+// The facts of src/lib/weetjes.ts that can be counted.
+assert.deepEqual([2025, 2026, 2027, 2028, 2029, 2030, 2031].filter((y) => orthodoxPascha(y) === westernEaster(y)), [2025, 2028, 2031]);
+assert.equal(westernEaster(2028), day('2028-04-16'));
+const bible = (id: string, ch: number): [number, string][] => JSON.parse(fs.readFileSync(new URL(`../src/data/bible/${id}.json`, import.meta.url), 'utf-8')).chapters.find((c: any) => c.n === ch).verses.filter((v: any) => v[0] > 0);
+assert.deepEqual([bible('PSA', 119), bible('PSA', 117), bible('OBA', 1)].map((c) => c.length), [176, 2, 21]);
+assert.match(bible('JHN', 11)[34][1], /^Jezus weende\.$/);
+assert.ok(bible('EST', 8)[8][1].split(/\s+/).length > 80);
 const books = (JSON.parse(fs.readFileSync(new URL('../src/data/books.json', import.meta.url), 'utf-8')) as any[])
   .sort((a, b) => a.order - b.order).map((b) => ({ id: b.id, name: b.name, chapters: Array(Number(b.chapters)).fill(200) }));
 const parse = refParser(books);
@@ -24,4 +31,4 @@ for (const [q, want] of [['Joh 3:16', 'JHN 3 16'], ['johannes 3', 'JHN 3 0'], ['
   const r = parse(q);
   assert.equal(r ? `${books[r[0]].id} ${r[1]} ${r[2]}` : '', want, q);
 }
-console.log('Kalender en bijbelplaatsen kloppen.');
+console.log('Kalender, bijbelplaatsen en weetjes kloppen.');

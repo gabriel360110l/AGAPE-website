@@ -1,19 +1,20 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Cross from '../components/Cross.astro';
 import Today from '../components/Today.astro';
 import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
 import PrayerClock from '../components/PrayerClock.astro';
+import Church from '../components/Church.astro';
+import Weetje from '../components/Weetje.astro';
 import type { IconName } from '../components/Icon.astro';
 import { TRADITIONS } from '../lib/traditions';
-import books from '../data/books.json';
+import { bookCount, facts } from '../lib/facts';
 import councils from '../data/councils.json';
 import church from '../data/church.json';
 import saints from '../data/saints.json';
 
 const stats = [
-  { n: books.length, label: 'Bijbelboeken' },
+  { n: facts.books, label: 'Bijbelboeken' },
   { n: '45.000', label: 'kruisverwijzingen' },
   { n: councils.length, label: 'concilies en synoden' },
   { n: church.fathers.length, label: 'Kerkvaders' },
@@ -24,9 +25,9 @@ const stats = [
 const explore: { title: string; href: string; img: string; icon: IconName; body: string; cls?: string }[] = [
   { title: 'De Bijbel', href: '/bijbel/', icon: 'bible', img: '/backgrounds/sunrise_galilee.jpg', cls: 'lg:col-span-2', body: 'Elk hoofdstuk in de Statenvertaling, met uitleg van de Kerk en kruisverwijzingen bij de verzen.' },
   { title: 'De heiligen', href: '/heiligen/', icon: 'saint', img: '/backgrounds/photo_byzantine_mosaics_years_817_824_santa_pr.jpg', body: `${saints.length} levens, met hun icoon en hun gedachtenis.` },
-  { title: 'De Kerkvaders', href: '/kerkvaders/', icon: 'father', img: '/backgrounds/photo_russian_orthodox_iconostasis_deventer.jpg', body: `${church.fathers.length} Vaders van Oost en West, hun leven en hun leer.` },
+  { title: 'De Kerkvaders', href: '/kerkvaders/', icon: 'father', img: '/church_art/fathers.jpg', body: `${church.fathers.length} Vaders van Oost en West, hun leven en hun leer.` },
   { title: 'De getijden', href: '/gebed/', icon: 'candle', img: '/backgrounds/church_candles_ljubljana.jpg', cls: 'lg:col-span-2', body: 'Horologion, Agpeya en Getijdengebed, elk uur volledig uitgeschreven.' },
-  { title: 'De concilies', href: '/concilies/', icon: 'council', img: '/backgrounds/cloister_jeronimos.jpg', body: `${councils.length} concilies en synoden, met hun besluiten en canons.` },
+  { title: 'De concilies', href: '/concilies/', icon: 'council', img: '/church_art/councils.jpg', body: `${councils.length} concilies en synoden, met hun besluiten en canons.` },
   { title: 'De kalender', href: '/kalender/', icon: 'calendar', img: '/backgrounds/sunrise_mountains_babia.jpg', body: 'Feesten en vastendagen, in drie kalenders.' },
   { title: 'De tijdlijn', href: '/tijdlijn/', icon: 'timeline', img: '/backgrounds/cloister_toledo.jpg', body: 'Bijna tweeduizend jaar Kerk, van Pinksteren tot vandaag.' },
 ];
@@ -83,8 +84,8 @@ const arcs = Array.from({ length: 90 }, () => {
 
   <!-- The prayer clock -->
   <section class="relative isolate mt-28 overflow-hidden bg-[#1C1012] text-cream">
-    <img src="/backgrounds/church_candles_bulgaria.jpg" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover opacity-30" loading="lazy" />
-    <div class="absolute inset-0 -z-10 bg-gradient-to-b from-[#1C1012] via-[#1C1012]/70 to-[#1C1012]"></div>
+    <img src="/prayer_art/VESPERS.jpg" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover opacity-50" data-hour-art />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-b from-[#1C1012]/75 via-[#1C1012]/60 to-[#1C1012]"></div>
     <div class="mx-auto max-w-7xl px-4 py-24 sm:px-6" data-reveal>
       <div class="mx-auto max-w-3xl text-center">
         <h2 class="display text-4xl sm:text-6xl">De Kerk bidt de klok rond</h2>
@@ -97,7 +98,7 @@ const arcs = Array.from({ length: 90 }, () => {
   <!-- Explore -->
   <section data-reveal class="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
     <h2 class="display max-w-3xl text-4xl sm:text-6xl">Lees, bid en leer de Kerk kennen</h2>
-    <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
       {explore.map((t) => (
         <a href={t.href} class:list={['tile group', t.cls]}>
           <img src={t.img} alt="" loading="lazy" />
@@ -138,6 +139,9 @@ const arcs = Array.from({ length: 90 }, () => {
     </div>
   </section>
 
+  <!-- Facts -->
+  <div data-reveal class="mx-auto max-w-7xl px-4 pt-28 sm:px-6"><Weetje /></div>
+
   <!-- Cross references -->
   <section data-reveal class="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
     <a href="/bijbel/verwijzingen/" class="arcs group">
@@ -161,12 +165,12 @@ const arcs = Array.from({ length: 90 }, () => {
     <div class="mt-14 grid gap-6 lg:grid-cols-3">
       {TRADITIONS.map((t) => (
         <article class="door">
-          <Cross kind={t.cross} class="mx-auto h-16 w-12 text-accent" />
+          <Church kind={t.cross} class="mx-auto w-full max-w-[17rem]" />
           <h3 class="mt-6 font-serif text-3xl font-semibold">{t.name}</h3>
           <p class="mt-3 leading-relaxed text-muted">{t.desc}</p>
           <dl class="mt-6 grid grid-cols-3 border-y border-line py-4">
             <div><dt class="text-xs text-faint">Gebedenboek</dt><dd class="mt-1 font-serif text-[1.05rem]">{t.prayerBook}</dd></div>
-            <div><dt class="text-xs text-faint">Boeken</dt><dd class="mt-1 font-serif text-[1.05rem]">{books.filter((b) => b.traditions.includes(t.id)).length}</dd></div>
+            <div><dt class="text-xs text-faint">Boeken</dt><dd class="mt-1 font-serif text-[1.05rem]">{bookCount(t.id)}</dd></div>
             <div><dt class="text-xs text-faint">Concilies</dt><dd class="mt-1 font-serif text-[1.05rem]">{councils.filter((c: any) => c.number > 0 && c.recognizedBy.includes(t.id)).length}</dd></div>
           </dl>
           <div class="mt-auto flex flex-wrap justify-center gap-2 pt-6">
@@ -193,7 +197,7 @@ const arcs = Array.from({ length: 90 }, () => {
         {stats.map((s) => (
           <div class="flex flex-col border-b border-r border-line p-5">
             <dt class="order-2 text-sm text-muted">{s.label}</dt>
-            <dd class="font-caps text-3xl text-primary sm:text-4xl">{s.n}</dd>
+            <dd class="font-caps text-3xl text-primary sm:text-4xl" data-count>{s.n}</dd>
           </div>
         ))}
       </dl>
@@ -203,6 +207,7 @@ const arcs = Array.from({ length: 90 }, () => {
   <script>
     import { onChurch, setChurch } from '../lib/church';
     import { currentHour } from '../lib/hours';
+    import { link } from '../lib/url';
     import { feasts, formatDay, inDays, status, todayLocal, upcomingFeasts } from '../lib/calendar';
     const put = (cell: string, main: string, sub: string) => {
       const el = document.querySelector<HTMLElement>(`[data-live-${cell}]`)!;
@@ -219,6 +224,8 @@ const arcs = Array.from({ length: 90 }, () => {
 
       const hour = currentHour(document.querySelector(`[data-clock] > [data-church-only="${t}"]`)!);
       (put('hour', hour.querySelector('[data-name]')!.textContent!, `Bid mee, sinds ${hour.firstElementChild!.textContent}`) as HTMLAnchorElement).href = hour.href;
+
+      document.querySelector<HTMLImageElement>('[data-hour-art]')!.src = link(hour.dataset.art!);
 
       const feast = feasts(t, today)[0];
       const [fast, ...why] = status(t, today).label.split(' · ');

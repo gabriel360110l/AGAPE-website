@@ -1,13 +1,14 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import Weetje from '../../components/Weetje.astro';
 import FilterChips from '../../components/FilterChips.astro';
 import saints from '../../data/saints.json';
 import { SAINT_GROUPS } from '../../lib/labels';
 import { byId } from '../../lib/traditions';
 ---
 <Layout title="Heiligen" section="heiligen" description={`${saints.length} heiligen uit AGAPE met hun leven, feestdagen en patronaat, voor de Oosters-Orthodoxe, Oriëntaals-Orthodoxe en Katholieke Kerk.`}>
-  <PageHeader icon="saint" kicker="Heiligen" title="Een wolk van getuigen." lead={`Elke dag gedenkt de Kerk haar heiligen. In AGAPE staan ${saints.length} levens, van de Moeder Gods en de apostelen tot de martelaren, monniken en verlichters van de volken. De heilige van vandaag zie je op de beginpagina.`} image="/backgrounds/photo_russian_orthodox_iconostasis_deventer.jpg" />
+  <PageHeader icon="saint" kicker="Heiligen" title="Een wolk van getuigen" lead={`Elke dag gedenkt de Kerk haar heiligen. In AGAPE staan ${saints.length} levens, van de Moeder Gods en de apostelen tot de martelaren, monniken en verlichters van de volken. De heilige van vandaag zie je op de beginpagina.`} image="/church_art/saints.jpg" />
   <div class="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
     <div class="card flex flex-col gap-4 p-4 sm:p-5">
       <label class="relative block">
@@ -37,6 +38,8 @@ import { byId } from '../../lib/traditions';
       ))}
     </div>
   </div>
+  <div class="mx-auto max-w-7xl px-4 pt-20 sm:px-6"><Weetje topics={['heiligen', 'tekens']} /></div>
+
   <script>
     import { onChurch, setChurch } from '../../lib/church';
     import { fold } from '../../lib/text';
