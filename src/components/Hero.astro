@@ -1,12 +1,16 @@
 ---
 /**
- * The start screen of the site: the name spelled letter by letter, as in the app's opening, beside the door of a church.
+ * The start screen of the site: the name spelled letter by letter, as in the app's opening, beside the doors of a church,
+ * which swing open.
  * The cross above the arch follows the visitor's Church. With reduced motion it is shown still.
  */
-import Cross from './Cross.astro';
+import OrnateCross from './OrnateCross.astro';
+import { SMALL } from '../lib/crosses';
 import Icon from './Icon.astro';
 import { TRADITIONS } from '../lib/traditions';
 const letters = ['A', 'G', 'A', 'P', 'E'];
+/** Behind the doors: a Byzantine nave, a sanctuary by candlelight, a vaulted cloister. */
+const inside = [['EASTERN_ORTHODOX', '/backgrounds/art_byzantine_cathedral_nave.jpg'], ['ORIENTAL_ORTHODOX', '/church_art/councils.jpg'], ['CATHOLIC', '/backgrounds/cloister_jeronimos.jpg']];
 const motes = [12, 28, 41, 57, 70, 86];
 ---
 <section class="hero" data-hero aria-labelledby="hero-title">
@@ -40,10 +44,26 @@ const motes = [12, 28, 41, 57, 70, 86];
 
     <div class="hero-door" aria-hidden="true">
       <div class="hero-rays"></div>
-      <div class="hero-cross">{TRADITIONS.map((t) => <span data-church-only={t.id} hidden><Cross kind={t.cross} class="" /></span>)}</div>
-      <div class="hero-arch">
-        <img src="/backgrounds/art_byzantine_cathedral_nave.jpg" alt="" width="1080" height="1440" fetchpriority="high" />
+      <div class="hero-cross">{TRADITIONS.map((t) => <span data-church-only={t.id} hidden><OrnateCross kind={t.cross} /></span>)}</div>
+      <div class="hero-arch" data-doors>
+        {inside.map(([id, src], i) => <img src={src} alt="" width="1080" height="1440" data-door-img={id} hidden={i > 0} fetchpriority={i ? undefined : 'high'} loading={i ? 'lazy' : undefined} />)}
         <div class="hero-motes">{motes.map((x, i) => <span style={`left:${x}%;animation-delay:${i * 1.7}s;animation-duration:${12 + (i % 3) * 3}s;--dx:${i % 2 ? 24 : -24}px`}></span>)}</div>
+        <div class="doors">
+          {[0, 150].map((x) => (
+            <svg viewBox={`${x} 0 150 400`} preserveAspectRatio="none" class={x ? 'door-right' : 'door-left'}>
+              <rect x="0" width="300" height="400" fill="#4A0F19" />
+              <g class="door-lines">
+                <path d="M14 392V150A136 136 0 0 1 286 150V392zM24 382V152A126 126 0 0 1 276 152V382z" />
+                {[0, 1].map((r) => [38, 162].map((px) => <path d={`M${px} ${232 + r * 74}h100v62h-100zM${px + 9} ${241 + r * 74}h82v44h-82zM${px + 50} ${247 + r * 74}l26 16-26 16-26-16z`} />))}
+                <circle cx="150" cy="136" r="72" /><circle cx="150" cy="136" r="78" />
+                {Array.from({ length: 24 }, (_, i) => <circle cx={150 + Math.cos((i / 24) * 2 * Math.PI) * 92} cy={136 + Math.sin((i / 24) * 2 * Math.PI) * 92} r="2.6" class="door-stud" />)}
+                <path d="M150 0V400" stroke-width="3" />
+              </g>
+              {TRADITIONS.map((t) => <g data-door-img={t.id} hidden={t.id !== TRADITIONS[0].id}><path d={SMALL[t.cross]} transform="translate(103 73) scale(1.96)" class="door-cross" /></g>)}
+              <circle cx={x ? 164 : 136} cy="222" r="5" class="door-ring" />
+            </svg>
+          ))}
+        </div>
       </div>
     </div>
   </div>
@@ -54,6 +74,19 @@ const motes = [12, 28, 41, 57, 70, 86];
   const btns = document.querySelectorAll<HTMLButtonElement>('[data-hero-church]');
   btns.forEach((b) => b.addEventListener('click', () => setChurch(b.dataset.heroChurch as any)));
   onChurch((t) => btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.heroChurch === t))));
+  // The doors: open at the first visit, and close and open again onto the church of another tradition.
+  const doors = document.querySelector<HTMLElement>('[data-doors]')!;
+  const parts = document.querySelectorAll<HTMLElement>('[data-door-img]');
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
+  let current = '', timer = 0;
+  onChurch((t) => {
+    if (t === current) return;
+    const swap = () => { parts.forEach((p) => p.toggleAttribute('hidden', p.dataset.doorImg !== t)); doors.classList.remove('is-shut'); };
+    clearTimeout(timer);
+    if (current && !still()) { doors.classList.add('is-shut'); timer = window.setTimeout(swap, 900); } else swap();
+    current = t;
+  });
+
   // The opening plays once per visit; later pages show it at rest.
   setTimeout(() => { try { sessionStorage.setItem('agape-hero', '1'); } catch (e) {} }, 3500);
 </script>

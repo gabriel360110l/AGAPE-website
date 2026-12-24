@@ -70,6 +70,14 @@ const image = `${Astro.site!.href.replace(/\/$/, '')}/og.jpg`;
     </script>
   </head>
   <body id="top" class="min-h-dvh font-sans antialiased">
+    <svg width="0" height="0" class="absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="ornate-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#F6E3A8" /><stop offset=".35" stop-color="#D6B062" /><stop offset=".6" stop-color="#9E7B2F" /><stop offset="1" stop-color="#E9CF8E" />
+        </linearGradient>
+        <linearGradient id="ornate-enamel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E2433" /><stop offset="1" stop-color="#4A0F19" /></linearGradient>
+      </defs>
+    </svg>
     <a href="#inhoud" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 btn-primary">Naar de inhoud</a>
 
     <Header section={section} />
@@ -95,6 +103,9 @@ const image = `${Astro.site!.href.replace(/\/$/, '')}/og.jpg`;
         }), { rootMargin: '0px 0px -8% 0px' });
         reveal.forEach((el) => io.observe(el));
       } else reveal.forEach((el) => el.classList.add('is-in'));
+
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
+      if (!still) import('../lib/motion').then((m) => m.start());
 
       const toTop = document.querySelector<HTMLElement>('[data-to-top]')!;
       addEventListener('scroll', () => toTop.classList.toggle('is-on', scrollY > 900), { passive: true });

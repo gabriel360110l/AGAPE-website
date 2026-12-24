@@ -1,0 +1,38 @@
+---
+/** "Wist je dat?": one fact at a time, another one every day, and the next with a tap. */
+import Icon from './Icon.astro';
+import { TOPICS, WEETJES, type Topic } from '../lib/weetjes';
+interface Props { topics?: Topic[]; class?: string }
+const { topics, class: cls = '' } = Astro.props;
+const list = topics ? WEETJES.filter((w) => topics.includes(w.topic)) : WEETJES;
+---
+<section class:list={['weetje', cls]} data-weetje aria-labelledby="weetje-kop">
+  <div class="weetje-side">
+    <h2 id="weetje-kop" class="font-serif text-2xl italic text-gold sm:text-3xl">Wist je dat?</h2>
+    <button type="button" class="btn-dark" data-next hidden><Icon name="arrow" />Nog een</button>
+    <a href="/weetjes/" class="btn-dark">Alle {WEETJES.length} weetjes</a>
+  </div>
+  <div class="weetje-cards" aria-live="polite">
+    {list.map((w, i) => (
+      <div data-card hidden={i > 0} class="weetje-card">
+        <span class="medal !border-gold/60 !bg-night/60 !text-gold"><Icon name={TOPICS[w.topic].icon} /></span>
+        <div>
+          <p class="display text-3xl leading-tight sm:text-4xl">{w.title}</p>
+          <p class="mt-4 max-w-2xl font-serif text-xl leading-relaxed text-cream/80">{w.text}</p>
+          <a href={w.href} class="mt-5 inline-flex min-h-10 items-center gap-2 font-semibold text-gold hover:underline">{w.link}<Icon name="arrow" class="h-4 w-4" /></a>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-weetje]')!;
+  const cards = Array.from(box.querySelectorAll<HTMLElement>('[data-card]'));
+  let i = Math.floor(Date.now() / 86_400_000) % cards.length;
+  const show = () => cards.forEach((c, k) => (c.hidden = k !== i));
+  show();
+  const next = box.querySelector<HTMLButtonElement>('[data-next]')!;
+  next.hidden = cards.length < 2;
+  next.addEventListener('click', () => { i = (i + 1) % cards.length; show(); });
+</script>

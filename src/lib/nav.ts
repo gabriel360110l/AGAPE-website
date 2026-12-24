@@ -29,6 +29,7 @@ export const NAV: NavGroup[] = [
     { href: '/kerk/', label: 'Drie families', icon: 'church', note: 'Oosters-, Oriëntaals-Orthodox en Katholiek' },
     { href: '/tijdlijn/', label: 'Tijdlijn', icon: 'timeline', note: 'Van Pinksteren tot vandaag' },
     { href: '/concilies/', label: 'Concilies', icon: 'council', note: 'Besluiten, canons en volledige teksten' },
+    { href: '/weetjes/', label: 'Wist je dat?', icon: 'spark', note: 'Kleine feiten over Bijbel, gebed en Kerk' },
     { href: '/artikelen/', label: 'Artikelen', icon: 'article', note: 'Gebed, vasten, traditie en geschiedenis' },
   ] },
   { key: 'over', label: 'Over', icon: 'info', links: [

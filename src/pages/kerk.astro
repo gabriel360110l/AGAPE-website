@@ -1,22 +1,24 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
-import Cross from '../components/Cross.astro';
+import Weetje from '../components/Weetje.astro';
+import Church from '../components/Church.astro';
+import OrnateCross from '../components/OrnateCross.astro';
 import { TRADITIONS } from '../lib/traditions';
+import { bookCount } from '../lib/facts';
 import church from '../data/church.json';
-import books from '../data/books.json';
 import councils from '../data/councils.json';
 
 const history = church.articles.filter((a: any) => a.section === 'HISTORY');
 ---
 <Layout title="De Kerk" section="kerk" description="De drie families van de Kerk in AGAPE: Oosters-Orthodox, Oriëntaals-Orthodox en Katholiek, met hun geschiedenis, leiders, concilies en Vaders.">
-  <PageHeader icon="church" kicker="De Kerk" title="Drie families, dezelfde apostolische wortel." lead="AGAPE volgt de traditie waartoe je behoort. Hier lees je wie die families zijn, waar ze vandaan komen en wie ze vandaag leidt." image="/backgrounds/photo_byzantine_mosaics_years_817_824_santa_pr.jpg" />
+  <PageHeader icon="church" kicker="De Kerk" title="Drie families, dezelfde apostolische wortel" lead="AGAPE volgt de traditie waartoe je behoort. Hier lees je wie die families zijn, waar ze vandaan komen en wie ze vandaag leidt." image="/backgrounds/photo_byzantine_mosaics_years_817_824_santa_pr.jpg" />
 
   <div class="mx-auto max-w-7xl px-4 sm:px-6">
     <section class="grid gap-4 py-14 md:grid-cols-3">
-      <a href="/concilies/" class="card group p-6 hover:border-accent"><p class="kicker">Concilies</p><p class="mt-2 font-serif text-2xl">{councils.length} concilies en synoden</p><p class="mt-1 text-sm text-muted">Verhaal, besluiten, canons en teksten →</p></a>
-      <a href="/kerkvaders/" class="card group p-6 hover:border-accent"><p class="kicker">Kerkvaders</p><p class="mt-2 font-serif text-2xl">{church.fathers.length} Vaders van de Kerk</p><p class="mt-1 text-sm text-muted">Leven, leer, werken en een citaat →</p></a>
-      <a href="/artikelen/" class="card group p-6 hover:border-accent"><p class="kicker">Artikelen</p><p class="mt-2 font-serif text-2xl">{church.articles.length} artikelen</p><p class="mt-1 text-sm text-muted">Geschiedenis, traditie en gids voor het gebed →</p></a>
+      <a href="/concilies/" class="card group p-6 hover:border-accent"><p class="kicker">Concilies</p><p class="mt-2 font-serif text-2xl">{councils.length} concilies en synoden</p><p class="mt-1 text-sm text-muted">Verhaal, besluiten, canons en teksten</p></a>
+      <a href="/kerkvaders/" class="card group p-6 hover:border-accent"><p class="kicker">Kerkvaders</p><p class="mt-2 font-serif text-2xl">{church.fathers.length} Vaders van de Kerk</p><p class="mt-1 text-sm text-muted">Leven, leer, werken en een citaat</p></a>
+      <a href="/artikelen/" class="card group p-6 hover:border-accent"><p class="kicker">Artikelen</p><p class="mt-2 font-serif text-2xl">{church.articles.length} artikelen</p><p class="mt-1 text-sm text-muted">Geschiedenis, traditie en gids voor het gebed</p></a>
     </section>
 
     {TRADITIONS.map((t) => {
@@ -25,13 +27,13 @@ const history = church.articles.filter((a: any) => a.section === 'HISTORY');
       return (
         <section id={t.short} class="scroll-mt-24 border-t border-line py-16">
           <div class="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
-            <div>
-              <Cross kind={t.cross} class="h-14 w-10 text-accent" />
+            <div class="min-w-0">
+              <div class="flex items-end gap-6"><Church kind={t.cross} class="w-60 min-w-0 sm:w-72" /><OrnateCross kind={t.cross} class="h-28 w-auto flex-none sm:h-36" /></div>
               <p class="kicker mt-6">{t.prayerBook} · {t.canon}</p>
               <h2 class="display mt-3 text-4xl sm:text-5xl">De {t.adjective} Kerk</h2>
               <p class="mt-4 font-serif text-xl leading-relaxed text-muted">{t.desc}</p>
               <dl class="mt-6 grid grid-cols-3 gap-3">
-                <div class="card p-4 text-center"><dt class="text-[0.65rem] font-semibold uppercase tracking-widest text-faint">Boeken</dt><dd class="mt-1 font-caps text-2xl text-primary">{books.filter((b) => b.traditions.includes(t.id)).length}</dd></div>
+                <div class="card p-4 text-center"><dt class="text-[0.65rem] font-semibold uppercase tracking-widest text-faint">Boeken</dt><dd class="mt-1 font-caps text-2xl text-primary">{bookCount(t.id)}</dd></div>
                 <div class="card p-4 text-center"><dt class="text-[0.65rem] font-semibold uppercase tracking-widest text-faint">Concilies</dt><dd class="mt-1 font-caps text-2xl text-primary">{councils.filter((c: any) => c.number > 0 && c.recognizedBy.includes(t.id)).length}</dd></div>
                 <div class="card p-4 text-center"><dt class="text-[0.65rem] font-semibold uppercase tracking-widest text-faint">Vaders</dt><dd class="mt-1 font-caps text-2xl text-primary">{church.fathers.filter((f: any) => f.traditions.includes(t.id)).length}</dd></div>
               </dl>
@@ -69,7 +71,7 @@ const history = church.articles.filter((a: any) => a.section === 'HISTORY');
 
     <section class="border-t border-line py-16">
       <p class="kicker">Kerkgeschiedenis</p>
-      <h2 class="display mt-3 text-4xl sm:text-5xl">Van de apostelen tot vandaag.</h2>
+      <h2 class="display mt-3 text-4xl sm:text-5xl">Van de apostelen tot vandaag</h2>
       <ol class="relative mt-10 space-y-6 border-l border-accent/40 pl-8">
         {history.map((a: any, i: number) => (
           <li class="relative">
@@ -84,4 +86,6 @@ const history = church.articles.filter((a: any) => a.section === 'HISTORY');
       </ol>
     </section>
   </div>
-</Layout>
+<div class="mx-auto max-w-7xl px-4 pt-20 sm:px-6"><Weetje topics={['kerk', 'tekens']} /></div>
+
+  </Layout>

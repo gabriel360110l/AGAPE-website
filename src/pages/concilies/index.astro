@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import Weetje from '../../components/Weetje.astro';
 import FilterChips from '../../components/FilterChips.astro';
 import TraditionTags from '../../components/TraditionTags.astro';
 import councils from '../../data/councils.json';
@@ -10,7 +11,7 @@ const local = councils.filter((c: any) => c.number === 0);
 const roman = (n: number) => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'][n];
 ---
 <Layout title="Concilies" section="kerk" description="De concilies in AGAPE: van Nicea (325) tot Vaticanum II, met de concilies die elke Kerk aanvaardt, hun verhaal, besluiten en canons.">
-  <PageHeader icon="council" kicker="Concilies en canons" title="Waar de Kerk samenkwam om het geloof te bewaren." lead="Drie concilies voor de Oriëntaals-Orthodoxe Kerken, zeven voor de Oosters-Orthodoxe Kerk, eenentwintig voor de Katholieke Kerk. Met het verhaal, de besluiten, de canons en de volledige teksten waar we ze hebben." image="/backgrounds/photo_chora_church_constantinople_6.jpg" />
+  <PageHeader icon="council" kicker="Concilies en canons" title="Waar de Kerk samenkwam om het geloof te bewaren" lead="Drie concilies voor de Oriëntaals-Orthodoxe Kerken, zeven voor de Oosters-Orthodoxe Kerk, eenentwintig voor de Katholieke Kerk. Met het verhaal, de besluiten, de canons en de volledige teksten waar we ze hebben." image="/church_art/councils.jpg" />
   <div class="mx-auto max-w-5xl px-4 pt-10 sm:px-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <FilterChips />
@@ -49,6 +50,8 @@ const roman = (n: number) => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VII
       ))}
     </div>
   </div>
+  <div class="mx-auto max-w-7xl px-4 pt-20 sm:px-6"><Weetje topics={['kerk']} /></div>
+
   <script>
     import { wireFilter } from '../../lib/church';
     wireFilter();

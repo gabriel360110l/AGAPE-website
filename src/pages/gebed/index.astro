@@ -1,6 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import Weetje from '../../components/Weetje.astro';
+import OrnateCross from '../../components/OrnateCross.astro';
 import Cross from '../../components/Cross.astro';
 import TraditionTags from '../../components/TraditionTags.astro';
 import { PRAYER_BOOKS } from '../../lib/prayerbooks';
@@ -11,7 +13,7 @@ const guideIds = ['guide-why-pray', 'guide-how-to-pray-eo', 'guide-how-to-pray-o
 const guides = guideIds.map((id) => church.articles.find((a: any) => a.id === id)).filter(Boolean) as any[];
 ---
 <Layout title="Gebed" section="gebed" description="De getijden van elke Kerk in AGAPE: Horologion, Agpeya en Getijdengebed, met alle uren, gebeden, het gebedssnoer en de rozenkrans.">
-  <PageHeader icon="candle" kicker="Gebed · de uren van de dag" title="Bid met de hele Kerk." lead="De Kerk bidt op vaste uren om de hele dag te heiligen. Hier staan alle uren volledig uitgeschreven, met de psalmen uit de Statenvertaling. Kies je Kerk en begin." image="/backgrounds/church_candles_ljubljana.jpg">
+  <PageHeader icon="candle" kicker="Gebed · de uren van de dag" title="Bid met de hele Kerk" lead="De Kerk bidt op vaste uren om de hele dag te heiligen. Hier staan alle uren volledig uitgeschreven, met de psalmen uit de Statenvertaling. Kies je Kerk en begin." image="/backgrounds/church_candles_ljubljana.jpg">
     <nav class="mt-8 flex flex-wrap gap-2">
       {PRAYER_BOOKS.map((b) => <a href={`#${b.slug}`} class="btn-ghost"><Cross kind={b.info.cross} class="h-4 w-3 text-accent" />{b.data.book}</a>)}
       <a href="#gebeden" class="btn-ghost">Gebeden</a>
@@ -23,8 +25,8 @@ const guides = guideIds.map((id) => church.articles.find((a: any) => a.id === id
     <div class="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_2fr]">
       <div>
         <p class="kicker">Leren bidden</p>
-        <h2 class="display mt-3 text-4xl sm:text-5xl">Heere, leer ons bidden.</h2>
-        <p class="mt-4 font-serif text-lg italic text-muted">Lukas 11:1</p>
+        <h2 class="display mt-3 text-4xl sm:text-5xl">Heere, leer ons bidden</h2>
+        <p class="mt-4 font-serif text-lg italic text-muted">Lucas 11:1</p>
         <p class="mt-5 font-serif text-lg leading-relaxed text-muted">Nooit gebeden, of opnieuw beginnen? Deze korte gidsen helpen je op weg: waarom we bidden, hoe je begint in de traditie van je Kerk, en hoe je je hart en je huis erop inricht.</p>
       </div>
       <ul class="grid gap-3 sm:grid-cols-2" data-guides>
@@ -45,7 +47,7 @@ const guides = guideIds.map((id) => church.articles.find((a: any) => a.id === id
       <section id={b.slug} class="scroll-mt-20 border-b border-line py-16" data-book={b.tradition}>
         <div class="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_2fr]">
           <div>
-            <Cross kind={b.info.cross} class="h-12 w-9 text-accent" />
+            <OrnateCross kind={b.info.cross} class="h-36 w-auto" />
             <p class="kicker mt-5">{b.info.name}</p>
             <h2 class="display mt-2 text-4xl sm:text-5xl">{b.data.book}</h2>
             <p class="mt-4 font-serif text-lg leading-relaxed text-muted">{b.data.intro}</p>
@@ -80,7 +82,7 @@ const guides = guideIds.map((id) => church.articles.find((a: any) => a.id === id
 
     <section id="gebeden" class="scroll-mt-20 py-16">
       <p class="kicker">Gebeden</p>
-      <h2 class="display mt-3 text-4xl sm:text-5xl">De gebeden die je hart leren.</h2>
+      <h2 class="display mt-3 text-4xl sm:text-5xl">De gebeden die je hart leren</h2>
       <div class="mt-10 grid gap-4 md:grid-cols-2">
         {extra.map((p: any) => (
           <details id={p.id} class="card scroll-mt-24 p-6 open:border-accent">
@@ -113,6 +115,8 @@ const guides = guideIds.map((id) => church.articles.find((a: any) => a.id === id
       </div>
     </section>
   </div>
+  <div class="mx-auto max-w-7xl px-4 pt-20 sm:px-6"><Weetje topics={['gebed']} /></div>
+
   <script>
     import { onChurch } from '../../lib/church';
     // A link to one prayer (from the search) opens it.

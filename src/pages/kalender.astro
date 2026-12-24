@@ -1,13 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
+import Weetje from '../components/Weetje.astro';
 import { TRADITIONS } from '../lib/traditions';
 import church from '../data/church.json';
 
 const guides = church.articles.filter((a: any) => a.calendar).sort((a: any, b: any) => a.calendar - b.calendar);
 ---
 <Layout title="Kalender" section="kalender" description="De kerkelijke kalender van AGAPE: feesten en vastendagen per Kerk, de dag in drie kalenders, de heiligen van elke dag en artikelen over het kerkelijk jaar.">
-  <PageHeader icon="calendar" image="/backgrounds/sunrise_mountains_babia.jpg" kicker="Kalender" title="Bid, vast en leef het jaar." lead="Feesten in goud, een streep onder vastendagen. Kies een dag voor de heiligen, het vasten en de datum in de Gregoriaanse, Juliaanse en Koptische kalender." />
+  <PageHeader icon="calendar" image="/backgrounds/sunrise_mountains_babia.jpg" kicker="Kalender" title="Bid, vast en leef het jaar" lead="Feesten in goud, een streep onder vastendagen. Kies een dag voor de heiligen, het vasten en de datum in de Gregoriaanse, Juliaanse en Koptische kalender." />
 
   <div class="mx-auto max-w-7xl px-4 sm:px-6" data-cal>
     <div class="flex flex-wrap gap-2" role="group" aria-label="Kies je Kerk">
@@ -72,7 +73,7 @@ const guides = church.articles.filter((a: any) => a.calendar).sort((a: any, b: a
 
     <section id="artikelen" class="mt-20 scroll-mt-24">
       <p class="kicker">Artikelen bij de kalender</p>
-      <h2 class="display mt-3 text-3xl sm:text-4xl">Vijftien korte artikelen over het kerkelijk jaar.</h2>
+      <h2 class="display mt-3 text-3xl sm:text-4xl">Lees meer over het kerkelijk jaar</h2>
       <p class="mt-3 max-w-2xl text-muted">Korte artikelen bij het kerkelijk jaar, afgestemd op jouw Kerk.</p>
       <ol class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {guides.map((a: any) => (
@@ -88,6 +89,8 @@ const guides = church.articles.filter((a: any) => a.calendar).sort((a: any, b: a
 
     <p class="mt-10 text-sm text-faint">Het vasten is een algemene richtlijn, geen regel van een parochie. De vaste Byzantijnse vasten volgen de nieuwe kalender, zoals de feesten; de Koptische regels volgen de Koptische seizoenen; de katholieke regels volgen de canons 1250–1253. Vraag je priester of pastoor wat voor jou geldt.</p>
   </div>
+
+  <div class="mx-auto max-w-7xl px-4 pt-20 sm:px-6"><Weetje topics={['kalender']} /></div>
 
   <script>
     import { onChurch, setChurch } from '../lib/church';
