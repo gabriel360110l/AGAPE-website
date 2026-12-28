@@ -25,7 +25,8 @@ enige bron (de iOS-app kopieert dezelfde inhoud); de website schrijft niets opni
 | `/tijdlijn/` | Concilies, Vaders en tien keerpunten per eeuw, per Kerk te filteren | `councils.json`, `church.json`; de keerpunten staan in de pagina zelf |
 | `/weetjes/` | "Wist je dat?": korte feiten per onderwerp, met een link om verder te lezen; een strook ervan staat op andere pagina's (`Weetje.astro`) | eigen tekst van de site (`src/lib/weetjes.ts`) |
 | `/hulp/` | Veelgestelde vragen en contact | eigen tekst van de site |
-| `/privacy/`, `/voorwaarden/`, `/bronnen/` | Juridische teksten en licenties | `assets/legal`, README van de app |
+| `/privacy/`, `/voorwaarden/`, `/bronnen/`, en Engels: `/en/privacy/`, `/en/terms/` | Juridische teksten en licenties | `assets/legal`, README van de app |
+| `/account-verwijderen/`, `/en/delete-account/` | Uitleg om je account in de app te verwijderen (Google Play vraagt om deze link; de site zelf heeft geen login) | eigen tekst van de site |
 
 ## Op elke pagina
 
