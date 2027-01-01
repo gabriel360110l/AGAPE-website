@@ -364,7 +364,7 @@ def main(app: Path):
 
     # Legal texts.
     (DATA / "legal").mkdir(parents=True, exist_ok=True)
-    for name in ("privacy_nl.md", "terms_nl.md"):
+    for name in ("privacy_nl.md", "privacy_en.md", "terms_nl.md", "terms_en.md"):
         shutil.copy2(assets / "legal" / name, DATA / "legal" / name)
     print("  src/data/legal")
 
